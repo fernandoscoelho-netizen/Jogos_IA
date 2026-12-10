@@ -77,6 +77,8 @@ a.btn,a.btn:visited{color:#e5eaf0;text-decoration:none;display:inline-flex;align
 .readings table{border-collapse:collapse;width:100%}.readings th{color:#8aa0b5;font-weight:500;text-align:right;padding:1px 6px;border-bottom:1px solid #2b3c4e}.readings th:first-child,.readings td:first-child{text-align:left}
 .readings td{text-align:right;padding:1px 6px}.readings-toggle{margin-left:10px;font-size:12px;white-space:nowrap}
 .readings .rhead.old{color:#8aa0b5;margin-top:6px}.readings table.old{opacity:.55}.readings .rhead+.rhead{margin-top:6px}
+
+@media (max-width:900px),(max-height:500px){.readings{max-height:30%;font-size:10px;padding:4px 6px}.readings th,.readings td{padding:1px 3px}}   /* 0.9.5: telemóvel */
 </style></head>
 <body>
   <header class="bar">
@@ -5155,6 +5157,8 @@ function init() {
   const cameraNote = () => { const c = CAMERA_PRESETS[$('camera').value], near = new WarehouseWorld({ robot: { length: Number($('len').value) || 24, ...cameraSpec() } }).spec.cameraMin;
     $('cameraNote').textContent = c.vfov < 179 ? `No topo do mastro, inclinada ${c.tilt}° para baixo: ${c.fov}° × ${c.vfov}°. Vê caixas até ${c.range} cm e lê o produto e os cartões até ${c.detail} cm; o chão só aparece a partir de ${String(near).replace('.', ',')} cm do centro do robô (zona cega). Alcances e inclinação estimados.` : `Sem limite vertical (como nas versões anteriores): ${c.fov}°, até ${c.range} cm.`; };
   $('camera').addEventListener('change', () => { cameraNote(); newWorld(); }); cameraNote();
+  // 0.9.5: no telemóvel (ecrã estreito ou baixo) o painel de leituras tapa a pista; começa desligado (o aluno pode ligá-lo).
+  if (window.matchMedia && matchMedia('(max-width: 900px), (max-height: 500px)').matches) $('showReadings').checked = false;
   for (const id of ['mission', 'seed', 'station', 'drive', 'len', 'wid', 'loc', 'realism', 'vmax', 'wmax', 'height', 'bodyH', 'mass']) $(id).addEventListener('change', newWorld);
   for (const [k, v] of Object.entries(WAREHOUSE_PROFILES)) $('profile').append(new Option(v.label, k));
   const applyProfile = () => { const p = WAREHOUSE_PROFILES[$('profile').value]; $('wheelR').value = p.wheelR; $('rpm').value = p.rpm; $('vmax').value = speedFrom(p.wheelR, p.rpm); $('wmax').value = p.turn; $('height').value = p.height; $('bodyH').value = p.bodyHeight; $('mass').value = p.mass; $('drive').value = p.holonomic ? 'mecanum' : 'diff'; $('calibNote').textContent = `${p.note} Velocidade útil = 2π × raio × rpm ÷ 60 × 0,7 (estimativa).`; };
