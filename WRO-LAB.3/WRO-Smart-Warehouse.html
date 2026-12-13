@@ -8,8 +8,8 @@
 <style>:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#e5eaf0;background:#101720;font-size:14px;--line:#2a3542;--muted:#8e9bac;--lime:#bbed71;--panel:#18222e}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column}button,select,input,textarea{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;gap:20px;padding:10px 20px;border-bottom:1px solid var(--line)}.bar h1{font-size:18px;margin:0;font-weight:700}.bar small{font-weight:400;color:var(--muted);margin-left:8px}
-.brand{text-decoration:none;font-weight:760;font-size:18px;color:#e5eaf0}.brand span{font-weight:350;color:#c3ccd6}.tag{margin-left:auto;font-size:12px;color:var(--muted)}
-.layout{flex:1;display:grid;grid-template-columns:290px minmax(420px,1fr) minmax(380px,540px);gap:12px;padding:12px;min-height:0}
+.brand{text-decoration:none;font-weight:760;font-size:18px;color:#e5eaf0}.brand span{font-weight:350;color:#c3ccd6}.bar .tag{font-size:12px;color:var(--muted);white-space:nowrap}
+.layout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,34vw,560px);gap:12px;padding:12px;min-height:0}
 .side,.code{overflow:hidden;display:flex;flex-direction:column;gap:12px;min-width:0}
 section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
 h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin:0;display:flex;align-items:baseline;gap:6px}h2 b{font-size:22px;color:#fff;margin-left:auto}
@@ -20,7 +20,7 @@ select,input,textarea{max-width:100%;background:#0f1721;border:1px solid var(--l
 .stage{display:flex;flex-direction:column;gap:8px;min-width:0}.stagebar{display:flex;align-items:center;gap:6px;font-size:16px}.spacer{flex:1}.state{margin-left:12px;font-size:12px;padding:2px 8px;border-radius:99px;background:#223142}
 .state.err{background:#5a2a2a}.state.ok{background:#27472f}
 .seg{display:flex}.seg button{background:#223142;border:1px solid var(--line);padding:5px 12px;cursor:pointer}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}.seg .on{background:var(--lime);color:#14202b;font-weight:700}
-.canvaswrap{position:relative;flex:1;min-height:420px;background:#111d29;border-radius:10px;overflow:hidden;border:1px solid var(--line)}canvas{width:100%;height:100%;display:block;outline:none}
+.canvaswrap{position:relative;background:#111d29;border-radius:10px;overflow:hidden;border:1px solid var(--line)}canvas{width:100%;height:100%;display:block;outline:none}
 .loading{position:absolute;inset:0;display:grid;place-items:center;background:#111d29}.loading.hidden{display:none}
 .play{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.play label{flex:0 0 auto}
 .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12.5px}.items li{display:flex;gap:8px;justify-content:space-between}.items li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.items li.full span:last-child{color:var(--lime)}
@@ -28,7 +28,7 @@ select,input,textarea{max-width:100%;background:#0f1721;border:1px solid var(--l
 .api{margin:6px 0 0;font-size:12px}.api dt{font-family:ui-monospace,Consolas,monospace;color:var(--lime);margin-top:6px}.api dd{margin:0;color:var(--muted)}
 .log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:12.5px;display:flex;flex-direction:column;gap:3px}.log li{border-left:3px solid #3b4b5c;padding-left:8px}.log li.success{border-color:#7ccf72}.log li.warning{border-color:#e6b84c}.log li.error{border-color:#e86a5e}.log small{color:var(--muted)}
 code{background:#0f1721;padding:1px 5px;border-radius:4px}details summary{cursor:pointer;color:var(--muted)}
-@media(max-width:1100px){.layout{grid-template-columns:1fr}.canvaswrap{min-height:360px}}
+
 .check{flex-direction:row;align-items:center;gap:6px;flex:0 0 auto;font-size:12px}.check input{padding:0}
 
 dialog{background:var(--panel);color:#e5eaf0;border:1px solid var(--line);border-radius:14px;max-width:620px;width:calc(100% - 32px);padding:22px 24px;box-shadow:0 20px 60px #000a}dialog::backdrop{background:#000a}
@@ -60,7 +60,7 @@ dialog h2{font-size:20px;text-transform:none;letter-spacing:0;color:var(--lime);
 @media (max-width:700px){.stagebar{flex-wrap:wrap;row-gap:6px}.stagebar .seg{max-width:100%}.stage,.code,.side,.layout>*{min-width:0;max-width:100%}#blocksHost{overflow:hidden;max-width:100%}html,body{overflow-x:hidden}}
 .note-warn{margin:6px 0 0;padding:6px 8px;border-left:3px solid #f2c200;background:#2a2410;color:#f3e6b3;border-radius:4px;line-height:1.4}
 [hidden]{display:none!important}
-@media(min-width:1101px){.stage{position:sticky;top:12px;align-self:start;height:calc(100vh - 90px);max-height:760px}.canvaswrap{min-height:0}}   /* 0.7.0: o 3D não estica com a coluna da direita */
+
 
 /* Botão Executar flutuante (quick-run.js) */
 .quick-run{position:fixed;right:16px;bottom:16px;z-index:50;min-height:48px;min-width:120px;padding:0 20px;border:0;border-radius:999px;background:#e8590c;color:#fff;font-weight:700;font-size:16px;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
@@ -72,52 +72,88 @@ a.btn,a.btn:visited{color:#e5eaf0;text-decoration:none;display:inline-flex;align
 
 /* 0.9.4 — leituras da câmara */
 .cam-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.readings{position:absolute;left:8px;right:8px;bottom:8px;max-height:42%;overflow:auto;background:rgba(10,16,24,.82);border:1px solid #2b3c4e;border-radius:8px;padding:6px 8px;font:11.5px ui-monospace,Consolas,monospace;color:#d6e3ee;pointer-events:auto}
+.readings{overflow:auto;background:#0f1721;border:1px solid #2b3c4e;border-radius:8px;padding:6px 8px;font:11px ui-monospace,Consolas,monospace;color:#d6e3ee}
 .readings[hidden]{display:none}.readings .rhead{color:#9fd0ff;margin-bottom:4px;font-weight:600}
 .readings table{border-collapse:collapse;width:100%}.readings th{color:#8aa0b5;font-weight:500;text-align:right;padding:1px 6px;border-bottom:1px solid #2b3c4e}.readings th:first-child,.readings td:first-child{text-align:left}
 .readings td{text-align:right;padding:1px 6px}.readings-toggle{margin-left:10px;font-size:12px;white-space:nowrap}
 .readings .rhead.old{color:#8aa0b5;margin-top:6px}.readings table.old{opacity:.55}.readings .rhead+.rhead{margin-top:6px}
 
-@media (max-width:900px),(max-height:500px){.readings{max-height:30%;font-size:10px;padding:4px 6px}.readings th,.readings td{padding:1px 3px}}   /* 0.9.5: telemóvel */
+.readings th,.readings td{padding:1px 3px}
 
 /* 0.9.5: etiquetas do campo (estantes, filas, corredores, caixas) */
 .tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tags[hidden]{display:none}
-.tag{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:1px 5px;border-radius:4px;font:600 11px/1.25 system-ui,sans-serif;white-space:nowrap;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.45);will-change:transform}
-.tag[hidden]{display:none}
-.tag.estante{background:#b03a3a}.tag.caixa{background:#2f8f55}.tag.corredor{background:rgba(31,94,150,.88);font-weight:500;letter-spacing:.02em}
-.tag.corredor.warn{background:#d8731f}.tag.fila{background:rgba(20,30,42,.85);color:#cfe0ef;font-weight:500;text-align:right;transform:translate(-100%,-50%)}
-.tag.fila small{display:block;font-size:.85em;color:#9fb6ca}
-@media (max-width:900px),(max-height:500px){.tag{font-size:9.5px;padding:0 3px}.tag .extra{display:none}}
+.ftag{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:1px 5px;border-radius:4px;font:600 11px/1.25 system-ui,sans-serif;white-space:nowrap;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.45);will-change:transform}
+.ftag[hidden]{display:none}
+.ftag.estante{background:#b03a3a}.ftag.caixa{background:#2f8f55}.ftag.corredor{background:rgba(31,94,150,.88);font-weight:500;letter-spacing:.02em}
+.ftag.corredor.warn{background:#d8731f}.ftag.fila{background:rgba(20,30,42,.85);color:#cfe0ef;font-weight:500;text-align:right;transform:translate(-100%,-50%)}
+.ftag.fila small{display:block;font-size:.85em;color:#9fb6ca}
+@media (max-width:900px),(max-height:500px){.ftag{font-size:9.5px;padding:0 3px}.ftag .extra{display:none}}
 
-/* 0.9.5: a barra da vista passa para duas linhas quando não cabe (as caixas Leituras/Etiquetas não saem da coluna) */
-.stagebar{flex-wrap:wrap;row-gap:6px}.stagebar .seg button{white-space:nowrap}.readings-toggle{margin-left:6px}
+
+/* 0.9.6: disposição como no WRO Lab — missão e robô no cabeçalho, duas colunas, tabuleiro com a altura toda */
+.bar{gap:10px;padding:8px 14px;flex-wrap:wrap}.bar h1{white-space:nowrap}
+.hctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hctl select{width:auto}#mission{max-width:250px}#seed{width:68px}
+.hnav{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+label.inline{flex-direction:row;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap}
+.btn.icon{padding:6px 10px;line-height:1}
+#robotSum{font-size:12px;margin-left:4px}
+.stage{min-width:0;padding:10px;gap:8px}
+.stagebar{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px}.stagebar .seg button{white-space:nowrap}
+.boardrow{display:flex;gap:10px;min-height:0}
+.boardside{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.mission{font-size:13px;line-height:1.45;color:#c9d4df;border-left:3px solid var(--lime);padding:2px 0 2px 10px}
+.score{display:flex;flex-direction:column;gap:6px}.score h2{font-size:12px}
+.play{align-items:center;gap:8px 10px}.clock{font-size:18px;font-variant-numeric:tabular-nums;margin-left:6px}.clock b{font-weight:700}
+.state{margin-left:0}
+.robotdlg .dlgbody{display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto;margin-bottom:12px}
+.robotdlg h2{font-size:18px}
+@media(min-width:1101px){
+  .stage{position:sticky;top:12px;align-self:start;height:calc(100vh - var(--hdr, 56px) - 24px);min-height:480px}
+  .boardrow{flex:1}
+  .canvaswrap{height:100%;aspect-ratio:236.2/228.6;flex:0 0 auto;max-width:calc(100% - 240px)}
+  .boardside{min-width:230px}
+}
+@media(max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .boardrow{flex-direction:column}
+  .canvaswrap{width:100%;aspect-ratio:236.2/228.6;max-height:92vh}
+  .boardside{overflow:visible}
+}
+@media(max-width:2100px){.bar .tag{display:none}}
+@media(max-width:1900px){.bar small{display:none}}
+@media(max-width:1700px){.hnav .lbl{display:none}}
+@media(max-width:1450px){#robotSum,.hctl .lbl{display:none}#mission{max-width:200px}}
+@media(max-width:700px){.hctl{width:100%}#mission{flex:1;max-width:none}.hnav{margin-left:0}.stage{padding:8px}.clock{font-size:16px}}
+.stage:fullscreen{height:100vh;max-height:none;border-radius:0;padding:12px;background:var(--panel)}
+.stage:fullscreen .canvaswrap{max-width:calc(100% - 300px)}
+@media(max-width:700px){.hctl{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;gap:6px}#mission{max-width:none;min-width:0}#seed{width:100%}.hctl .inline{display:contents}#station,#robotBtn{grid-column:span 1}#station{grid-column:1}#robotBtn{grid-column:2 / span 2}.hnav{width:100%;justify-content:flex-end}}
 </style></head>
 <body>
   <header class="bar">
     <a class="brand" href="WRO-Lab.html" title="Abrir o WRO Lab (se estiver na mesma pasta)">← WRO<span>lab</span></a>
-    <h1>Smart Warehouse <small>Future Engineers · WRO 2027</small></h1><span class="sr-only" id="kbdHelp">Atalhos: Ctrl+Enter executa ou pausa; Alt+R reinicia.</span>
-    <a class="btn" href="WRO-Double-Tennis.html" style="text-decoration:none">Double Tennis ↗</a><button id="howBtn" class="btn">? Como jogar</button><button id="teacherBtn" class="btn" aria-pressed="false" title="Mostra as demonstrações e as soluções (pede o código de professor)">🔒 Modo professor</button><span class="tag">Versão experimental · regras de 2 nov. 2026</span>
+    <h1 title="Future Engineers · WRO 2027 · versão experimental, regras de 2 nov. 2026">Smart Warehouse <small>Future Engineers · WRO 2027</small></h1><span class="sr-only" id="kbdHelp">Atalhos: Ctrl+Enter executa ou pausa; Alt+R reinicia.</span>
+    <div class="hctl" role="group" aria-label="Missão e robô">
+      <select autocomplete="off" id="mission" aria-label="Missão"><option value="s1">Senior 1 · Rack Clearance</option><option value="s2">Senior 2 · Order Picking</option><option value="a1">Advanced 1 · Route Replanning</option><option value="a2">Advanced 2 · Product Classification</option><option value="tr">Desafio aleatório (treino, não oficial)</option></select>
+      <label class="inline" title="Número do sorteio: o mesmo número dá sempre a mesma disposição"><span class="lbl">Sorteio</span> <input autocomplete="off" id="seed" type="number" min="1" max="99999" value="1"></label><button id="reseed" class="btn icon" title="Novo sorteio" aria-label="Novo sorteio">⤨</button>
+      <select autocomplete="off" id="station" aria-label="Estação de arranque" title="Estação de arranque"><option value="A">Estação A (em baixo)</option><option value="C">Estação C (em cima)</option></select>
+      <button id="robotBtn" class="btn" title="Tração, câmara, dimensões, localização, realismo e calibração do robô">⚙ Robô <span id="robotSum" class="muted"></span></button>
+    </div>
+    <nav class="hnav"><a class="btn" href="WRO-Double-Tennis.html" style="text-decoration:none" title="Abrir o Double Tennis" aria-label="Double Tennis">🎾<span class="lbl"> Double Tennis</span> ↗</a><button id="howBtn" class="btn" aria-label="Como jogar" title="Como jogar">?<span class="lbl"> Como jogar</span></button><button id="teacherBtn" class="btn" aria-pressed="false" title="Mostra as demonstrações e as soluções (pede o código de professor)" aria-label="Modo professor">🔒<span class="lbl"> Modo professor</span></button><span class="tag">Versão experimental · regras de 2 nov. 2026</span></nav>
   </header>
   <dialog id="how" aria-labelledby="howTitle">
     <h2 id="howTitle">Como jogar</h2>
     <p class="lead">Neste desafio não conduzes o robô: <b>escreves um programa</b> e o robô cumpre a missão sozinho, em 3 minutos, como na prova real.</p>
     <ol class="steps">
-      <li><b>Escolhe a missão.</b><span>À esquerda. Cada uma tem um objetivo (levar caixas para a bancada, ler cartões, evitar corredores bloqueados…) e uma pontuação máxima.</span></li>
+      <li><b>Escolhe a missão.</b><span>Na barra de cima (o objetivo aparece ao lado do campo). Cada uma tem um objetivo (levar caixas para a bancada, ler cartões, evitar corredores bloqueados…) e uma pontuação máxima.</span></li>
       <li><b>Monta o programa.</b><span>À direita, encaixando <b>blocos</b> por baixo de «Início»: anda, roda, levanta a garra e agarra; a câmara diz onde estão as caixas e os cartões. Se preferires, usa o separador «Código JavaScript» (<code>await robot.forward(30)</code>, <code>robot.camera()</code>…).</span></li>
       <li><b>Executa e vê os pontos.</b><span>Carrega em ▶ Executar. A pontuação sobe à medida que as caixas chegam ao sítio certo. Cada novo sorteio muda as caixas, por isso o programa tem de se adaptar.</span></li>
     </ol>
     <div class="row end"><button id="howDemo" class="btn primary">▶ Ver o robô resolver</button><button id="howClose" class="btn">Começar</button></div>
     <p id="howDemoNote" class="muted small">«Ver o robô resolver» monta os blocos de exemplo desta missão e executa-os. Podes alterá-lo depois.</p>
   </dialog>
-  <main class="layout">
-    <aside class="side">
-      <section><h2>Missão</h2>
-        <select autocomplete="off" id="mission" aria-label="Missão"><option value="s1">Senior 1 · Rack Clearance</option><option value="s2">Senior 2 · Order Picking</option><option value="a1">Advanced 1 · Route Replanning</option><option value="a2">Advanced 2 · Product Classification</option><option value="tr">Desafio aleatório (treino, não oficial)</option></select>
-        <p id="missionText" class="muted"></p>
-        <div class="row"><label>Sorteio nº <input autocomplete="off" id="seed" type="number" min="1" max="99999" value="1"></label><button id="reseed" class="btn" title="Novo sorteio">⤨ Sortear</button></div>
-        <label>Estação de arranque <select autocomplete="off" id="station"><option value="A">A (em baixo)</option><option value="C">C (em cima)</option></select></label>
-      </section>
-      <section><h2>Robô</h2>
+  <dialog id="robotDlg" class="robotdlg" aria-labelledby="robotTitle">
+    <h2 id="robotTitle">⚙ Robô</h2>
+    <div class="dlgbody">
         <label>Tração <select autocomplete="off" id="drive"><option value="diff">Diferencial (avança, recua e roda)</option><option value="mecanum">Mecanum (também anda de lado)</option></select></label>
         <p id="driveNote" class="muted small" hidden>Tração diferencial, como a maioria dos robôs reais: só avança, recua e roda (robot.strafe pára o programa com um aviso). Nos corredores das estantes só há espaço para rodar na linha central. Os exemplos funcionam com as duas trações.</p>
         <label>Câmara <select autocomplete="off" id="camera" title="O regulamento deixa a escolha livre (GR 5.3)"></select></label>
@@ -134,20 +170,33 @@ a.btn,a.btn:visited{color:#e5eaf0;text-decoration:none;display:inline-flex;align
           <p id="calibNote" class="muted small"></p>
         </details>
         <p class="muted small">Limite oficial antes do arranque: 50 × 50 × 50 cm, 6 kg. O corredor mede 40 cm. Com o chassis abaixo de 12 cm o robô cabe por baixo das estantes.</p>
-      </section>
-      <section aria-live="polite" aria-atomic="false"><h2>Pontuação <b id="total">0</b><span class="muted"> / <span id="max">100</span></span></h2>
-        <ul id="items" class="items"></ul><p class="muted small">Regra Surpresa (50 pontos) e Missão Secreta não são simuladas.</p>
-      </section>
-    </aside>
-    <section class="stage">
-      <div class="stagebar"><b id="clock" aria-label="Tempo de prova">0:00.0</b><span class="muted"> / 3:00</span><span id="state" class="state" role="status" aria-live="polite">Pronto</span>
-        <span class="spacer"></span>
-        <div class="seg" role="group" aria-label="Vista"><button id="vTop" class="on">Topo</button><button id="vOrbit">3D</button><button id="vRobot" title="O que a câmara do robô vê (montada no topo do mastro, virada para a frente)">Câmara do robô</button></div><label class="check readings-toggle" title="Mostra os valores que a câmara dá ao programa (robot.camera()) e, na vista da câmara, os retângulos de deteção"><input autocomplete="off" id="showReadings" type="checkbox" checked> 📷 Leituras</label><label class="check readings-toggle" title="Etiquetas com a numeração oficial: estantes E1–E9, filas, corredores 1–4 e caixas. Só para te orientares: o robô não as vê."><input autocomplete="off" id="showTags" type="checkbox" checked> 🏷️ Etiquetas</label></div>
-      <div class="canvaswrap"><canvas id="canvas" tabindex="0" aria-label="Campo Smart Warehouse"></canvas><canvas id="camOverlay" class="cam-overlay" aria-hidden="true"></canvas><div id="tags" class="tags" aria-hidden="true"></div><div id="readings" class="readings" aria-live="off" hidden></div><div id="loading" class="loading">A preparar o armazém…</div></div>
+    </div>
+    <div class="row end"><button id="robotClose" class="btn primary">Fechar</button></div>
+  </dialog>
+  <main class="layout">
+    <section class="stage" id="stage">
+      <div class="stagebar">
+        <div class="seg" role="group" aria-label="Vista"><button id="vTop" class="on">Topo</button><button id="vOrbit">3D</button><button id="vRobot" title="O que a câmara do robô vê (montada no topo do mastro, virada para a frente)">Câmara do robô</button></div>
+        <label class="check" title="Mostra os valores que a câmara dá ao programa (robot.camera()) e, na vista da câmara, os retângulos de deteção"><input autocomplete="off" id="showReadings" type="checkbox" checked> 📷 Leituras</label>
+        <label class="check" title="Etiquetas com a numeração oficial: estantes E1–E9, filas, corredores 1–4 e caixas. Só para te orientares: o robô não as vê."><input autocomplete="off" id="showTags" type="checkbox" checked> 🏷️ Etiquetas</label>
+        <label class="check" title="Desenha no campo a zona que a câmara do robô vê"><input autocomplete="off" id="showFov" type="checkbox" checked> 👁 Campo de visão</label>
+        <span class="spacer"></span><button id="fullBtn" class="btn icon" title="Ecrã inteiro (Esc para sair)" aria-label="Ecrã inteiro">⛶</button>
+      </div>
+      <div class="boardrow">
+        <div class="canvaswrap"><canvas id="canvas" tabindex="0" aria-label="Campo Smart Warehouse"></canvas><canvas id="camOverlay" class="cam-overlay" aria-hidden="true"></canvas><div id="tags" class="tags" aria-hidden="true"></div><div id="loading" class="loading">A preparar o armazém…</div></div>
+        <div class="boardside">
+          <p id="missionText" class="mission"></p>
+          <div class="score" aria-live="polite" aria-atomic="false"><h2>Pontuação <b id="total">0</b><span class="muted"> / <span id="max">100</span></span></h2>
+            <ul id="items" class="items"></ul><p class="muted small">Regra Surpresa (50 pontos) e Missão Secreta não são simuladas.</p></div>
+          <div id="readings" class="readings" aria-live="off" hidden></div>
+          <div id="detections" class="muted small" aria-live="off"></div>
+        </div>
+      </div>
       <div class="play"><button id="run" class="btn primary">▶ Executar</button><button id="reset" class="btn">↺ Reiniciar</button>
-        <label>Velocidade <select autocomplete="off" id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="10">10×</option></select></label>
-        <label class="check"><input autocomplete="off" id="showFov" type="checkbox" checked> Mostrar campo de visão da câmara</label><button id="repair" class="btn" title="Regra 10.6: leva o robô à estação e divide a pontuação por 2">Pedir reparação</button></div>
-      <div id="detections" class="muted small" aria-live="off"></div>
+        <span class="clock"><b id="clock" aria-label="Tempo de prova">0:00.0</b><span class="muted"> / 3:00</span></span><span id="state" class="state" role="status" aria-live="polite">Pronto</span>
+        <span class="spacer"></span>
+        <label class="inline">Velocidade <select autocomplete="off" id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="10">10×</option></select></label>
+        <button id="repair" class="btn" title="Regra 10.6: leva o robô à estação e divide a pontuação por 2">Pedir reparação</button></div>
     </section>
     <aside class="code">
       <section><h2>Programa <span class="muted small">o robô é <code>robot</code></span></h2>
@@ -5117,7 +5166,7 @@ let tagEls = null, tagWorld = null;
 function buildTags() {
   const host = $('tags'); tagEls = new Map(); tagWorld = world; host.replaceChildren();
   for (const t of fieldTags(world)) {
-    const el = document.createElement('span'); el.className = `tag ${t.kind}${t.warn ? ' warn' : ''}`; el.title = t.title || t.text;
+    const el = document.createElement('span'); el.className = `ftag ${t.kind}${t.warn ? ' warn' : ''}`; el.title = t.title || t.text;
     if (t.kind === 'fila') { const [head, ...rest] = t.text.split(' · '), m = /^(Fila \d+) \((.+)\)$/.exec(head); el.textContent = m ? m[1] : head; const sm = document.createElement('small'); sm.textContent = [m ? m[2] : '', ...rest].filter(Boolean).join(' · '); el.append(sm); }
     else if (t.kind === 'corredor' && t.warn) { const [a, ...rest] = t.text.split(' · '), ex = document.createElement('span'); ex.className = 'extra'; ex.textContent = ' · ' + rest.join(' · '); el.append(a, ex); }   // no telemóvel só fica a cor laranja
     else el.textContent = t.text;
@@ -5222,7 +5271,7 @@ function applyTeacher() {   // modo professor: demonstrações e soluções comp
   $('example').replaceChildren(...Object.entries(EXAMPLES).filter(([k]) => on || k === 'ola').map(([k, v]) => new Option(v.title, k)));
   if ([...$('example').options].some(o => o.value === keep)) $('example').value = keep;
   blocks && blocks.setMissions(on);   // blocos de «Missões» (tarefas inteiras): só no modo professor
-  $('teacherBtn').textContent = on ? '🔓 Professor · sair' : '🔒 Modo professor'; $('teacherBtn').setAttribute('aria-pressed', String(on));
+  $('teacherBtn').innerHTML = on ? '🔓<span class="lbl"> Professor · sair</span>' : '🔒<span class="lbl"> Modo professor</span>'; $('teacherBtn').setAttribute('aria-pressed', String(on));
 }
 function init() {
   applyTeacher();
@@ -5243,6 +5292,15 @@ function init() {
   $('camera').addEventListener('change', () => { cameraNote(); newWorld(); }); cameraNote();
   // 0.9.5: no telemóvel (ecrã estreito ou baixo) o painel de leituras tapa a pista; começa desligado (o aluno pode ligá-lo).
   if (window.matchMedia && matchMedia('(max-width: 900px), (max-height: 500px)').matches) $('showReadings').checked = false;
+  // 0.9.6: o robô configura-se numa janela; o botão mostra um resumo (tração · câmara · realismo).
+  const robotSum = () => { const cam = CAMERA_PRESETS[$('camera').value]?.label?.split(' · ')[0] || ''; $('robotSum').textContent = `${$('drive').value === 'diff' ? 'diferencial' : 'mecanum'} · ${cam.replace(/^Raspberry Pi /, '')} · ${$('realism').value}`; };
+  for (const id of ['drive', 'camera', 'realism']) $(id).addEventListener('change', robotSum); robotSum();
+  $('robotBtn').addEventListener('click', () => $('robotDlg').showModal());
+  $('robotClose').addEventListener('click', () => $('robotDlg').close());
+  $('robotDlg').addEventListener('click', e => { if (e.target === $('robotDlg')) $('robotDlg').close(); });   // clicar fora fecha
+  // Ecrã inteiro só para o campo (com a pontuação e os botões de executar).
+  $('fullBtn').addEventListener('click', () => { const st = $('stage'); if (document.fullscreenElement) document.exitFullscreen?.(); else st.requestFullscreen?.().catch(() => setState('Este navegador não deixa pôr o campo em ecrã inteiro.', 'err')); });
+  if (!document.documentElement.requestFullscreen) $('fullBtn').hidden = true;
   // Etiquetas: a escolha fica guardada neste navegador (ligadas por omissão).
   if (safe(() => localStorage.getItem('wro-warehouse-tags-v1')) === '0') $('showTags').checked = false;
   $('showTags').addEventListener('change', () => safe(() => localStorage.setItem('wro-warehouse-tags-v1', $('showTags').checked ? '1' : '0')));
@@ -5349,6 +5407,9 @@ if (/[?&]teste\b/.test(location.search)) globalThis.__warehouse = { get blocks()
 
 installQuickRun(document.getElementById('run'));
 installOfficialRules('warehouse', document.getElementById('howBtn'));
+{ const ob = document.getElementById('officialRulesBtn'); if (ob) { ob.innerHTML = '📄<span class="lbl"> Regras oficiais (PDF)</span>'; ob.setAttribute('aria-label', 'Regras oficiais (PDF)'); } }
+// 0.9.6: a altura do cabeçalho muda com a largura (pode passar a duas linhas); o campo ocupa o resto do ecrã.
+{ const hdr = document.querySelector('.bar'), setH = () => document.documentElement.style.setProperty('--hdr', `${hdr.offsetHeight}px`); setH(); new ResizeObserver(setH).observe(hdr); }
 
 return {};
 })();
