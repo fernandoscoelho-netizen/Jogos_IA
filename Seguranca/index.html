@@ -90,32 +90,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  </header>
 
 <style>
-#logPanel{position:absolute;left:14px;top:76px;width:250px;max-height:calc(100% - 330px);display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+#logPanel{position:absolute;left:14px;top:76px;width:224px;max-height:calc(100% - 380px);display:flex;flex-direction:column;background:rgba(9,14,25,.9);color:#dfe9ff;border:1.5px solid rgba(120,160,255,.38);border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:hidden;backdrop-filter:blur(4px)}
 #logPanel .lh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 4px;font-size:13px}
-#logPanel .lh button{border:0;background:none;color:var(--mute);font-size:12px;font-weight:700;padding:4px}
+#logPanel .lh button{border:0;background:none;color:#8ea3c7;font-size:12px;font-weight:700;padding:4px}
 #stamp{align-self:flex-start;margin:2px 10px 6px;background:var(--yel);color:#1b2333;border:2px solid var(--line);border-radius:999px;padding:2px 16px;font-weight:900;font-size:20px;box-shadow:var(--sh);transform:rotate(-2deg)}
 #stamp.pop{animation:stamp .45s}
 @keyframes stamp{0%{transform:scale(1.6) rotate(-8deg);opacity:0}60%{transform:scale(.95) rotate(-1deg);opacity:1}}
 #logList{list-style:none;margin:0;padding:0 12px 10px;overflow:auto;font-size:12px;display:flex;flex-direction:column-reverse;gap:6px}
-#logList li{border-left:3px solid var(--mute);padding-left:7px}
-#logList li.atk{border-color:var(--red)}#logList li.block{border-color:var(--blue)}#logList li.def{border-color:var(--blue)}#logList li.heal{border-color:var(--green)}#logList li.turn{border:0;padding:0;color:var(--mute);font-style:italic}
+#logList li{border-left:3px solid #44557a;padding-left:7px;color:#cfdaf3}
+#logList li.atk{border-color:var(--red)}#logList li.block{border-color:var(--blue)}#logList li.def{border-color:var(--blue)}#logList li.heal{border-color:var(--green)}#logList li.turn{border:0;padding:0;color:#7d8fb3;font-style:italic}
 #logPanel.closed #logList,#logPanel.closed #stamp{display:none}
-#toasts{position:absolute;left:14px;bottom:200px;width:270px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{background:var(--panel);border:2px solid var(--line);border-left-width:8px;border-radius:12px;padding:8px 10px;box-shadow:var(--sh);font-size:13px;animation:tin .3s}
+#toasts{position:absolute;left:14px;bottom:150px;width:264px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(9,14,25,.93);color:#e4ecff;border:1.5px solid rgba(120,160,255,.38);border-left-width:6px;border-radius:12px;padding:8px 10px;box-shadow:0 10px 26px rgba(0,0,0,.45);font-size:13px;animation:tin .3s}
 .toast h4{margin:0 0 2px;font-size:11px;letter-spacing:.06em;font-weight:900}
-.toast.block{border-left-color:var(--blue)}.toast.block h4{color:var(--blue)}
-.toast.hit{border-left-color:var(--red)}.toast.hit h4{color:var(--red)}
-.toast.good{border-left-color:var(--green)}.toast.good h4{color:var(--green)}
-.toast .miss{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
+.toast.block{border-left-color:var(--blue)}.toast.block h4{color:#7aa7ff}
+.toast.hit{border-left-color:var(--red)}.toast.hit h4{color:#ff7a7a}
+.toast.good{border-left-color:var(--green)}.toast.good h4{color:#5be3a1}
+.toast .miss{display:block;margin-top:4px;font-size:12px;color:#8ea3c7}
 .toast.out{animation:tout .4s forwards}
 @keyframes tin{from{opacity:0;transform:translateX(-20px)}}@keyframes tout{to{opacity:0;transform:translateX(-20px)}}
-#banda{position:absolute;left:14px;bottom:24px;width:200px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:8px 12px}
-#banda .bh{display:flex;justify-content:space-between;font-size:13px}#banda .bh span{font-weight:900;color:var(--blue);font-size:18px}
-#bandaBlocks{display:flex;gap:4px;align-items:flex-end;height:30px;margin:4px 0 2px;border-bottom:2px solid var(--line);padding-bottom:3px}
-#bandaBlocks i{flex:1;border-radius:4px 4px 2px 2px;border:2px solid var(--blue2);background:var(--blue)}
-#bandaBlocks i.used{background:transparent;border-style:dashed;opacity:.6}#bandaBlocks i.lock{background:transparent;border-color:light-dark(#c9cdd6,#3a4560)}
+#banda{position:absolute;left:14px;bottom:24px;width:224px;background:rgba(9,14,25,.9);color:#dfe9ff;border:1.5px solid rgba(120,160,255,.38);border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.45);padding:8px 12px}
+#banda .bh{display:flex;justify-content:space-between;font-size:13px}#banda .bh span{font-weight:900;color:#67e8f9;font-size:18px;font-family:'JetBrains Mono',monospace}
+#bandaBlocks{display:flex;gap:4px;align-items:flex-end;height:30px;margin:4px 0 2px;border-bottom:1.5px solid #2a3958;padding-bottom:3px}
+#bandaBlocks i{flex:1;border-radius:3px;border:1.5px solid #3d7bff;background:linear-gradient(#67e8f9,#3d7bff);box-shadow:0 0 8px rgba(61,123,255,.5)}
+#bandaBlocks i.used{background:transparent;border-style:dashed;opacity:.6;box-shadow:none}#bandaBlocks i.lock{background:transparent;border-color:#2a3958;box-shadow:none}
 #bandaBlocks i.cost{background:repeating-linear-gradient(45deg,var(--yel) 0 4px,#ffe08a 4px 8px)}
-#banda small{font-size:10.5px;color:var(--mute)}
+#banda small{font-size:10.5px;color:#8ea3c7}
 </style>
  <aside id="logPanel" aria-label="Registo"><div class="lh"><b>Registo</b><button id="logToggle">fechar</button></div><div id="stamp">Início</div><ol id="logList" aria-live="polite"></ol></aside>
  <div id="toasts" aria-live="assertive"></div>
@@ -141,12 +141,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #hand .card.new{animation:dealIn .45s backwards}
 @keyframes dealIn{from{transform:translateY(160px) rotate(10deg);opacity:0}}
 .card.shake{animation:shake .35s}@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
-#preview{position:absolute;right:18px;top:80px;width:220px;pointer-events:none;transition:opacity .2s}
-#preview .card{width:220px;height:auto;min-height:300px;padding:12px 13px}
-#preview .card .cname{font-size:19px;min-height:38px}#preview .card .ctype{font-size:10px}#preview .card .art{height:92px}#preview .card .art svg{width:60px;height:60px}
-#preview .card .ctext{font-size:13px}#preview .card .cnote{font-size:12px;margin-top:8px}
-#preview .xref{margin-top:8px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:var(--sh)}
-#preview .xref b{display:block;font-size:10px;letter-spacing:.06em;color:var(--mute)}
+#preview{position:absolute;right:18px;bottom:96px;width:188px;pointer-events:none;transition:opacity .2s}
+#preview .card{width:188px;height:auto;min-height:0;padding:10px 11px}
+#preview .card .cname{font-size:16px;min-height:32px}#preview .card .ctype{font-size:9px}#preview .card .art{height:54px}#preview .card .art svg{width:38px;height:38px}
+#preview .card .ctext{font-size:12px}#preview .card .cnote{font-size:11px;margin-top:6px}
+#preview .xref{margin-top:6px;background:rgba(9,14,25,.93);color:#dfe9ff;border:1.5px solid rgba(120,160,255,.38);border-radius:12px;padding:7px 10px;font-size:11.5px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#preview .xref b{display:block;font-size:9.5px;letter-spacing:.06em;color:#8ea3c7}
 #endTurn{position:absolute;right:18px;bottom:26px;background:var(--blue);color:#fff;font-size:16px;padding:14px 26px;display:flex;gap:10px;align-items:center}
 #endTurn[disabled]{background:#9aa0ad;cursor:default}
 #endTurn.glow{animation:glow 1.2s infinite}@keyframes glow{50%{box-shadow:0 3px 0 var(--line),0 0 0 6px color-mix(in srgb,var(--yel) 70%,transparent)}}
@@ -5006,7 +5006,8 @@ const svg = (k, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="cur
 
 // =====================================================================
 //  CENA 3D — three.js r187
-//  Duas salas técnicas lado a lado: entrada do ISP, modem (ONT), router,
+//  Duas zonas: a tua sala técnica à esquerda, a do adversário à direita e a
+//  Internet ao centro. Em cada sala: entrada do ISP, modem (ONT), router,
 //  bastidor com patch panel e switch, servidor em torre e postos de trabalho.
 // =====================================================================
 
@@ -5124,10 +5125,6 @@ const Scene3D = (() => {
   });
   const sign = (txt, bg, fg) => tex(256, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText(txt, w / 2, 43); });
 
-  // ---------- base do edifício ----------
-  const base = box(36, 1.0, 28.5, new THREE.MeshStandardMaterial({ map: baseTex, roughness: 0.9 }), 0.3); base.position.y = -1.15; base.receiveShadow = true; world.add(base);
-  const baseEdge = box(36.4, 0.25, 28.9, std(0x0f1420), 0.1); baseEdge.position.y = -1.68; world.add(baseEdge);
-
   // ---------- modelos ----------
   function makeModem(g) { // ONT do fornecedor, na vertical, em cima de um armário baixo
     g.add(at(box(1.0, 0.7, 0.8, std(0x9aa3b2, { roughness: 0.5 }), 0.03), 0, 0.35, 0));
@@ -5225,57 +5222,110 @@ const Scene3D = (() => {
     p.position.set(x, 0, z); p.scale.setScalar(s); g.add(p);
   }
 
+  // ---------- texturas extra ----------
+  const dataFloor = tex(256, 512, (g, w, h) => {
+    g.fillStyle = '#070c16'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(80,140,255,.18)'; g.lineWidth = 1; for (let x = 0; x <= w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let i = 0; i < 26; i++) { const x = 16 + Math.floor(Math.random() * 7) * 32, y = Math.random() * h, l = 30 + Math.random() * 90; const gr = g.createLinearGradient(0, y, 0, y + l); gr.addColorStop(0, 'rgba(103,232,249,0)'); gr.addColorStop(1, i % 3 ? 'rgba(103,232,249,.9)' : 'rgba(255,200,61,.9)'); g.fillStyle = gr; g.fillRect(x - 1.5, y, 3, l); }
+  });
+  dataFloor.wrapS = dataFloor.wrapT = THREE.RepeatWrapping; dataFloor.repeat.set(1, 1.6);
+  const sigTech = sign('SALA TÉCNICA', '#111827', '#67e8f9');
+  // painel de monitorização (NOC) na parede, redesenhado em tempo real
+  function nocPanel(side) {
+    const c = document.createElement('canvas'); c.width = 384; c.height = 192; const g = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const P = PAL[side]; const hist = Array.from({ length: 60 }, () => 0.4); let alert = 0;
+    function draw(st) {
+      hist.shift(); hist.push(Math.max(0.05, Math.min(0.98, hist[hist.length - 1] + (Math.random() - 0.5) * 0.25 + (alert > 0 ? 0.25 : 0))));
+      g.fillStyle = alert > 0 ? '#2a0a0e' : '#08101e'; g.fillRect(0, 0, 384, 192);
+      g.fillStyle = alert > 0 ? '#ff3b3b' : P.css; g.fillRect(0, 0, 384, 22); g.fillStyle = '#fff'; g.font = 'bold 13px monospace'; g.fillText(alert > 0 ? '⚠ ALERTA DE SEGURANÇA' : `NOC · ${P.ip}.0/24`, 8, 16);
+      g.strokeStyle = 'rgba(255,255,255,.08)'; for (let y = 40; y < 140; y += 20) { g.beginPath(); g.moveTo(10, y); g.lineTo(250, y); g.stroke(); }
+      g.strokeStyle = alert > 0 ? '#ff6b6b' : '#67e8f9'; g.lineWidth = 2; g.beginPath(); hist.forEach((v, i) => g.lineTo(10 + i * 4, 140 - v * 100)); g.stroke();
+      g.fillStyle = '#8ea3c7'; g.font = '11px monospace'; g.fillText('tráfego WAN', 10, 158);
+      const names = ['RT', 'SW', 'SRV', 'PC1', 'PC2']; const keys = DEVICE_ORDER;
+      keys.forEach((k, i) => { const d = st?.players[side].devices[k]; const ok = !d || d.hp > 0; const comp = d && d.comp && d.hp > 0; g.fillStyle = !ok ? '#ff4d4d' : comp ? '#ffc83d' : '#3ddc84'; g.beginPath(); g.arc(275, 42 + i * 26, 6, 0, 7); g.fill(); g.fillStyle = '#dfe9ff'; g.font = 'bold 13px monospace'; g.fillText(names[i], 288, 47 + i * 26); if (d) { g.fillStyle = '#8ea3c7'; g.fillText(`${d.hp}/${d.max}`, 330, 47 + i * 26); } });
+      g.fillStyle = '#1b2638'; g.fillRect(0, 172, 384, 20); g.fillStyle = '#8ea3c7'; g.font = '11px monospace'; g.fillText(`uptime 99.9%  ·  ${new Date().toLocaleTimeString('pt-PT')}`, 8, 186);
+      if (alert > 0) alert--; t.needsUpdate = true;
+    }
+    return { tex: t, draw, alert: () => { alert = 8; } };
+  }
+  const NOC = [nocPanel(0), nocPanel(1)];
+
+  // ---------- base do edifício ----------
+  const RW = 15, RD = 12, RX = 9.6; // largura e profundidade de cada sala; centro em ±RX
+  const base = box(2 * RX + RW + 3, 1.0, RD + 3, new THREE.MeshStandardMaterial({ map: baseTex, roughness: 0.9 }), 0.3); base.position.y = -1.15; base.receiveShadow = true; world.add(base);
+  world.add(at(box(2 * RX + RW + 3.4, 0.25, RD + 3.4, std(0x0f1420), 0.1), 0, -1.68, 0));
+  // corredor central: "a Internet"
+  const corr = new THREE.Mesh(new THREE.PlaneGeometry(2 * RX - RW - 0.4, RD + 1.5), new THREE.MeshStandardMaterial({ map: dataFloor, emissive: 0xffffff, emissiveMap: dataFloor, emissiveIntensity: 0.9, roughness: 0.4 }));
+  corr.rotation.x = -Math.PI / 2; corr.position.set(0, -0.62, 0); world.add(corr);
+  for (const sx of [-1, 1]) world.add(at(box(0.06, 0.06, RD + 1.5, new THREE.MeshBasicMaterial({ color: 0x67e8f9, toneMapped: false }), 0), sx * (RX - RW / 2 - 0.25), -0.6, 0));
+  // nó da Internet: globo em rede, núcleo, anéis e feixe de luz
+  const hub = new THREE.Group(); hub.position.set(0, 0, -2.2); world.add(hub);
+  hub.add(at(cyl(1.0, 1.2, 0.35, metal(0x1a2233, 0.35), 32), 0, -0.45, 0));
+  { const hr = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 48), new THREE.MeshBasicMaterial({ color: 0x67e8f9, toneMapped: false, side: THREE.DoubleSide })); hr.rotation.x = -Math.PI / 2; hr.position.y = -0.26; hub.add(hr); }
+  const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 2), new THREE.MeshBasicMaterial({ color: 0x67e8f9, wireframe: true, transparent: true, opacity: 0.55, toneMapped: false })); globe.position.y = 2.6; hub.add(globe);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), new THREE.MeshStandardMaterial({ color: 0x0b3b66, emissive: 0x2fb8ff, emissiveIntensity: 1.6, roughness: 0.3 })); core.position.y = 2.6; hub.add(core);
+  const rings = [0, 1].map(i => { const r = new THREE.Mesh(new THREE.TorusGeometry(1.75 + i * 0.3, 0.025, 8, 80), new THREE.MeshBasicMaterial({ color: i ? 0xffc83d : 0x67e8f9, toneMapped: false })); r.position.y = 2.6; r.rotation.x = Math.PI / 2 + (i ? 0.5 : -0.35); hub.add(r); return r; });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.6, 2.4, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })); beam.position.y = 0.9; hub.add(beam);
+  const hubTop = new THREE.Vector3(0, 2.6, -2.2);
+  const hubLight = new THREE.PointLight(0x4cc9ff, lowPower ? 0 : 18, 9, 2); hubLight.position.set(0, 2.6, -2.2); world.add(hubLight);
+
   // ---------- montar uma sala ----------
-  const L0 = { router: [-7.7, -2.9], switch: [-4.6, -3.55], server: [-1.0, -2.55], pc1: [3.8, -1.2], pc2: [8.4, -1.2] };
+  // posições (sala da esquerda; a da direita é a mesma em espelho, com a Internet sempre virada para o centro)
+  const L0 = { router: [4.3, -4.75], switch: [1.3, -5.05], server: [-1.9, -4.55], pc1: [-3.5, 0.7], pc2: [1.7, 0.7] };
+  const ISP = [6.7, -5.35];
   const nets = [];
   function buildNet(side) {
     const p = PAL[side]; const grp = new THREE.Group();
-    grp.position.set(0, 0, side === 0 ? 5.4 : -5.4); if (side === 1) grp.scale.x = -1; // espelho: a Internet entra do outro lado
+    grp.position.set(side ? RX : -RX, 0, 0); if (side === 1) grp.scale.x = -1;
     world.add(grp);
     const decor = new THREE.Group(); grp.add(decor);
-    // laje e pavimentos
-    decor.add(at(box(25, 0.6, 9.4, std(0x2a3346, { roughness: 0.8 }), 0.12), 0, -0.3, 0));
-    const ft = floorTech.clone(); ft.needsUpdate = true; const fo = floorOffice.clone(); fo.needsUpdate = true;
-    const f1 = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 9.0), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.55, metalness: 0.1 })); f1.rotation.x = -Math.PI / 2; f1.position.set(-5.9, 0.005, 0); f1.receiveShadow = true; f1.userData.keep = true; grp.add(f1);
-    const f2 = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 9.0), new THREE.MeshStandardMaterial({ map: fo, roughness: 0.75 })); f2.rotation.x = -Math.PI / 2; f2.position.set(6.4, 0.005, 0); f2.receiveShadow = true; f2.userData.keep = true; grp.add(f2);
-    decor.add(at(box(0.08, 0.03, 9.0, metal(0x9aa3b2, 0.3), 0), 0.6, 0.02, 0));
-    // faixa LED da equipa à volta do chão
+    // laje, pavimentos (sala técnica ao fundo, escritório à frente)
+    decor.add(at(box(RW, 0.6, RD, std(0x2a3346, { roughness: 0.8 }), 0.12), 0, -0.3, 0));
+    const ft = floorTech.clone(); ft.needsUpdate = true; ft.repeat.set(3.6, 0.9); const fo = floorOffice.clone(); fo.needsUpdate = true; fo.repeat.set(2.4, 1.5);
+    const f1 = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.4, 3.5), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.55, metalness: 0.1 })); f1.rotation.x = -Math.PI / 2; f1.position.set(0, 0.006, -4.15); f1.receiveShadow = true; f1.userData.keep = true; grp.add(f1);
+    const f2 = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.4, 8.0), new THREE.MeshStandardMaterial({ map: fo, roughness: 0.75 })); f2.rotation.x = -Math.PI / 2; f2.position.set(0, 0.006, 1.8); f2.receiveShadow = true; f2.userData.keep = true; grp.add(f2);
     const strip = glow(p.glowC, 2.4);
-    decor.add(at(box(24.4, 0.06, 0.06, strip, 0), 0, 0.03, 4.62)); decor.add(at(box(0.06, 0.06, 9.2, strip, 0), 12.2, 0.03, 0));
-    // parede do fundo: vidro na sala da frente, parede pintada na de trás
-    if (side === 0) {
-      const fr = metal(0x8f9aab, 0.3);
-      decor.add(at(box(24.6, 0.08, 0.1, fr, 0.01), 0, 1.55, -4.62)); decor.add(at(box(24.6, 0.12, 0.12, fr, 0.01), 0, 0.06, -4.62));
-      for (let x = -12.2; x <= 12.3; x += 3.05) decor.add(at(box(0.07, 1.55, 0.1, fr, 0.01), x, 0.78, -4.62));
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(24.4, 1.45, 0.03), new THREE.MeshStandardMaterial({ color: 0xbfd7ff, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false })); glass.position.set(0, 0.8, -4.62); grp.add(glass);
-    } else {
-      decor.add(at(box(24.6, 3.0, 0.22, std(0xd9dde4, { roughness: 0.9 }), 0.02), 0, 1.5, -4.6));
-      decor.add(at(box(24.6, 0.18, 0.24, std(p.team), 0.01), 0, 0.09, -4.58));
-      const wb = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshStandardMaterial({ map: whiteboard, roughness: 0.3 })); wb.position.set(5.0, 1.9, -4.47); wb.scale.x = -1; wb.userData.keep = true; grp.add(wb);
-      decor.add(at(box(3.35, 1.75, 0.05, metal(0xb7c0cc, 0.3), 0.02), 5.0, 1.9, -4.5));
-      // ar condicionado
-      decor.add(at(box(2.0, 0.6, 0.35, std(0xf4f6f8, { roughness: 0.4 }), 0.08), -3.0, 2.55, -4.3));
-      decor.add(at(box(1.8, 0.04, 0.02, std(0x9aa3b2), 0), -3.0, 2.33, -4.12));
-      leds(decor, [[-2.2, 2.7, -4.12]], [0.05, 0.03, 0.01], [0x67e8f9], null, 5);
-      // janela
-      decor.add(at(box(2.6, 1.4, 0.06, metal(0x8f9aab, 0.3), 0.02), 9.8, 1.9, -4.5));
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ color: 0x1e3a66 })); win.position.set(9.8, 1.9, -4.46); win.userData.keep = true; grp.add(win);
-      leds(decor, Array.from({ length: 9 }, (_, i) => [9.0 + (i % 5) * 0.38, 1.45 + Math.floor(i / 5) * 0.35 + (i % 3) * 0.08, -4.44]), [0.06, 0.08, 0.01], [0xffd27a, 0x9ad0ff, 0xffd27a], null, 3);
-    }
-    // coluna de entrada do ISP com tomada de fibra
-    decor.add(at(box(1.0, 1.75, 1.0, std(0xa8b0bd, { roughness: 0.9 }), 0.04), -11.6, 0.88, -3.9));
-    decor.add(at(box(0.36, 0.46, 0.04, std(0xf3f5f8), 0.02), -11.6, 1.0, -3.39));
-    const isp = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshBasicMaterial({ map: sign('ISP · FIBRA', '#ffc83d', '#1b2333') })); isp.position.set(-11.6, 1.52, -3.39); if (side) isp.scale.x = -1; isp.userData.keep = true; grp.add(isp);
-    const modem = new THREE.Group(); modem.position.set(-10.2, 0, -3.75); makeModem(modem); grp.add(modem);
-    const roadEnd = new THREE.Object3D(); roadEnd.position.set(-11.6, 2.25, -3.9); grp.add(roadEnd);
-    // extintor, sinalética, armário, impressora, plantas
-    decor.add(at(cyl(0.16, 0.16, 0.62, std(0xd62828, { roughness: 0.4 }), 14), -11.5, 0.31, 3.9)); decor.add(at(cyl(0.05, 0.08, 0.12, std(0x111111), 8), -11.5, 0.68, 3.9));
-    decor.add(at(box(1.4, 0.95, 0.75, metal(0x6b7586, 0.5), 0.03), 11.0, 0.48, -3.85));
-    decor.add(at(box(0.95, 0.42, 0.62, std(0xe9ecf1, { roughness: 0.4 }), 0.05), 11.0, 1.16, -3.85)); decor.add(at(box(0.7, 0.03, 0.3, std(0xffffff), 0), 11.0, 1.39, -3.75));
-    decor.add(at(box(2.6, 0.04, 1.6, std(side ? 0x5a3a2e : 0x2c3e66, { roughness: 1 }), 0), 6.1, 0.02, 2.2));
-    plant(decor, 11.3, 3.8, 1.1); plant(decor, 1.6, 3.9, 0.9); plant(decor, -2.8, -3.9, 0.8);
-    // calhas de cabos no chão técnico
-    decor.add(at(box(9.6, 0.05, 0.32, metal(0x5d6778, 0.4), 0.01), -6.4, 0.03, -1.75));
+    decor.add(at(box(RW - 0.3, 0.06, 0.06, strip, 0), 0, 0.03, RD / 2 - 0.08)); decor.add(at(box(0.06, 0.06, RD - 0.3, strip, 0), -RW / 2 + 0.08, 0.03, 0));
+    // parede do fundo com painel NOC, sinalética, ar condicionado e faixa de luz
+    const WH = 3.8;
+    decor.add(at(box(RW, WH, 0.25, std(0xc9ced8, { roughness: 0.9 }), 0.02), 0, WH / 2, -RD / 2 + 0.05));
+    decor.add(at(box(RW, 0.22, 0.27, std(p.team), 0.01), 0, 0.11, -RD / 2 + 0.06));
+    decor.add(at(box(RW - 0.4, 0.05, 0.05, new THREE.MeshBasicMaterial({ color: p.glowC, toneMapped: false }), 0), 0, WH - 0.15, -RD / 2 + 0.2));
+    decor.add(at(box(2.75, 1.45, 0.08, std(0x0d1118, { roughness: 0.4 }), 0.03), -0.35, 3.05, -RD / 2 + 0.22));
+    const noc = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: NOC[side].tex, toneMapped: false })); noc.position.set(-0.35, 3.05, -RD / 2 + 0.27); if (side) noc.scale.x = -1; noc.userData.keep = true; grp.add(noc);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: sigTech, toneMapped: false })); sg.position.set(-4.9, 3.2, -RD / 2 + 0.2); if (side) sg.scale.x = -1; sg.userData.keep = true; grp.add(sg);
+    decor.add(at(box(2.0, 0.6, 0.35, std(0xf4f6f8, { roughness: 0.4 }), 0.08), 3.6, 3.1, -RD / 2 + 0.35));
+    decor.add(at(box(1.8, 0.04, 0.02, std(0x9aa3b2), 0), 3.6, 2.88, -RD / 2 + 0.53));
+    leds(decor, [[4.4, 3.25, -RD / 2 + 0.53]], [0.05, 0.03, 0.01], [0x67e8f9], null, 5);
+    // divisória de vidro da sala técnica (com porta)
+    const fr = metal(0x8f9aab, 0.3); const GZ = -2.45, GH = 2.3;
+    decor.add(at(box(RW - 0.3, 0.08, 0.1, fr, 0.01), 0, GH, GZ)); decor.add(at(box(RW - 0.3, 0.1, 0.12, fr, 0.01), 0, 0.05, GZ));
+    for (const x of [-7.2, -6.0, -4.8, -2.4, 0, 2.4, 4.8, 7.2]) decor.add(at(box(0.07, GH, 0.1, fr, 0.01), x, GH / 2, GZ));
+    for (const [a, b] of [[-7.2, -6.0], [-4.8, 7.2]]) { const gl = new THREE.Mesh(new THREE.BoxGeometry(b - a - 0.08, GH - 0.15, 0.03), new THREE.MeshStandardMaterial({ color: 0xbfd7ff, transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0.2, depthWrite: false })); gl.position.set((a + b) / 2, GH / 2, GZ); grp.add(gl); }
+    decor.add(at(box(1.15, 0.05, 0.12, std(p.team), 0), -5.4, GH - 0.06, GZ + 0.02));
+    // entrada do ISP: coluna com tomada de fibra e o modem
+    decor.add(at(box(0.95, 2.3, 0.95, std(0xa8b0bd, { roughness: 0.9 }), 0.04), ISP[0], 1.15, ISP[1]));
+    decor.add(at(box(0.34, 0.44, 0.04, std(0xf3f5f8), 0.02), ISP[0], 1.0, ISP[1] + 0.49));
+    const isp = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.21), new THREE.MeshBasicMaterial({ map: sign('ISP · FIBRA', '#ffc83d', '#1b2333') })); isp.position.set(ISP[0], 1.7, ISP[1] + 0.48); if (side) isp.scale.x = -1; isp.userData.keep = true; grp.add(isp);
+    const modem = new THREE.Group(); modem.position.set(6.5, 0, -3.55); modem.rotation.y = -Math.PI / 2; makeModem(modem); grp.add(modem);
+    const roadEnd = new THREE.Object3D(); roadEnd.position.set(ISP[0], 2.75, ISP[1]); grp.add(roadEnd);
+    // sala técnica: climatização em fila e armário de arquivo
+    decor.add(at(box(0.95, 2.45, 1.1, std(0xeef1f5, { roughness: 0.45 }), 0.04), -4.3, 1.23, -5.0));
+    for (let i = 0; i < 9; i++) decor.add(at(box(0.75, 0.04, 0.02, std(0x9aa3b2), 0), -4.3, 0.5 + i * 0.18, -4.44));
+    leds(decor, [[-4.3, 2.2, -4.44], [-4.12, 2.2, -4.44]], [0.06, 0.04, 0.01], [0x67e8f9, 0x3ddc84], null, 2);
+    decor.add(at(box(1.1, 2.6, 1.0, metal(0x262c38, 0.4), 0.03), -6.4, 1.3, -5.05));
+    for (let i = 0; i < 6; i++) decor.add(at(box(0.9, 0.3, 0.02, std(0x3a4254), 0.01), -6.4, 0.5 + i * 0.36, -4.54));
+    decor.add(at(cyl(0.16, 0.16, 0.62, std(0xd62828, { roughness: 0.4 }), 14), 6.9, 0.31, -2.85)); decor.add(at(cyl(0.05, 0.08, 0.12, std(0x111111), 8), 6.9, 0.68, -2.85));
+    decor.add(at(box(14.2, 0.05, 0.32, metal(0x5d6778, 0.4), 0.01), 0, 0.03, -3.3));
+    // escritório: zona de reunião, impressora, bebedouro, estante, plantas
+    decor.add(at(box(3.6, 0.04, 2.4, std(side ? 0x5a3a2e : 0x2c3e66, { roughness: 1 }), 0), -4.2, 0.02, 4.2));
+    decor.add(at(cyl(0.75, 0.75, 0.06, std(0xe4d3b8, { roughness: 0.5 }), 28), -4.2, 0.74, 4.2)); decor.add(at(cyl(0.08, 0.2, 0.72, metal(0x3a4150), 12), -4.2, 0.36, 4.2));
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; const ch = new THREE.Group(); ch.add(at(box(0.5, 0.08, 0.5, std(p.team, { roughness: 0.6 }), 0.04), 0, 0.46, 0)); ch.add(at(box(0.5, 0.5, 0.07, std(p.team, { roughness: 0.6 }), 0.04), 0, 0.72, 0.22)); ch.add(at(cyl(0.03, 0.03, 0.42, metal(0x3a4150), 6), 0, 0.22, 0)); ch.position.set(-4.2 + Math.cos(a) * 1.15, 0, 4.2 + Math.sin(a) * 1.15); ch.rotation.y = -a - Math.PI / 2; decor.add(ch); }
+    decor.add(at(box(1.3, 0.9, 0.7, metal(0x6b7586, 0.5), 0.03), 6.3, 0.45, 1.2)); decor.add(at(box(0.9, 0.4, 0.6, std(0xe9ecf1, { roughness: 0.4 }), 0.05), 6.3, 1.1, 1.2)); decor.add(at(box(0.65, 0.03, 0.3, std(0xffffff), 0), 6.3, 1.32, 1.3));
+    decor.add(at(box(0.5, 1.0, 0.5, std(0xe6e9ee, { roughness: 0.4 }), 0.05), 6.6, 0.5, 3.6)); decor.add(at(cyl(0.22, 0.22, 0.6, new THREE.MeshStandardMaterial({ color: 0x8fd3ff, roughness: 0.1, metalness: 0.1 }), 16), 6.6, 1.3, 3.6));
+    decor.add(at(box(0.5, 2.0, 2.6, std(0xd8c3a0, { roughness: 0.6 }), 0.03), -7.05, 1.0, 0.7));
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) decor.add(at(box(0.32, 0.36, 0.12, std([0x2f57d6, 0xee6a37, 0x25a06a, 0xffc83d, 0x8b5cf6][(i * 3 + j) % 5]), 0.01), -6.95, 0.3 + i * 0.48, -0.35 + j * 0.38));
+    plant(decor, 6.8, 5.4, 1.2); plant(decor, -6.8, 5.3, 1.1); plant(decor, -1.0, 5.4, 0.9); plant(decor, 4.3, 5.4, 0.9); plant(decor, 0.2, -3.0, 0.7);
     // equipamentos
     const devs = {}; const makers = { router: makeRouter, switch: makeRack, server: makeServer, pc1: makePC, pc2: makePC };
     for (const k of DEVICE_ORDER) {
@@ -5284,23 +5334,22 @@ const Scene3D = (() => {
       m.g.traverse(o => { if (o.isMesh) { o.userData.dev = k; o.userData.side = side; if (o.material.color && !o.isInstancedMesh) { o.userData.c0 = o.material.color.clone(); } if (o.material.emissive) o.material.userData.ei = o.material.emissiveIntensity; } });
       grp.add(m.g);
       const anchor = new THREE.Object3D(); anchor.position.set(x, m.top + 0.35, z); grp.add(anchor);
-      const bubble = new THREE.Mesh(new THREE.SphereGeometry(m.r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6fb0ff, emissive: 0x2f6bff, emissiveIntensity: 0.4, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide, wireframe: false }));
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(m.r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6fb0ff, emissive: 0x2f6bff, emissiveIntensity: 0.4, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }));
       bubble.position.set(x, 0.02, z); bubble.visible = false; bubble.scale.y = 1.25; grp.add(bubble);
-      const hex = new THREE.Mesh(new THREE.SphereGeometry(m.r * 1.005, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fc2ff, wireframe: true, transparent: true, opacity: 0.25, toneMapped: false }));
-      hex.scale.y = 1.25; bubble.add(hex); hex.position.set(0, 0, 0); hex.scale.set(1, 1, 1);
+      const hex = new THREE.Mesh(new THREE.SphereGeometry(m.r * 1.005, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fc2ff, wireframe: true, transparent: true, opacity: 0.25, toneMapped: false })); bubble.add(hex);
       const ring = new THREE.Mesh(new THREE.RingGeometry(m.r * 0.92, m.r * 1.1, 48), new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
       ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.04, z); ring.visible = false; ring.userData.dev = k; ring.userData.side = side; grp.add(ring);
       devs[k] = { g: m.g, x, anchor, bubble, ring, r: m.r, shake: 0, down: false, leds: m.leds, scr: m.scr, lcd: m.lcd };
     }
-    // cabos: fibra (amarelo) do ISP ao modem, Ethernet azul daí para a frente
+    // cabos: fibra (amarelo) do ISP ao modem; Ethernet azul daí para a frente
     const V = (x, z, y = 0.06) => new THREE.Vector3(x, y, z);
-    const fibre = new THREE.CatmullRomCurve3([V(-11.6, -3.38, 0.8), V(-11.4, -3.2, 0.08), V(-10.7, -3.2), V(-10.2, -3.3)]);
+    const fibre = new THREE.CatmullRomCurve3([V(ISP[0], ISP[1] + 0.5, 0.8), V(ISP[0], ISP[1] + 0.65, 0.07), V(6.6, -4.3), V(6.5, -3.85)]);
     const routes = [
-      ['router', [V(-10.2, -3.25), V(-9.3, -2.2), V(-8.2, -2.35), V(-7.7, -2.4)]],
-      ['switch', [V(-7.7, -2.4), V(-6.6, -1.75), V(-5.3, -1.75), V(-4.6, -2.95)]],
-      ['server', [V(-4.6, -2.95), V(-3.6, -1.75), V(-2.1, -1.75), V(-1.0, -1.55)]],
-      ['pc1', [V(-4.6, -2.95), V(-3.0, -1.75), V(0.6, -0.9), V(2.4, -1.0), V(4.65, -1.25)]],
-      ['pc2', [V(-4.6, -2.95), V(-3.0, -1.7), V(0.6, -0.4), V(5.5, -0.35), V(9.25, -1.25)]],
+      ['router', [V(6.3, -3.55), V(5.6, -3.3), V(4.6, -3.6), V(4.3, -4.2)]],
+      ['switch', [V(4.3, -4.2), V(3.2, -3.3), V(2.0, -3.3), V(1.3, -4.45)]],
+      ['server', [V(1.3, -4.45), V(0.6, -3.3), V(-1.0, -3.3), V(-1.9, -3.7)]],
+      ['pc1', [V(1.3, -4.45), V(0.3, -3.3), V(-1.4, -2.6), V(-2.2, -0.6), V(-2.65, 0.65)]],
+      ['pc2', [V(1.3, -4.45), V(1.9, -3.3), V(2.4, -2.0), V(2.6, -0.4), V(2.55, 0.65)]],
     ];
     const wires = new THREE.Group(); grp.add(wires); const wireM = std(0x2f6fdb, { roughness: 0.45 });
     wires.add(new THREE.Mesh(new THREE.TubeGeometry(fibre, 24, 0.045, 6), std(0xffc83d, { roughness: 0.4 })));
@@ -5310,15 +5359,20 @@ const Scene3D = (() => {
     const nPk = 4, pk = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), cables.length * nPk);
     pk.instanceMatrix.setUsage(THREE.DynamicDrawUsage); grp.add(pk);
     for (let i = 0; i < pk.count; i++) pk.setColorAt(i, new THREE.Color(i < nPk ? 0xffd166 : 0x67e8f9));
-    const nameAnchor = new THREE.Object3D(); nameAnchor.position.set(side ? 2.2 : 9.4, side ? 3.2 : 0.2, side ? -4.5 : 4.3); grp.add(nameAnchor);
+    const nameAnchor = new THREE.Object3D(); nameAnchor.position.set(1.0, 0.25, RD / 2 - 0.4); grp.add(nameAnchor);
+    // luzes da sala (quentes no escritório, frias na sala técnica)
+    if (!lowPower) { const l1 = new THREE.PointLight(0xffe2b8, 22, 11, 2); l1.position.set(-1, 3.6, 1.8); grp.add(l1); const l2 = new THREE.PointLight(0x7fb6ff, 16, 9, 2); l2.position.set(1, 3.0, -4.2); grp.add(l2); }
     nets[side] = { grp, devs, cables, pk, nPk, roadEnd, nameAnchor };
   }
   buildNet(0); buildNet(1);
-  world.rotation.y = -0.06;
+  // fibras do nó da Internet até à entrada de cada sala
+  const trunks = [0, 1].map(side => { const ex = (side ? 1 : -1) * (RX - ISP[0]); return new THREE.CatmullRomCurve3([new THREE.Vector3(0, -0.3, -2.2), new THREE.Vector3(ex * 0.5, -0.45, -3.6), new THREE.Vector3(ex, -0.1, ISP[1] + 0.5), new THREE.Vector3(ex, 0.3, ISP[1] + 0.5)]); });
+  { const g = new THREE.Group(); world.add(g); const m = new THREE.MeshStandardMaterial({ color: 0xffc83d, emissive: 0xffa000, emissiveIntensity: 0.6, roughness: 0.4 }); trunks.forEach(c => g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.08, 8), m))); merge(g); }
+  const tpk = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a, toneMapped: false }), 12); tpk.instanceMatrix.setUsage(THREE.DynamicDrawUsage); world.add(tpk);
 
   // poeira no ar (ambiente)
-  const DUST = lowPower ? 60 : 140; const dust = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 4, 3), new THREE.MeshBasicMaterial({ color: 0xbcd4ff, transparent: true, opacity: 0.5, toneMapped: false }), DUST);
-  const dustP = Array.from({ length: DUST }, () => new THREE.Vector3((Math.random() - 0.5) * 30, Math.random() * 4 + 0.3, (Math.random() - 0.5) * 22)); world.add(dust);
+  const DUST = lowPower ? 60 : 160; const dust = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 4, 3), new THREE.MeshBasicMaterial({ color: 0xbcd4ff, transparent: true, opacity: 0.5, toneMapped: false }), DUST);
+  const dustP = Array.from({ length: DUST }, () => new THREE.Vector3((Math.random() - 0.5) * 34, Math.random() * 4 + 0.3, (Math.random() - 0.5) * 12)); world.add(dust);
 
   // ---------- partículas ----------
   const PMAX = 260; const parts = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), PMAX);
@@ -5332,13 +5386,14 @@ const Scene3D = (() => {
     parts.instanceColor.needsUpdate = true;
   }
 
-  // ---------- projéteis (pacotes maliciosos) ----------
+  // ---------- projéteis (pacotes maliciosos, via Internet) ----------
   const shots = [];
   function shoot(from, to, color, dur = 0.7) {
     return new Promise(res => {
       const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color, toneMapped: false })); scene.add(m);
-      const mid = from.clone().lerp(to, 0.5); mid.y += 3.5 + from.distanceTo(to) * 0.16;
-      shots.push({ m, curve: new THREE.QuadraticBezierCurve3(from, mid, to), t: 0, dur, color, res });
+      const wHub = hub.localToWorld(new THREE.Vector3(0, 2.6, 0));
+      const up = from.clone(); up.y += 1.2; const down = to.clone(); down.y += 1.6;
+      shots.push({ m, curve: new THREE.CatmullRomCurve3([from, up, wHub, down, to]), t: 0, dur: dur * 1.45, color, res });
     });
   }
   function fallCard(to, color) {
@@ -5348,29 +5403,33 @@ const Scene3D = (() => {
     });
   }
 
-  // ---------- câmara ----------
-  let portrait = false; let view = 'geral'; const camT = { target: new THREE.Vector3(), size: 28, az: 0.3 }; const camC = { target: new THREE.Vector3(), size: 28, az: 0.3 };
-  let reserve = { top: 70, bottom: 200 };
+  // ---------- câmara (duas zonas: tu à esquerda, adversário à direita) ----------
+  let view = 'geral'; let idle = false; const AZ = 0.36, EL = 0.82;
+  const camT = { target: new THREE.Vector3(), size: 20, az: AZ }; const camC = { target: new THREE.Vector3(), size: 20, az: AZ };
+  let reserve = { top: 70, bottom: 200, left: 0, right: 0 };
+  // enquadra a caixa da zona pedida na área livre do ecrã (entre os painéis)
   function viewParams() {
-    const w = innerWidth, h = innerHeight; portrait = h > w * 1.1;
-    const az = portrait ? Math.PI / 2 + 0.06 : 0.3;
-    const usableH = Math.max(200, h - reserve.top - reserve.bottom); const aspect = w / usableH;
-    let need;
-    if (view === 'geral') need = portrait ? Math.max(27 / aspect, 27) : Math.max(reserve.top < 60 && h < 560 ? 19 : 25.5, 37 / aspect);
-    else need = portrait ? Math.max(11.5 / aspect, 14) : Math.max(14.5, 29 / aspect);
-    need *= h / usableH;
-    const tgt = new THREE.Vector3(0, 0.6, view === 'me' ? 5.4 : view === 'op' ? -5.4 : 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), world.rotation.y);
-    return { target: tgt, size: need, az };
+    const w = innerWidth, h = innerHeight; const r = { left: 0, right: 0, ...reserve };
+    const uw = Math.max(300, w - r.left - r.right), uh = Math.max(200, h - r.top - r.bottom);
+    const x0 = view === 'op' ? RX - RW / 2 - 0.4 : -RX - RW / 2 - 0.6, x1 = view === 'me' ? -RX + RW / 2 + 0.4 : RX + RW / 2 + 0.6;
+    const az = idle ? camT.az : AZ;
+    const f = new THREE.Vector3(-Math.sin(az) * Math.cos(EL), -Math.sin(EL), -Math.cos(az) * Math.cos(EL));
+    const right = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(); const up = new THREE.Vector3().crossVectors(right, f);
+    let a = [1e9, -1e9, 1e9, -1e9]; const c = new THREE.Vector3();
+    for (const x of [x0, x1]) for (const y of [-0.6, 3.9]) for (const z of [-RD / 2 - 0.3, RD / 2 + 0.4]) { c.set(x, y, z); const px = c.dot(right), py = c.dot(up); a = [Math.min(a[0], px), Math.max(a[1], px), Math.min(a[2], py), Math.max(a[3], py)]; }
+    const need = Math.max((a[3] - a[2]) * h / uh, (a[1] - a[0]) * h / uw) * 1.02;
+    const ctr = right.clone().multiplyScalar((a[0] + a[1]) / 2).add(up.clone().multiplyScalar((a[2] + a[3]) / 2));
+    return { target: ctr, size: need, az: AZ };
   }
   function setView(v) { view = v; Object.assign(camT, viewParams()); }
-  function setReserve(r) { reserve = r; Object.assign(camT, viewParams()); }
+  function setReserve(r) { reserve = { left: 0, right: 0, ...r }; Object.assign(camT, viewParams()); }
   function applyCam() {
     const w = innerWidth, h = innerHeight; const s = camC.size; const a = w / h;
     camera.left = -s * a / 2; camera.right = s * a / 2; camera.top = s / 2; camera.bottom = -s / 2;
-    const el = 0.8; const d = 60;
-    camera.position.set(camC.target.x + Math.sin(camC.az) * Math.cos(el) * d, camC.target.y + Math.sin(el) * d, camC.target.z + Math.cos(camC.az) * Math.cos(el) * d);
+    const d = 60;
+    camera.position.set(camC.target.x + Math.sin(camC.az) * Math.cos(EL) * d, camC.target.y + Math.sin(EL) * d, camC.target.z + Math.cos(camC.az) * Math.cos(EL) * d);
     camera.lookAt(camC.target);
-    camera.setViewOffset(w, h, 0, (reserve.bottom - reserve.top) / 2, w, h);
+    camera.setViewOffset(w, h, ((reserve.right || 0) - (reserve.left || 0)) / 2, (reserve.bottom - reserve.top) / 2, w, h);
     camera.updateProjectionMatrix();
   }
   function resize() {
@@ -5392,7 +5451,7 @@ const Scene3D = (() => {
       if (down !== v.down) {
         v.down = down;
         v.g.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; if (o.userData.c0) o.material.color.copy(o.userData.c0).lerp(GREY, down ? 0.7 : 0); if (o.material.emissive) o.material.emissiveIntensity = down ? 0 : (o.material.userData.ei ?? 1); });
-        v.leds?.forEach(l => { l.m.visible = !down; }); v.g.traverse(o => { if (o.isInstancedMesh) o.visible = !down; });
+        v.g.traverse(o => { if (o.isInstancedMesh) o.visible = !down; });
         if (v.lcd) v.lcd.material.color.set(down ? 0x111111 : 0x67e8f9);
         v.g.rotation.z = down ? 0.04 : 0;
       }
@@ -5400,7 +5459,7 @@ const Scene3D = (() => {
     }
   }
   function setTargets(list) { for (const side of [0, 1]) for (const k of DEVICE_ORDER) nets[side].devs[k].ring.visible = list.some(t => t.side === side && t.dev === k); }
-  function hit(side, dev) { nets[side].devs[dev].shake = 0.5; }
+  function hit(side, dev) { nets[side].devs[dev].shake = 0.5; NOC[side].alert(); }
   function pulseShield(side, dev) { const b = nets[side].devs[dev].bubble; b.visible = true; b.userData.flash = 0.7; }
 
   // ---------- seleção ----------
@@ -5415,11 +5474,18 @@ const Scene3D = (() => {
 
   // ---------- ciclo ----------
   const timer = new THREE.Timer(); timer.connect?.(document); let t = 0; let paused = false; const hooks = [];
-  let state = null; let idle = false;
+  let state = null; let nocT = 0;
   function frame() {
     timer.update(); const dt = Math.min(0.05, timer.getDelta()); t += dt;
-    if (idle) camT.az = (portrait ? Math.PI / 2 + 0.06 : 0.3) + Math.sin(t * 0.12) * 0.45;
+    if (idle) camT.az = AZ + Math.sin(t * 0.12) * 0.22;
     const k = 1 - Math.exp(-dt * 5); camC.target.lerp(camT.target, k); camC.size += (camT.size - camC.size) * k; camC.az += (camT.az - camC.az) * k; applyCam();
+    // nó da Internet
+    globe.rotation.y += dt * 0.35; globe.rotation.x = Math.sin(t * 0.3) * 0.2; rings[0].rotation.z += dt * 0.6; rings[1].rotation.z -= dt * 0.45;
+    core.material.emissiveIntensity = 1.4 + Math.sin(t * 3) * 0.4; beam.material.opacity = 0.14 + Math.sin(t * 2) * 0.05;
+    dataFloor.offset.y -= dt * 0.12;
+    for (let i = 0; i < 12; i++) { const c = trunks[i % 2]; const u = ((t * 0.3 + Math.floor(i / 2) / 6) % 1); c.getPointAt(u, dummy.position); dummy.scale.setScalar(1); dummy.updateMatrix(); tpk.setMatrixAt(i, dummy.matrix); }
+    tpk.instanceMatrix.needsUpdate = true;
+    nocT += dt; if (nocT > 0.5) { nocT = 0; NOC[0].draw(state); NOC[1].draw(state); }
     for (const [side, n] of nets.entries()) {
       const pl = state?.players[side];
       n.cables.forEach((c, ci) => { const off = pl && (pl.devices[c.dev].hp <= 0 || (pl.devices.router.hp <= 0 && c.dev !== 'router') || (c.dev.startsWith('pc') || c.dev === 'server') && pl.devices.switch.hp <= 0);
@@ -5436,9 +5502,7 @@ const Scene3D = (() => {
         if (v.comp && Math.random() < dt * 3) emit(devWorld(side, kk).add(new THREE.Vector3(0, -0.4, 0)), 0xff4d4d, 1, 0.6, 1.4, 0.8, 0.2, 1);
       }
     }
-    // LEDs a piscar
     for (const s of ledSets) { s.t += dt; if (s.t < s.rate) continue; s.t = 0; const n = s.m.count; for (let i = 0; i < n; i++) { if (Math.random() < 0.35) s.m.setColorAt(i, tmpC.set(Math.random() < 0.25 ? 0x0b0f16 : s.palette[i % s.palette.length])); } s.m.instanceColor.needsUpdate = true; }
-    // poeira
     for (let i = 0; i < DUST; i++) { const p = dustP[i]; p.y += Math.sin(t * 0.5 + i) * 0.002; p.x += Math.cos(t * 0.2 + i * 3) * 0.003; dummy.position.copy(p); dummy.scale.setScalar(0.6 + 0.4 * Math.sin(t + i)); dummy.updateMatrix(); dust.setMatrixAt(i, dummy.matrix); }
     dust.instanceMatrix.needsUpdate = true;
     for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.t += dt / s.dur; const u = Math.min(1, s.t);
@@ -5457,8 +5521,8 @@ const Scene3D = (() => {
   return {
     THREE, renderer, camera, nets, setView, setReserve, sync, setTargets, devWorld, devBase, toScreen, emit, shoot, fallCard, hit, pulseShield,
     roadEnd: side => nets[side].roadEnd.getWorldPosition(new THREE.Vector3()), nameAnchor: side => nets[side].nameAnchor.getWorldPosition(new THREE.Vector3()),
-    onPick: f => { onPick = f; }, onFrame: f => hooks.push(f), setState: s => { state = s; sync(s); },
-    pause: v => { paused = v; }, setIdle: v => { idle = v; }, renderOnce: () => frame(), get view() { return view; }, get portrait() { return portrait; }, info: () => renderer.info.render, ip: side => PAL[side].ip,
+    onPick: f => { onPick = f; }, onFrame: f => hooks.push(f), setState: s => { state = s; sync(s); NOC[0].draw(s); NOC[1].draw(s); },
+    pause: v => { paused = v; }, setIdle: v => { idle = v; }, renderOnce: () => frame(), get view() { return view; }, get portrait() { return false; }, info: () => renderer.info.render, ip: side => PAL[side].ip,
   };
 })();
 // =====================================================================
@@ -5704,7 +5768,7 @@ function setView(v) {
   Scene3D.setView(map[v]);
 }
 document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-function layoutReserve() { const small = isSmall(); const land = innerHeight < 560 && innerWidth > innerHeight; if (G.mode === 'demo' && G.demo) return Scene3D.setReserve({ top: land ? 160 : 245, bottom: 30 }); Scene3D.setReserve(G.S && !$('hud').classList.contains('hidden') ? { top: land ? 48 : small ? (innerWidth < 560 ? 104 : 62) : 66, bottom: land ? 100 : small ? 200 : 190 } : { top: 0, bottom: 0 }); }
+function layoutReserve() { const left = innerWidth >= 1280 ? 236 : 0; if (G.mode === 'demo' && G.demo) return Scene3D.setReserve({ top: 245, bottom: 30, left, right: 16 }); Scene3D.setReserve(G.S && !$('hud').classList.contains('hidden') ? { top: 66, bottom: 190, left, right: 16 } : { top: 0, bottom: 0 }); }
 addEventListener('resize', () => { layoutReserve(); if (G.S) refresh(); });
 
 // ---------------- ecrãs ----------------
