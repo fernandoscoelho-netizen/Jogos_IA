@@ -79,6 +79,15 @@ a.btn,a.btn:visited{color:#e5eaf0;text-decoration:none;display:inline-flex;align
 .readings .rhead.old{color:#8aa0b5;margin-top:6px}.readings table.old{opacity:.55}.readings .rhead+.rhead{margin-top:6px}
 
 @media (max-width:900px),(max-height:500px){.readings{max-height:30%;font-size:10px;padding:4px 6px}.readings th,.readings td{padding:1px 3px}}   /* 0.9.5: telemóvel */
+
+/* 0.9.5: etiquetas do campo (estantes, filas, corredores, caixas) */
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tags[hidden]{display:none}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:1px 5px;border-radius:4px;font:600 11px/1.25 system-ui,sans-serif;white-space:nowrap;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.45);will-change:transform}
+.tag[hidden]{display:none}
+.tag.estante{background:#b03a3a}.tag.caixa{background:#2f8f55}.tag.corredor{background:rgba(31,94,150,.88);font-weight:500;letter-spacing:.02em}
+.tag.corredor.warn{background:#d8731f}.tag.fila{background:rgba(20,30,42,.85);color:#cfe0ef;font-weight:500;text-align:right;transform:translate(-100%,-50%)}
+.tag.fila small{display:block;font-size:.85em;color:#9fb6ca}
+@media (max-width:900px),(max-height:500px){.tag{font-size:9.5px;padding:0 3px}.tag .extra{display:none}}
 </style></head>
 <body>
   <header class="bar">
@@ -130,8 +139,8 @@ a.btn,a.btn:visited{color:#e5eaf0;text-decoration:none;display:inline-flex;align
     <section class="stage">
       <div class="stagebar"><b id="clock" aria-label="Tempo de prova">0:00.0</b><span class="muted"> / 3:00</span><span id="state" class="state" role="status" aria-live="polite">Pronto</span>
         <span class="spacer"></span>
-        <div class="seg" role="group" aria-label="Vista"><button id="vTop" class="on">Topo</button><button id="vOrbit">3D</button><button id="vRobot" title="O que a câmara do robô vê (montada no topo do mastro, virada para a frente)">Câmara do robô</button></div><label class="check readings-toggle" title="Mostra os valores que a câmara dá ao programa (robot.camera()) e, na vista da câmara, os retângulos de deteção"><input autocomplete="off" id="showReadings" type="checkbox" checked> 📷 Leituras</label></div>
-      <div class="canvaswrap"><canvas id="canvas" tabindex="0" aria-label="Campo Smart Warehouse"></canvas><canvas id="camOverlay" class="cam-overlay" aria-hidden="true"></canvas><div id="readings" class="readings" aria-live="off" hidden></div><div id="loading" class="loading">A preparar o armazém…</div></div>
+        <div class="seg" role="group" aria-label="Vista"><button id="vTop" class="on">Topo</button><button id="vOrbit">3D</button><button id="vRobot" title="O que a câmara do robô vê (montada no topo do mastro, virada para a frente)">Câmara do robô</button></div><label class="check readings-toggle" title="Mostra os valores que a câmara dá ao programa (robot.camera()) e, na vista da câmara, os retângulos de deteção"><input autocomplete="off" id="showReadings" type="checkbox" checked> 📷 Leituras</label><label class="check readings-toggle" title="Etiquetas com a numeração oficial: estantes E1–E9, filas, corredores 1–4 e caixas. Só para te orientares: o robô não as vê."><input autocomplete="off" id="showTags" type="checkbox" checked> 🏷️ Etiquetas</label></div>
+      <div class="canvaswrap"><canvas id="canvas" tabindex="0" aria-label="Campo Smart Warehouse"></canvas><canvas id="camOverlay" class="cam-overlay" aria-hidden="true"></canvas><div id="tags" class="tags" aria-hidden="true"></div><div id="readings" class="readings" aria-live="off" hidden></div><div id="loading" class="loading">A preparar o armazém…</div></div>
       <div class="play"><button id="run" class="btn primary">▶ Executar</button><button id="reset" class="btn">↺ Reiniciar</button>
         <label>Velocidade <select autocomplete="off" id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="10">10×</option></select></label>
         <label class="check"><input autocomplete="off" id="showFov" type="checkbox" checked> Mostrar campo de visão da câmara</label><button id="repair" class="btn" title="Regra 10.6: leva o robô à estação e divide a pontuação por 2">Pedir reparação</button></div>
@@ -3021,7 +3030,9 @@ function setupMission(mission, seed = 1) {
     s.blockedAisles = rng() < .5 ? [2, 4] : [1, 3]; s.startStation = rng() < .5 ? 'A' : 'C';
     const products = pick(rng, ['block', 'block', 'cylinder', 'cylinder', 'pyramid', 'pyramid'], 4);
     // GR 4.2.1, Fig. 22: em fila, 80 mm entre caixas (passo 16 cm) e 10 mm de folga à frente e atrás.
-    products.forEach((product, i) => s.boxes.push(mk(`produto-${i + 1}`, { x: 6, y: 114.2 + (i - 1.5) * 16, z: BENCH.top, theta: 0, state: 'bench', product, origin: null })));
+    // Numeração (GR Fig. 22/24, 0.9.5): Caixa 1 a 4 da esquerda para a direita para quem olha para a bancada a partir do campo,
+    // ou seja, a Caixa 1 fica do lado da estação A (y maior), como as áreas de cartões 1–3. As posições não mudam, só o nome.
+    products.forEach((product, i) => s.boxes.push(mk(`produto-${4 - i}`, { x: 6, y: 114.2 + (i - 1.5) * 16, z: BENCH.top, theta: 0, state: 'bench', product, origin: null })));
     for (let row = 0; row < 3; row++) { const u = row * 3 + 1 + Math.floor(rng() * 3); s.boxes.push(onRack(`vazia-${u}`, u)); }
   } else if (mission === 'tr') {   // Desafio aleatório de treino: NÃO é uma missão oficial (variantes inspiradas na Regra Surpresa, FEG 8.8)
     const n = 2 + Math.floor(rng() * 3), units = pick(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9], n).sort((a, b) => a - b);
@@ -4793,6 +4804,47 @@ robot.finish()
 
 return {WH_ASYNC,PY_STARTER,PY_EXAMPLES};
 })();
+__modules["warehouse-tags.js"] = (() => {
+// Etiquetas do Smart Warehouse (0.9.5): pequenas identificações que o jogador pode ligar ou desligar para reconhecer o campo.
+// Só ajudam a ver; o robô não as recebe. A numeração segue as regras oficiais (Future Engineers 2027, Game Rules):
+//   · estantes (Rack units) 1–9 — Fig. 14: fila 1 = estantes 1–3 junto à estação A, estante 1 do lado da bancada;
+//   · corredores (Aisles) 1–4 — Fig. 19: corredor 1 junto à estação A;
+//   · caixas da bancada no Advanced 2: Caixa 1–4 da esquerda para a direita (Fig. 22 e 24);
+//   · filas no Advanced 2: produto de cada fila (Fig. 25 e GR 4.2.2).
+// As outras caixas não têm número nas regras: a etiqueta diz de que estante saíram (por exemplo «cx 3»). Isto é do simulador.
+const { RACK, AISLES, AISLE_X, BOX, unitRect } = __modules["warehouse.js"];
+
+const TAG_KINDS = ['estante', 'fila', 'corredor', 'caixa'];
+const ROW_PRODUCT = ['blocos', 'cilindros', 'pirâmides'];   // GR 4.2.2: 1–3 bloco, 4–6 cilindro, 7–9 pirâmide
+
+// Lista de etiquetas para um mundo (ou só a preparação): { kind, id, text, x, y, z, warn? } em cm do campo (y para baixo).
+function fieldTags(world) {
+  const setup = world.setup || world, boxes = world.boxes || setup.boxes || [], blocked = setup.blockedAisles || [];
+  const out = [];
+  for (let n = 1; n <= 9; n++) {
+    const u = unitRect(n);   // no chão, à frente da estante (do lado do corredor de número mais baixo), para não tapar a caixa
+    out.push({ kind: 'estante', id: `estante-${n}`, text: `E${n}`, title: `Estante ${n}`, x: u.cx, y: u.y1 + 4, z: 0.5 });
+  }
+  for (let row = 0; row < 3; row++) {
+    const a = row * 3 + 1, prod = setup.mission === 'a2' ? ` · ${ROW_PRODUCT[row]}` : '';
+    out.push({ kind: 'fila', id: `fila-${row + 1}`, text: `Fila ${row + 1} (E${a}–E${a + 2})${prod}`, title: `Fila ${row + 1}: estantes ${a} a ${a + 2}${prod}`, x: RACK.x0 - 2, y: RACK.rowY[row], z: 0.5, align: 'right' });   // à esquerda da fila, do lado da estante 1
+  }
+  for (const A of AISLES) {
+    const warn = blocked.includes(A.id);
+    out.push({ kind: 'corredor', id: `corredor-${A.id}`, text: `Corredor ${A.id}${warn ? ' · bloqueado' : ''}`, title: `Corredor ${A.id}`, x: (AISLE_X[0] + AISLE_X[1]) / 2, y: A.coneY, z: 0.5, warn });
+  }
+  for (const b of boxes) {
+    const m = /^(caixa|produto|vazia)-(\d+)$/.exec(b.id || ''); if (!m) continue;
+    const n = Number(m[2]), text = m[1] === 'produto' ? `Caixa ${n}` : m[1] === 'vazia' ? `vazia (E${n})` : `cx ${n}`;
+    const title = m[1] === 'produto' ? `Caixa ${n} (bancada)` : m[1] === 'vazia' ? `Caixa vazia que começou na estante ${n}` : `Caixa que começou na estante ${n}`;
+    const top = (b.z ?? 0) + (b.upright === false ? BOX.width : BOX.height);
+    out.push({ kind: 'caixa', id: b.id, text, title, x: b.x, y: b.y, z: top + 1.5 });
+  }
+  return out;
+}
+
+return {TAG_KINDS,fieldTags};
+})();
 __modules["warehouse-app.js"] = (() => {
 const { installOfficialRules } = __modules["official-rules.js"];
 const { installQuickRun } = __modules["quick-run.js"];
@@ -4806,6 +4858,7 @@ const { analyzeProgram, runHints, Recorder, summarizeRun, compareRuns, buildTest
 const { runProgram } = __modules["warehouse-runner.js"];
 const { pythonToJs } = __modules["python.js"];
 const { WH_ASYNC, PY_EXAMPLES, PY_STARTER } = __modules["warehouse-python.js"];
+const { fieldTags } = __modules["warehouse-tags.js"];
 
 const $ = id => document.getElementById(id);
 const TEXT = {
@@ -4878,7 +4931,7 @@ function createScene() {
   const part = (name, w, h, d, x, y, z, m) => box(name, w, h, d, x, y, z, m, root);
   robotParts.parts = { part };
   scene.onBeforeRenderObservable.add(frame);
-  new ResizeObserver(() => engine.resize()).observe(canvas); engine.runRenderLoop(() => { scene.render(); drawReadings(); });
+  new ResizeObserver(() => engine.resize()).observe(canvas); engine.runRenderLoop(() => { scene.render(); drawReadings(); drawTags(); });
   buildDynamic(); setView('top'); $('loading').classList.add('hidden');
 }
 
@@ -5054,6 +5107,34 @@ function drawReadings() {
   panel.append(head(L ? `Última leitura do programa (robot.camera()) às ${fmt(L.t)} s${age > .05 ? ` · há ${fmt(age)} s` : ' · agora'} · ${L.list.length} deteç${L.list.length === 1 ? 'ão' : 'ões'}${world.real.active ? ' · com ruído' : ''}${stale && L ? ' · o programa não voltou a ler a câmara' : ''}` : 'O programa ainda não leu a câmara (robot.camera()).', stale ? 'old' : ''));
   if (L && L.list.length) panel.append(table(L.list, stale ? 'old' : ''));
 }
+// ---------- etiquetas (0.9.5) ----------
+// Etiquetas HTML por cima do 3D, nas vistas Topo e 3D (na vista da câmara do robô não aparecem: é o que o robô vê).
+// A lista vem de warehouse-tags.js (numeração oficial); aqui só se projeta cada ponto do campo no ecrã.
+let tagEls = null, tagWorld = null;
+function buildTags() {
+  const host = $('tags'); tagEls = new Map(); tagWorld = world; host.replaceChildren();
+  for (const t of fieldTags(world)) {
+    const el = document.createElement('span'); el.className = `tag ${t.kind}${t.warn ? ' warn' : ''}`; el.title = t.title || t.text;
+    if (t.kind === 'fila') { const [head, ...rest] = t.text.split(' · '), m = /^(Fila \d+) \((.+)\)$/.exec(head); el.textContent = m ? m[1] : head; const sm = document.createElement('small'); sm.textContent = [m ? m[2] : '', ...rest].filter(Boolean).join(' · '); el.append(sm); }
+    else if (t.kind === 'corredor' && t.warn) { const [a, ...rest] = t.text.split(' · '), ex = document.createElement('span'); ex.className = 'extra'; ex.textContent = ' · ' + rest.join(' · '); el.append(a, ex); }   // no telemóvel só fica a cor laranja
+    else el.textContent = t.text;
+    host.append(el); tagEls.set(t.id, el);
+  }
+}
+function drawTags() {
+  const host = $('tags'); if (!host || !world) return;
+  const on = $('showTags').checked && view !== 'robot'; host.hidden = !on; if (!on) return;
+  if (tagWorld !== world || !tagEls) buildTags();
+  const B = BABYLON, cam = scene.activeCamera, W = host.clientWidth, H = host.clientHeight; if (!cam || !W) return;
+  const vp = cam.viewport.toGlobal(W, H), M = scene.getTransformMatrix();
+  for (const t of fieldTags(world)) {
+    const el = tagEls.get(t.id); if (!el) continue;
+    const p = B.Vector3.Project(new B.Vector3(wx(t.x), t.z, wz(t.y)), B.Matrix.Identity(), M, vp);
+    const vis = p.z > 0 && p.z < 1 && p.x > -40 && p.x < W + 40 && p.y > -20 && p.y < H + 20;
+    if (el.hidden === vis) el.hidden = !vis;
+    if (vis) el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(${t.align === 'right' ? '-100%' : '-50%'},-50%)`;
+  }
+}
 function setView(v) {
   view = v; for (const [id, k] of [['vTop', 'top'], ['vOrbit', 'orbit'], ['vRobot', 'robot']]) $(id).classList.toggle('on', k === v);
   if (v === 'robot') { orbit.detachControl(); scene.activeCamera = robotCam; return; }
@@ -5159,6 +5240,9 @@ function init() {
   $('camera').addEventListener('change', () => { cameraNote(); newWorld(); }); cameraNote();
   // 0.9.5: no telemóvel (ecrã estreito ou baixo) o painel de leituras tapa a pista; começa desligado (o aluno pode ligá-lo).
   if (window.matchMedia && matchMedia('(max-width: 900px), (max-height: 500px)').matches) $('showReadings').checked = false;
+  // Etiquetas: a escolha fica guardada neste navegador (ligadas por omissão).
+  if (safe(() => localStorage.getItem('wro-warehouse-tags-v1')) === '0') $('showTags').checked = false;
+  $('showTags').addEventListener('change', () => safe(() => localStorage.setItem('wro-warehouse-tags-v1', $('showTags').checked ? '1' : '0')));
   for (const id of ['mission', 'seed', 'station', 'drive', 'len', 'wid', 'loc', 'realism', 'vmax', 'wmax', 'height', 'bodyH', 'mass']) $(id).addEventListener('change', newWorld);
   for (const [k, v] of Object.entries(WAREHOUSE_PROFILES)) $('profile').append(new Option(v.label, k));
   const applyProfile = () => { const p = WAREHOUSE_PROFILES[$('profile').value]; $('wheelR').value = p.wheelR; $('rpm').value = p.rpm; $('vmax').value = speedFrom(p.wheelR, p.rpm); $('wmax').value = p.turn; $('height').value = p.height; $('bodyH').value = p.bodyHeight; $('mass').value = p.mass; $('drive').value = p.holonomic ? 'mecanum' : 'diff'; $('calibNote').textContent = `${p.note} Velocidade útil = 2π × raio × rpm ÷ 60 × 0,7 (estimativa).`; };
