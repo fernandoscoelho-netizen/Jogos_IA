@@ -266,7 +266,7 @@ body.v2 .top-controls .sensor-pos select{flex:0 1 auto;max-width:170px;min-width
           <div class="review-grid"><div id="labCompare" class="review-compare" aria-live="polite"></div><ul id="labHints" class="review-hints"></ul></div>
         </section>
       </section>
-      <aside class="program-panel panel"><div class="panel-label">02 <span>O TEU PROGRAMA</span><span id="commandCount">0 blocos</span></div><div class="program-tabs"><button class="active" id="blocksTab">Blocos</button><button id="codeTab">Código</button><div class="editor-switch" role="group" aria-label="Tipo de editor"><button type="button" id="editorNative" data-editor="native" class="active">Lista</button><button type="button" id="editorBlockly" data-editor="blockly">Blockly</button></div></div><div id="blockEditor"><div class="command-palette" aria-label="Adicionar comandos"><button data-add="move"><span>↑</span> Avançar</button><button data-add="turn"><span>↱</span> Virar</button><button data-add="arc" title="Andar em arco com um raio"><span>⤼</span> Curvar</button><button data-add="grab"><span>⌑</span> Recolher</button><button data-add="release"><span>⇣</span> Largar</button><button data-add="repeat"><span>↻</span> Repetir</button><button data-add="until"><span>◉</span> Até à cor</button><button data-add="line" title="Seguir a borda de uma linha preta"><span>≈</span> Seguir linha</button><button data-add="gyro" title="Rodar até o giroscópio marcar um ângulo"><span>◎</span> Giroscópio</button><button data-add="near" title="Avançar até o sensor de distância ver um obstáculo"><span>⇥</span> Até obstáculo</button><button data-add="touch" title="Avançar até tocar"><span>⊣</span> Até tocar</button><button id="sweepButton" data-add="sweep" hidden><span>≋</span> Varrer</button><button data-add="stop"><span>■</span> Terminar tentativa</button></div><div class="program-caption">SEQUÊNCIA <span>de cima para baixo ↓</span></div><ol id="programList" class="program-list"></ol></div><div id="blocklyPanel" class="hidden"><div id="blocklyHost" aria-label="Editor de blocos Blockly"></div><p class="blockly-hint">Só os blocos ligados a «Início» são executados. Arrasta blocos da barra à esquerda.</p></div><select autocomplete="off" id="codeLang" class="hidden" aria-label="Linguagem do código"><option value="pseudo">Pseudocódigo</option><option value="js">JavaScript</option><option value="py">Python</option></select><pre id="codeView" class="hidden" tabindex="0"></pre><div class="program-bottom"><label for="demoGroup" class="field-label teacher-only">Demonstração editável</label><select autocomplete="off" id="demoGroup" class="teacher-only"><option value="all">Todas as tarefas</option><option value="notes">Só notas musicais</option><option value="show">Só instrumentos e microfone</option><option value="cables">Só cabos</option></select><button id="demoButton" class="button outline full teacher-only">✧ Carregar demonstração</button><div><span id="saveNote">Guardado neste navegador</span><button id="clearButton">Limpar</button></div><div class="file-actions"><button id="saveFileButton" title="Descarregar o programa para um ficheiro (.json)">⇩ Guardar ficheiro</button><button id="openFileButton" title="Abrir um programa guardado num ficheiro">⇧ Abrir ficheiro</button><input type="file" id="openFileInput" accept=".json,application/json" hidden></div></div></aside>
+      <aside class="program-panel panel"><div class="panel-label">02 <span>O TEU PROGRAMA</span><span id="commandCount">0 blocos</span></div><div class="program-tabs"><button class="active" id="blocksTab">Blocos</button><button id="codeTab">Código</button><div class="editor-switch" role="group" aria-label="Tipo de editor"><button type="button" id="editorNative" data-editor="native" class="active">Lista</button><button type="button" id="editorBlockly" data-editor="blockly">Blockly</button></div></div><div id="blockEditor"><div class="command-palette" aria-label="Adicionar comandos"><button data-add="move"><span>↑</span> Avançar</button><button data-add="turn"><span>↱</span> Virar</button><button data-add="arc" title="Andar em arco com um raio"><span>⤼</span> Curvar</button><button data-add="grab"><span>⌑</span> Recolher</button><button data-add="release"><span>⇣</span> Largar</button><button data-add="repeat"><span>↻</span> Repetir</button><button data-add="until"><span>◉</span> Até à cor</button><button data-add="line" title="Seguir a borda de uma linha preta"><span>≈</span> Seguir linha</button><button data-add="gyro" title="Rodar até o giroscópio marcar um ângulo"><span>◎</span> Giroscópio</button><button data-add="near" title="Avançar até o sensor de distância ver um obstáculo"><span>⇥</span> Até obstáculo</button><button data-add="touch" title="Avançar até tocar"><span>⊣</span> Até tocar</button><button id="rakeButton" data-add="rake" hidden title="Baixar ou levantar a pá traseira: com a pá em baixo, o robô arrasta a terra preta ao andar para a frente"><span>⊔</span> Pá traseira</button><button id="sweepButton" data-add="sweep" hidden><span>≋</span> Varrer</button><button data-add="stop"><span>■</span> Terminar tentativa</button></div><div class="program-caption">SEQUÊNCIA <span>de cima para baixo ↓</span></div><ol id="programList" class="program-list"></ol></div><div id="blocklyPanel" class="hidden"><div id="blocklyHost" aria-label="Editor de blocos Blockly"></div><p class="blockly-hint">Só os blocos ligados a «Início» são executados. Arrasta blocos da barra à esquerda.</p></div><select autocomplete="off" id="codeLang" class="hidden" aria-label="Linguagem do código"><option value="pseudo">Pseudocódigo</option><option value="js">JavaScript</option><option value="py">Python</option></select><pre id="codeView" class="hidden" tabindex="0"></pre><div class="program-bottom"><label for="demoGroup" class="field-label teacher-only">Demonstração editável</label><select autocomplete="off" id="demoGroup" class="teacher-only"><option value="all">Todas as tarefas</option><option value="notes">Só notas musicais</option><option value="show">Só instrumentos e microfone</option><option value="cables">Só cabos</option></select><button id="demoButton" class="button outline full teacher-only">✧ Carregar demonstração</button><div><span id="saveNote">Guardado neste navegador</span><button id="clearButton">Limpar</button></div><div class="file-actions"><button id="saveFileButton" title="Descarregar o programa para um ficheiro (.json)">⇩ Guardar ficheiro</button><button id="openFileButton" title="Abrir um programa guardado num ficheiro">⇧ Abrir ficheiro</button><input type="file" id="openFileInput" accept=".json,application/json" hidden></div></div></aside>
     </div>
     <footer class="page-footer"><span><span class="footer-mark">w↗</span> Aprender é experimentar outra vez.</span><span>Babylon.js <span>·</span> JetBot virtual <span>·</span> Tapetes WRO 2026</span><button id="teacherButton" aria-pressed="false" title="Mostra as demonstrações (pede o código de professor)">🔒 Modo professor</button><button id="aboutButton">Sobre este projeto ↗</button><span class="footer-motto">Robótica. Aprendizagem. Cultura.<small> · Materiais WRO 2026 · Robots Meet Culture</small></span></footer>
   </main>
@@ -2714,7 +2714,7 @@ const normalizeAngle = a => ((a % 360) + 360) % 360;
 function validateProgram(program) {
   if (!Array.isArray(program) || program.length > 300) throw new Error('O programa pode ter até 300 blocos.');
   return program.map(c => {
-    if (!c || !['move', 'turn', 'grab', 'release', 'repeat', 'until', 'stop', 'sweep', 'arc', 'line', 'gyro', 'near', 'touch'].includes(c.type)) throw new Error('Comando desconhecido.');
+    if (!c || !['move', 'turn', 'grab', 'release', 'repeat', 'until', 'stop', 'sweep', 'arc', 'line', 'gyro', 'near', 'touch', 'rake'].includes(c.type)) throw new Error('Comando desconhecido.');
     const result = { type: c.type };
     if (c.type === 'grab') {
       const allowed = ['nearest', 'note-red', 'note-green', 'note-blue', 'note-yellow', 'note-white', 'note-black', 'cable-top', 'cable-bottom', 'microphone', 'congas', 'guitar', 'keyboard'];
@@ -2723,6 +2723,7 @@ function validateProgram(program) {
       if (!allowed.includes(c.target || 'nearest')) throw new Error('Objeto de recolha inválido.');
       result.target = c.target || 'nearest';
     }
+    if (c.type === 'rake') { if (!['down', 'up'].includes(c.pos || 'down')) throw new Error('Posição da pá traseira inválida.'); result.pos = c.pos || 'down'; return result; }   // 0.9.8: pá traseira (Junior)
     if (c.type === 'release') result.upright = c.upright !== false;
     if(c.type==='release'&&c.slot!==undefined){if(!Number.isInteger(c.slot)||c.slot<0||c.slot>11)throw new Error('Casa do mosaico inválida.');result.slot=c.slot;}
     // 0.9.0: arco, seguir linha, virar até ângulo do giroscópio, até distância (ultrassónico) e até tocar.
@@ -3018,6 +3019,13 @@ const GRIPPERS = {
   garfos: { label: 'Garfos com elevação', jaw: 7, opening: 10, lift: 6, closeTime: .4, liftTime: .6, openTime: .35, drop: 1.2, slip: .8, capacity: 6, wide: true },
 };
 
+// Pá traseira (0.9.8, Junior): uma pá larga atrás do robô que desce até ao tapete. Com a pá em baixo, a parede do fundo
+// arrasta a terra preta quando o robô anda para a frente (a terra fica dentro da pá, atrás do corpo). ESTIMATIVA:
+// width = largura da pá, depth = distância da traseira do corpo à parede do fundo, wall = espessura da parede, time = descer/subir (s).
+const REAR_SCOOP = { width: 20, depth: 5, wall: 1, time: .5 };
+// Parede do fundo da pá (onde a terra encosta). `rear` = distância do centro do robô à traseira do corpo.
+function rearScoopWall(pose, rear, scoop = REAR_SCOOP) { return orientedRect(pose.x, pose.y, pose.heading, scoop.wall, scoop.width, -(rear + scoop.depth - scoop.wall / 2)); }
+
 // Refletância (0–100) aproximada de cada cor do tapete lida por um sensor de luz refletida (estimativa).
 const REFLECTANCE = { black: 6, white: 92, red: 58, yellow: 80, green: 28, blue: 24, other: 60 };
 
@@ -3105,7 +3113,7 @@ function nextSpeed(v, vmax, accel, remaining, dt) {
   return Math.max(Math.min(vmax, v + accel * dt, brake), Math.min(vmax, accel * dt * .5, remaining / dt));
 }
 
-return {KITS,GRIPPERS,REFLECTANCE,rad,normDeg,angleDiff,orientedRect,robotBody,jawZone,toRobotFrame,fromRobotFrame,halfExtents,satOverlap,separation,centroid,rayToPolygon,rayToField,pivotRate,arcSpeed,nextSpeed};
+return {KITS,GRIPPERS,REAR_SCOOP,rearScoopWall,REFLECTANCE,rad,normDeg,angleDiff,orientedRect,robotBody,jawZone,toRobotFrame,fromRobotFrame,halfExtents,satOverlap,separation,centroid,rayToPolygon,rayToField,pivotRate,arcSpeed,nextSpeed};
 })();
 __modules["elementary.js"] = (() => {
 // Educational geometric model of the supplied January 2026 Elementary base game.
@@ -3113,7 +3121,7 @@ __modules["elementary.js"] = (() => {
 const SIZE = { width: 236.2, height: 114.3 };
 const ROBOT_RADIUS = 6.5;
 const { Realism } = __modules["realism.js"];
-const { KITS, GRIPPERS, REFLECTANCE, rad, normDeg, angleDiff, robotBody, jawZone, toRobotFrame, fromRobotFrame, halfExtents, separation, rayToPolygon, rayToField, pivotRate, arcSpeed, nextSpeed } = __modules["robot-model.js"];
+const { KITS, GRIPPERS, REFLECTANCE, rad, normDeg, angleDiff, robotBody, jawZone, toRobotFrame, fromRobotFrame, halfExtents, separation, rayToPolygon, rayToField, pivotRate, arcSpeed, nextSpeed, REAR_SCOOP, rearScoopWall } = __modules["robot-model.js"];
 const COLOR_NAMES = { red: 'vermelha', blue: 'azul', green: 'verde', yellow: 'amarela', white: 'branca', black: 'preta' };
 const NOTE_SLOTS = [123.2, 136.3, 149.5, 162.6, 176, 189.2];
 const DEFAULT_ORDER = ['yellow', 'white', 'red', 'green', 'blue', 'black'];
@@ -3234,7 +3242,7 @@ class ElementaryWorld {
     this.realism = new Realism(this.realism.level, this.realism.seed, this.realism.opts);
     this.robot = { x: 220, y: 57, heading: 180 }; this.objects = createObjects(this.order);
     this.active = null; this.elapsed = 0; this.started = false; this.ended = false; this.events = []; this.releaseGrace = new Set(); this.contacts = new Set(); this.chained = new Set();
-    this.drive = { wl: 0, wr: 0, claw: 0, lift: 0 };
+    this.drive = { wl: 0, wr: 0, claw: 0, lift: 0, rake: 0 };
   }
   get held() { return this.objects.find(o => o.held); }
   // Leitura do sensor de cor; com erros ativos a posição lida varia ligeiramente (borda das linhas e cores).
@@ -3273,6 +3281,7 @@ class ElementaryWorld {
     else if (command.type === 'gyro') remaining = Infinity;
     else if (this.physical && command.type === 'grab') remaining = this.gripper.closeTime + Math.max(this.gripper.liftTime, .3);
     else if (this.physical && command.type === 'release') remaining = (this.drive.lift > 0 ? this.gripper.liftTime : 0) + this.gripper.openTime;
+    if (command.type === 'rake') remaining = REAR_SCOOP.time;
     this.active = { ...command, value, remaining, v: 0, t: 0 };
     return true;
   }
@@ -3354,6 +3363,7 @@ class ElementaryWorld {
   }
   hitObjects(x, y) {
     if (!this.collisions) return;
+    this.rakeObjects(x, y);
     if (this.physical) return this.hitPhysical(x, y);
     const touching = new Set();
     for (const o of this.objects) {
@@ -3401,6 +3411,7 @@ class ElementaryWorld {
     if (a.type === 'until' && this.senseColor() === a.color) {
       this.emit('success', 'Cor encontrada.', 'A sonda encontrou a cor escolhida.'); complete = true;
     } else {
+      if (a.type === 'rake') { const used = Math.min(dt, a.remaining); a.remaining -= used; a.t += used; this.elapsed += used; this.animateRake(a); if (a.remaining < 1e-9) { this.active = null; return true; } return false; }
       const rate = ['grab', 'release'].includes(a.type) ? 1 : a.type === 'turn' ? (this.turnRate || 180) : (this.moveRate || 35);
       const amount = Math.min(a.remaining, rate * dt); this.elapsed += amount / rate;
       if (a.type === 'turn') { const turn = Math.sign(a.value) * amount; this.robot.heading = ((this.robot.heading + turn) % 360 + 360) % 360; this.syncHeld(turn); }
@@ -3492,6 +3503,30 @@ class ElementaryWorld {
     if (upright && this.realism.active && this.realism.chance(Math.min(.5, this.gripper.drop / ((o.tip ?? 2) * 8) * (1 + this.realism.p.dropSd)))) {
       o.upright = false; this.emit('warning', `${o.label} tombou ao ser largado.`, `Caiu de ${this.gripper.drop.toFixed(1).replace('.', ',')} cm. Uma garra que pousa mais perto do chão evita quedas.`);
     }
+  }
+  // Pá traseira (0.9.8): desce ou sobe em REAR_SCOOP.time segundos. Só existe no Junior (para a terra preta da calçada).
+  hasRearScoop() { return this.field === 'junior'; }
+  rearScoopWall(pose = this.robot) { return rearScoopWall(pose, this.physical ? this.kit.length / 2 : ROBOT_RADIUS); }
+  animateRake(a) {
+    if (a.r0 === undefined) { a.r0 = this.drive.rake || 0; if (!this.hasRearScoop()) this.emit('warning', 'Este robô não tem pá traseira.', 'A pá traseira só existe no Junior, para tirar a terra preta da calçada.'); }
+    const to = this.hasRearScoop() && a.pos !== 'up' ? 1 : 0;
+    this.drive.rake = a.remaining < 1e-9 ? to : a.r0 + (to - a.r0) * Math.min(1, a.t / REAR_SCOOP.time);
+  }
+  // Com a pá em baixo, a parede do fundo empurra o que tocar: a terra fica dentro da pá e é arrastada; um objeto sólido é empurrado (com aviso).
+  rakeObjects(x, y) {
+    if (!this.hasRearScoop() || (this.drive.rake || 0) < .99) return;
+    // Em passos de ≤ 0,3 cm: a parede tem 1 cm e, a andar depressa, podia «saltar» por cima de uma partícula.
+    const x0 = this.robot.x, y0 = this.robot.y, n = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / .3)), touching = new Set(), now = new Set();
+    for (let i = 1; i <= n; i++) {
+      const wall = this.rearScoopWall({ x: x0 + (x - x0) * i / n, y: y0 + (y - y0) * i / n, heading: this.robot.heading });
+      for (const o of this.objects) {
+        if (o.held || o.fixed || this.releaseGrace.has(o.id)) continue;
+        const sep = separation(wall, footprint(o)); if (!sep) continue;
+        if (!now.has(o.id) && this.rakeTouch?.has(o.id)) this.contacts.add(o.id);   // um toque contínuo só avisa uma vez
+        now.add(o.id); this.pushObject(o, sep, touching, 'robot');
+      }
+    }
+    this.rakeTouch = now;
   }
   // Corpo retangular: empurra os objetos pelo vetor mínimo de separação (SAT).
   hitPhysical(x, y) {
@@ -3621,7 +3656,9 @@ class ElementaryWorld {
     let used = dt, complete = false;
     const speed = (vmax, acc, remaining) => P ? nextSpeed(a.v, vmax, acc, remaining, dt) : vmax;
     if (a.type === 'stop') { this.end(); return true; }
-    if (a.type === 'grab' || a.type === 'release') {
+    if (a.type === 'rake') {
+      used = Math.min(dt, a.remaining); a.remaining -= used; a.t += used; this.animateRake(a); complete = a.remaining < 1e-9;
+    } else if (a.type === 'grab' || a.type === 'release') {
       used = Math.min(dt, a.remaining); a.remaining -= used; a.t += used;
       if (P) this.animateGripper(a);
       complete = a.remaining < 1e-9;
@@ -4040,7 +4077,7 @@ __modules["robot-view.js"] = (() => {
 // Vista 3D do robô (0.9.0): modelos feitos em código para JetBot, LEGO SPIKE Prime e LEGO EV3, com três tipos de garra.
 // As rodas giram de acordo com a odometria, os dedos abrem e fecham e a garra sobe e desce com o estado do mundo.
 // Referencial local: +x = frente do robô, +y = cima, −z = lado direito. Medidas em cm (ver robot-model.js).
-const { KITS, GRIPPERS } = __modules["robot-model.js"];
+const { KITS, GRIPPERS, REAR_SCOOP } = __modules["robot-model.js"];
 
 function createRobotModel(scene, shadows, { kit = 'jetbot', gripper = 'pinca', physical = false } = {}) {
   const B = BABYLON, K = KITS[kit] || KITS.jetbot, G = GRIPPERS[gripper] || GRIPPERS.pinca, own = [];
@@ -4138,6 +4175,16 @@ function createRobotModel(scene, shadows, { kit = 'jetbot', gripper = 'pinca', p
       tips.push(box('finger-tip', .8, 2.9, .8, G.jaw + .2, 0, 0, M.tip, f, false)); fingers.push({ node: f, side });
     }
   }
+  // ---------- Pá traseira (0.9.8, Junior) ----------
+  // Dobradiça no topo da traseira; em baixo, a parede do fundo encosta ao tapete. Sobe rodando para cima.
+  const S = REAR_SCOOP, hingeY = 4.2, scoop = new B.TransformNode('rear-scoop', scene); scoop.parent = root; scoop.position.set(-half, hingeY, 0);
+  box('scoop-arm-l', S.depth + .6, .6, .6, -(S.depth + .6) / 2, -hingeY / 2 + .6, S.width / 2 - .4, M.dark, scoop);
+  box('scoop-arm-r', S.depth + .6, .6, .6, -(S.depth + .6) / 2, -hingeY / 2 + .6, -(S.width / 2 - .4), M.dark, scoop);
+  box('scoop-back', S.wall, 3, S.width, -(S.depth - S.wall / 2), -hingeY + 1.6, 0, M.accent, scoop);
+  for (const side of [1, -1]) box('scoop-side', S.depth, 2.2, .45, -S.depth / 2, -hingeY + 1.2, side * (S.width / 2 - .22), M.accent, scoop);
+  box('scoop-hinge', .8, .8, S.width - 1, -.2, 0, 0, M.metal, scoop, false);
+  scoop.setEnabled(false);
+
   // Zona de recolha desenhada no tapete (só no modo físico): verde quando há um objeto apanhável.
   const zone = add(B.MeshBuilder.CreateGround('jaw-zone', { width: G.jaw, height: G.opening }, scene), root, M.zoneNo, false);
   zone.position.set(half + G.jaw / 2, .16, 0); zone.setEnabled(physical);
@@ -4160,6 +4207,8 @@ function createRobotModel(scene, shadows, { kit = 'jetbot', gripper = 'pinca', p
         else f.mesh.position.z = f.side * (G.opening / 2 - 1.2 - claw * .6);
       }
       lift.position.y = d.lift || 0;
+      const hasScoop = !!world.hasRearScoop?.(); if (scoop.isEnabled() !== hasScoop) scoop.setEnabled(hasScoop);
+      if (hasScoop) scoop.rotation.z = -(1 - Math.max(0, Math.min(1, d.rake || 0))) * 1.15;   // levantada: ~66° para cima
       const preview = world.grabPreview ? world.grabPreview() : { ok: false };
       if (preview.ok !== lastPreview) { lastPreview = preview.ok; for (const t of tips) t.material = preview.ok ? M.tipOk : M.tip; zone.material = preview.ok ? M.zoneOk : M.zoneNo; }
       // Ponto de leitura do sensor de cor no tapete.
@@ -4302,9 +4351,9 @@ __modules["physical-demo.js"] = (() => {
 // de frente (em linha reta ou em arco), largar e recuar. Cada tentativa corre no motor real; um toque, uma recolha
 // falhada ou uma entrega incompleta fazem o planeador experimentar outra aproximação.
 const { ElementaryWorld, ZONES, SIZE, footprint, placement, DEFAULT_ORDER } = __modules["elementary.js"];
-const { JuniorWorld, JUNIOR_ZONES, DEFAULT_JUNIOR_LAYOUT } = __modules["junior.js"];
+const { JuniorWorld, JUNIOR_ZONES, DEFAULT_JUNIOR_LAYOUT, touchesCobble } = __modules["junior.js"];
 const { SeniorWorld, SENIOR_ZONES, MOSAIC_SLOTS, DEFAULT_SENIOR_LAYOUT } = __modules["senior.js"];
-const { rad, normDeg, angleDiff, robotBody, fromRobotFrame, halfExtents, satOverlap } = __modules["robot-model.js"];
+const { rad, normDeg, angleDiff, robotBody, fromRobotFrame, halfExtents, satOverlap, REAR_SCOOP } = __modules["robot-model.js"];
 
 class PlanFail extends Error {}
 const dirOf = h => [Math.cos(rad(h)), Math.sin(rad(h))];
@@ -4331,8 +4380,8 @@ function createPlanner(w, { maxCommands = 300 } = {}) {
     const problem = w.events.find(e => ['warning', 'error'].includes(e.type)); w.events = [];
     if (problem) throw new PlanFail(problem.title);
   };
-  const snap = () => ({ n: commands.length, robot: { ...w.robot }, drive: { ...w.drive }, objects: structuredClone(w.objects), elapsed: w.elapsed, started: w.started, grace: [...w.releaseGrace], contacts: [...w.contacts], chained: [...(w.chained || [])] });
-  const restore = s => { commands.length = s.n; w.robot = { ...s.robot }; w.drive = { ...s.drive }; w.objects = structuredClone(s.objects); w.elapsed = s.elapsed; w.started = s.started; w.releaseGrace = new Set(s.grace); w.contacts = new Set(s.contacts); w.chained = new Set(s.chained); w.active = null; w.events = []; };
+  const snap = () => ({ n: commands.length, robot: { ...w.robot }, drive: { ...w.drive }, objects: structuredClone(w.objects), elapsed: w.elapsed, started: w.started, grace: [...w.releaseGrace], contacts: [...w.contacts], chained: [...(w.chained || [])], rakeTouch: [...(w.rakeTouch || [])] });
+  const restore = s => { commands.length = s.n; w.robot = { ...s.robot }; w.drive = { ...s.drive }; w.objects = structuredClone(s.objects); w.elapsed = s.elapsed; w.started = s.started; w.releaseGrace = new Set(s.grace); w.contacts = new Set(s.contacts); w.chained = new Set(s.chained); w.rakeTouch = new Set(s.rakeTouch); w.active = null; w.events = []; };
   let lastFail = '';
   const attempt = fn => { const s = snap(); try { fn(); return true; } catch (e) { if (!(e instanceof PlanFail)) throw e; lastFail = e.message; restore(s); return false; } };
 
@@ -4462,7 +4511,36 @@ function createPlanner(w, { maxCommands = 300 } = {}) {
   const grid = (center, d = 1.5) => [center, ...[[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]].map(([x, y]) => [center[0] + x, center[1] + y])];
   const allHeads = (step = 15) => Array.from({ length: 360 / step }, (_, i) => i * step);
   const full = id => { const e = w.sheet.entries.find(e => e.id === id); return e && e.points === e.max; };
-  return { w, commands, pick, place, grid, allHeads, full, attempt, depart, route, clearAt, sweep, get lastFail() { return lastFail; }, PlanFail };
+  // Pá traseira (Junior, 0.9.8): limpa a calçada em faixas horizontais. Em cada faixa o robô fica virado para oeste (180°),
+  // com a parede da pá logo a leste da última partícula, baixa a pá, anda para a frente até a terra sair da calçada e levanta-a.
+  function rakeClean() {
+    const S = REAR_SCOOP, rear = kit.length / 2, back = rear + S.depth, dirtOn = () => w.objects.filter(o => o.kind === 'dirt' && touchesCobble(o));
+    const span = o => { const f = footprint(o); return { x0: Math.min(...f.map(p => p[0])), x1: Math.max(...f.map(p => p[0])), y0: Math.min(...f.map(p => p[1])), y1: Math.max(...f.map(p => p[1])) }; };
+    const EXIT = 187.5;   // a parede acaba aqui: a terra fica a oeste da calçada (a borda oeste da calçada está entre x = 188,5 e 191,7)
+    for (let pass = 0; pass < 6 && dirtOn().length; pass++) {
+      const top = Math.min(...dirtOn().map(o => span(o).y0)), done = attempt(() => {
+        let ok = false;
+        for (const c of [top + S.width / 2 - 2, top + S.width / 2 - 4, top + S.width / 2 - 6]) if (attempt(() => {
+          const lo = c - S.width / 2 + 1.2, hi = c + S.width / 2 - 1.2, band = dirtOn().filter(o => { const b = span(o); return b.y0 >= lo && b.y1 <= hi; });
+          if (!band.length) throw new PlanFail('Faixa sem terra.');
+          const east = Math.max(...band.map(o => span(o).x1)) + 1.2;
+          // Limite a leste: a borda do tapete e os objetos que não se podem tocar (barreira vermelha) na faixa da pá.
+          let limit = SIZE.width - .5;
+          for (const o of solids()) { const b = span(o); if (b.y1 > c - S.width / 2 && b.y0 < c + S.width / 2 && b.x0 > east - 1) limit = Math.min(limit, b.x0 - .6); }
+          const cx = east + S.wall - back; if (cx + back > limit) throw new PlanFail('A pá não cabe atrás da terra.');
+          reach([cx, c], 180, band.map(o => o.id));
+          issue({ type: 'rake', pos: 'down' });
+          const go = w.robot.x + back - S.wall - EXIT; if (go > .5) issue({ type: 'move', value: +go.toFixed(2) });
+          issue({ type: 'rake', pos: 'up' });
+          if (band.some(o => touchesCobble(w.objects.find(x => x.id === o.id)))) throw new PlanFail('Ficou terra na calçada.');
+        })) { ok = true; break; }
+        if (!ok) throw new PlanFail(lastFail || 'Sem faixa possível.');
+      });
+      if (!done) throw new PlanFail(`limpeza com a pá traseira: ${lastFail}`);
+    }
+    if (dirtOn().length) throw new PlanFail('Ficou terra na calçada.');
+  }
+  return { w, commands, pick, place, grid, allHeads, full, attempt, depart, route, clearAt, sweep, rakeClean, get lastFail() { return lastFail; }, PlanFail };
 }
 
 function planned(world, run, group) {
@@ -4509,10 +4587,21 @@ function physicalJuniorDemo(layout = DEFAULT_JUNIOR_LAYOUT, group = 'all', robot
   const world = new JuniorWorld({ layout, robotSpec: { ...robotSpec, physical: true } });
   return planned(world, (p, task) => {
     const artifacts = world.objects.filter(o => o.kind === 'artifact').map(o => o.id);
-    const ids = [...artifacts, 'red-tower-upper', 'red-tower-lower', 'yellow-top-upper', 'yellow-top-lower', 'visitor-red', 'visitor-green', 'visitor-blue', 'visitor-black', ...world.objects.filter(o => o.kind === 'dirt').map(o => o.id)];
+    // Percurso de oeste para leste: museu e visitantes do centro primeiro; a calçada (terra, torres, visitantes preto e azul) no fim.
+    const ids = [...artifacts, 'visitor-red', 'visitor-green', 'red-tower-upper', 'red-tower-lower', 'yellow-top-upper', 'yellow-top-lower', 'visitor-blue', 'visitor-black'];
+    const want = o => group === 'all' || (group === 'visitors' && o.kind === 'visitor') || (group === 'towers' && ['red-tower', 'yellow-top'].includes(o.kind)) || (group === 'artifacts' && o.kind === 'artifact');
+    // Momento ideal para a pá traseira: quando o robô vai pela primeira vez para junto da calçada e antes de as torres
+    // vermelhas ficarem ao lado dela (tapariam a saída da terra). Se a pá não conseguir, apanha-se a terra com a garra.
+    let cleaned = !['all', 'cleaning'].includes(group);
+    const clean = () => { if (cleaned) return; cleaned = true; task('Limpar a calçada (pá traseira)', () => p.rakeClean()); if (world.objects.some(o => o.kind === 'dirt' && touchesCobble(o))) gripDirt(); };
+    const gripDirt = () => { for (const o of world.objects.filter(o => o.kind === 'dirt' && touchesCobble(o))) task(o.label, () => {
+      const id = o.id, cur = () => world.objects.find(x => x.id === id); p.pick(id);
+      p.place([id], { targets: [[184, 56], [184, 46], [184, 66], [176, 56], [192, 56], [184, 36], [184, 76]], heads: p.allHeads(15), ok: () => p.full(id) && !cur().held });
+    }); };
     for (const id of ids) {
       const o = world.objects.find(o => o.id === id);
-      if (group !== 'all' && !(group === 'visitors' && o.kind === 'visitor') && !(group === 'towers' && ['red-tower', 'yellow-top'].includes(o.kind)) && !(group === 'artifacts' && o.kind === 'artifact') && !(group === 'cleaning' && o.kind === 'dirt')) continue;
+      if (!want(o)) continue;
+      if (['red-tower', 'yellow-top'].includes(o.kind) || ['visitor-blue', 'visitor-black'].includes(id)) clean();
       task(o.label, () => {
         if (o.kind === 'yellow-top' && world.gripper.lift < 2) throw new p.PlanFail('esta garra não levanta o topo acima da base');
         p.pick(id);
@@ -4520,11 +4609,11 @@ function physicalJuniorDemo(layout = DEFAULT_JUNIOR_LAYOUT, group = 'all', robot
         const cur = () => world.objects.find(x => x.id === id);
         if (o.kind === 'yellow-top') { const baseId = id.endsWith('upper') ? 'yellow-base-upper' : 'yellow-base-lower', base = world.objects.find(b => b.id === baseId); targets = [[base.x, base.y]]; ok = () => cur().stackedOn === baseId && cur().upright; }
         else if (o.kind === 'red-tower') targets = p.grid(JUNIOR_ZONES[id.endsWith('upper') ? 'red-upper' : 'red-lower'].center, 1);
-        else if (o.kind === 'dirt') { targets = [[184, 56], [184, 46], [184, 66], [176, 56], [192, 56], [184, 36], [184, 76]]; ok = () => p.full(id) && !cur().held; }
         else targets = p.grid(o.id === 'visitor-red' ? [94, 14] : JUNIOR_ZONES[o.zone].center, 1.2).concat(o.id === 'visitor-red' ? p.grid(JUNIOR_ZONES['visitor-red'].center, 1.2) : []);
         p.place([id], { targets, heads: p.allHeads(15), ok });
       });
     }
+    clean();
   }, group);
 }
 
@@ -4730,6 +4819,7 @@ function commandToNode(c) {
     case 'stop': return { kind: 'stop' };
     case 'arc': return { kind: 'arc', value: c.value, radius: c.radius };
     case 'line': return { kind: 'line', value: c.value, side: c.side || 'left' };
+    case 'rake': return { kind: 'rake', pos: c.pos === 'up' ? 'up' : 'down' };
     case 'gyro': case 'near': case 'touch': return { kind: c.type, value: c.value };
     default: return { kind: c.type };
   }
@@ -4749,6 +4839,7 @@ function flattenTree(tree, limit = MAX_COMMANDS) {
       else if (n.kind === 'release') { c.upright = n.upright !== false; if (n.slot !== undefined) c.slot = Number(n.slot); }
       else if (n.kind === 'arc') { c.value = Number(n.value); c.radius = Number(n.radius); }
       else if (n.kind === 'line') { c.value = Number(n.value); c.side = n.side || 'left'; }
+      else if (n.kind === 'rake') c.pos = n.pos === 'up' ? 'up' : 'down';
       else if (['gyro', 'near', 'touch'].includes(n.kind)) c.value = Number(n.value);
       program.push(c); ids.push(n.id);
     }
@@ -4758,7 +4849,7 @@ function flattenTree(tree, limit = MAX_COMMANDS) {
 }
 
 const COLORS_PT = { black: 'preto', white: 'branco', red: 'vermelho', blue: 'azul', green: 'verde', yellow: 'amarelo' };
-const NAMES = { js: { move: 'avancar', turn: 'virar', grab: 'recolher', release: 'largar', until: 'andar_ate_cor', sweep: 'varrer', stop: 'terminar_tentativa', arc: 'curvar', line: 'seguir_linha', gyro: 'virar_ate_angulo', near: 'andar_ate_distancia', touch: 'andar_ate_tocar' } };
+const NAMES = { js: { move: 'avancar', turn: 'virar', grab: 'recolher', release: 'largar', until: 'andar_ate_cor', sweep: 'varrer', stop: 'terminar_tentativa', arc: 'curvar', line: 'seguir_linha', gyro: 'virar_ate_angulo', near: 'andar_ate_distancia', touch: 'andar_ate_tocar', rake: 'pa_traseira' } };
 NAMES.py = NAMES.js;
 function treeToCode(tree, lang = 'js') {
   const n = NAMES[lang], lines = lang === 'py'
@@ -4783,6 +4874,7 @@ function treeToCode(tree, lang = 'js') {
       else if (x.kind === 'line') call = `${n.line}(${x.value}, borda="${x.side === 'right' ? 'direita' : 'esquerda'}")`;
       else if (x.kind === 'near') call = `${n.near}(${x.value})`;
       else if (x.kind === 'touch') call = `${n.touch}(max_cm=${x.value})`;
+      else if (x.kind === 'rake') call = `${n.rake}("${x.pos === 'up' ? 'levantar' : 'baixar'}")`;
       else call = `${n[x.kind]}(${x.value})`;
       lines.push(pad + call + end);
     }
@@ -4809,6 +4901,7 @@ function treeToState(tree) {
     else if (x.kind === 'gyro') block = { type: 'robo_girar_ate', fields: { VALOR: x.value } };
     else if (x.kind === 'near') block = { type: 'robo_ate_distancia', fields: { VALOR: x.value } };
     else if (x.kind === 'touch') block = { type: 'robo_ate_tocar', fields: { VALOR: x.value } };
+    else if (x.kind === 'rake') block = { type: 'robo_pa_traseira', fields: { POS: x.pos === 'up' ? 'up' : 'down' } };
     else block = { type: 'robo_terminar' };
     if (block.inputs?.DO && !block.inputs.DO.block) delete block.inputs.DO;
     if (next) block.next = { block: next };
@@ -4841,6 +4934,7 @@ function defineBlocks(grabOptions) {
   B.Blocks.robo_largar_casa = { init() { stack(this, 'robo_grab', b => b.appendDummyInput().appendField('largar').appendField(new B.FieldDropdown(STATE_OPTIONS), 'ESTADO').appendField('na casa').appendField(new B.FieldDropdown(Array.from({ length: 12 }, (_, i) => [String(i + 1), String(i)])), 'CASA')); this.setTooltip('Pousa a peça numa casa do mosaico.'); } };
   B.Blocks.robo_ate_cor = { init() { stack(this, 'robo_sensor', b => b.appendDummyInput().appendField('andar até ver').appendField(new B.FieldDropdown(COLOR_OPTIONS), 'COR').appendField('(máx.').appendField(num(this, 40, 1, 200), 'VALOR').appendField('cm)')); this.setTooltip('Avança até a sonda de cor ver a cor escolhida, ou até ao máximo indicado.'); } };
   B.Blocks.robo_varrer = { init() { stack(this, 'robo_clean', b => b.appendDummyInput().appendField('varrer').appendField(num(this, 30, 1, 200), 'VALOR').appendField('cm')); this.setTooltip('Avança a varrer a sujidade (Junior).'); } };
+  B.Blocks.robo_pa_traseira = { init() { stack(this, 'robo_clean', b => b.appendDummyInput().appendField('pá traseira:').appendField(new B.FieldDropdown([['baixar', 'down'], ['levantar', 'up']]), 'POS')); this.setTooltip('Desce ou sobe a pá que o robô leva atrás. Com a pá em baixo, ao andar para a frente o robô arrasta a terra preta que ficar dentro da pá (Junior).'); } };
   B.Blocks.robo_curvar = { init() { stack(this, 'robo_move', b => b.appendDummyInput().appendField('curvar').appendField(num(this, 90, -360, 360), 'VALOR').appendField('° com raio').appendField(num(this, 20, 2, 200), 'RAIO').appendField('cm')); this.setTooltip('Anda em arco: positivo curva para a direita. O raio é medido ao centro do robô.'); } };
   B.Blocks.robo_seguir_linha = { init() { stack(this, 'robo_sensor', b => b.appendDummyInput().appendField('seguir linha').appendField(num(this, 40, 1, 200), 'VALOR').appendField('cm pela borda').appendField(new B.FieldDropdown([['esquerda', 'left'], ['direita', 'right']]), 'BORDA')); this.setTooltip('Segue a borda de uma linha preta com o sensor de luz (controlo proporcional).'); } };
   B.Blocks.robo_girar_ate = { init() { stack(this, 'robo_sensor', b => b.appendDummyInput().appendField('virar até o giroscópio marcar').appendField(num(this, 90, 0, 359.9), 'VALOR').appendField('°')); this.setTooltip('Roda pelo caminho mais curto até o giroscópio marcar o ângulo. 0° = para a direita do tapete, 90° = para baixo.'); } };
@@ -4873,7 +4967,7 @@ function createBlocklyEditor({ host, grabOptions, onChange }) {
       { kind: 'category', name: 'Movimento', categorystyle: 'cat_move', contents: [{ kind: 'block', type: 'robo_avancar' }, { kind: 'block', type: 'robo_virar' }, { kind: 'block', type: 'robo_curvar' }] },
       { kind: 'category', name: 'Garra', categorystyle: 'cat_grab', contents: [{ kind: 'block', type: 'robo_recolher' }, { kind: 'block', type: f === 'senior' ? 'robo_largar_casa' : 'robo_largar' }, ...(f === 'senior' ? [{ kind: 'block', type: 'robo_largar' }] : [])] },
       { kind: 'category', name: 'Sensor', categorystyle: 'cat_sensor', contents: [{ kind: 'block', type: 'robo_ate_cor' }, { kind: 'block', type: 'robo_seguir_linha' }, { kind: 'block', type: 'robo_girar_ate' }, { kind: 'block', type: 'robo_ate_distancia' }, { kind: 'block', type: 'robo_ate_tocar' }] },
-      ...(f === 'junior' ? [{ kind: 'category', name: 'Limpeza', categorystyle: 'cat_clean', contents: [{ kind: 'block', type: 'robo_varrer' }] }] : []),
+      ...(f === 'junior' ? [{ kind: 'category', name: 'Limpeza', categorystyle: 'cat_clean', contents: [{ kind: 'block', type: 'robo_pa_traseira' }, { kind: 'block', type: 'robo_varrer' }] }] : []),
       { kind: 'category', name: 'Controlo', categorystyle: 'cat_control', contents: [{ kind: 'block', type: 'robo_repetir' }] },
       { kind: 'category', name: 'Prova', categorystyle: 'cat_end', contents: [{ kind: 'block', type: 'robo_terminar' }] }
     ]
@@ -4891,6 +4985,7 @@ function createBlocklyEditor({ host, grabOptions, onChange }) {
       case 'robo_avancar': return { kind: 'move', value: Number(v('VALOR')), id };
       case 'robo_virar': return { kind: 'turn', value: Number(v('VALOR')), id };
       case 'robo_varrer': return { kind: 'sweep', value: Number(v('VALOR')), id };
+      case 'robo_pa_traseira': return { kind: 'rake', pos: v('POS'), id };
       case 'robo_recolher': return { kind: 'grab', target: v('ALVO'), id };
       case 'robo_largar': return { kind: 'release', upright: v('ESTADO') !== 'fallen', id };
       case 'robo_largar_casa': return { kind: 'release', upright: v('ESTADO') !== 'fallen', slot: Number(v('CASA')), id };
@@ -5067,7 +5162,7 @@ function setMission() {
   $('scopeNote').textContent = isGame() ? 'Todas as tarefas da prova base. Geometria e manipulação simplificadas; missões extra não incluídas.' : 'Modo de exploração. Sem objetos físicos nem pontuação nesta versão.';
   $('demoButton').textContent = isGame() ? '✧ Carregar demonstração' : '✧ Carregar percurso de exemplo';
   $('objectPanel').hidden = !isGame(); $('attemptMode').disabled = !isGame(); $('demoGroup').disabled = !isGame();
-  $('scoreButton').disabled = !isGame(); $('sweepButton').hidden = field !== 'junior';
+  $('scoreButton').disabled = !isGame(); $('sweepButton').hidden = field !== 'junior'; $('rakeButton').hidden = field !== 'junior';
   $('demoGroup').replaceChildren();
   const groups = field === 'senior' ? [['all','Todas as tarefas'],['tools','Só ferramentas'],['mosaic','Só mosaico'],['cement','Só cimento']] : field === 'junior' ? [['all','Todas as tarefas'],['visitors','Só visitantes'],['towers','Só torres'],['artifacts','Só artefactos'],['cleaning','Só limpeza']] : [['all','Todas as tarefas'],['notes','Só notas musicais'],['show','Só instrumentos e microfone'],['cables','Só cabos']];
   groups.forEach(([value,label])=>$('demoGroup').append(new Option(label,value)));
@@ -5089,10 +5184,10 @@ function renderProgram() {
   }
   program.forEach((command, i) => {
     const li = document.createElement('li'); li.dataset.index = i;
-    li.className = ['grab', 'release'].includes(command.type) ? 'manip' : ['repeat', 'until', 'line', 'gyro', 'near', 'touch'].includes(command.type) ? 'logic' : '';
+    li.className = ['grab', 'release', 'rake'].includes(command.type) ? 'manip' : ['repeat', 'until', 'line', 'gyro', 'near', 'touch'].includes(command.type) ? 'logic' : '';
     if (i === currentSource) li.classList.add('current');
     const label = document.createElement('span');
-    label.textContent = { move: 'Avançar', turn: 'Virar', grab: 'Recolher', release: 'Pousar', repeat: 'Repetir anterior', until: 'Até à cor', stop: 'Terminar tentativa', sweep: 'Varrer', arc: 'Curvar', line: 'Seguir linha', gyro: 'Virar até (giroscópio)', near: 'Até obstáculo a', touch: 'Até tocar' }[command.type];
+    label.textContent = { move: 'Avançar', turn: 'Virar', grab: 'Recolher', release: 'Pousar', repeat: 'Repetir anterior', until: 'Até à cor', stop: 'Terminar tentativa', sweep: 'Varrer', rake: 'Pá traseira', arc: 'Curvar', line: 'Seguir linha', gyro: 'Virar até (giroscópio)', near: 'Até obstáculo a', touch: 'Até tocar' }[command.type];
     li.append(label);
     if (command.type === 'grab') {
       const select = document.createElement('select'); select.setAttribute('aria-label', `Objeto do bloco ${i + 1}`); select.className = 'object-command-select';
@@ -5107,6 +5202,11 @@ function renderProgram() {
       select.append(new Option(field==='senior'?'Assente / de pé':'De pé', 'upright'), new Option('Tombado', 'fallen')); select.value = command.upright === false ? 'fallen' : 'upright'; select.disabled = running || resumeAfterPause;
       select.addEventListener('change', () => { command.upright = select.value === 'upright'; invalidateExecution(); save(); renderCode(); }); li.append(select);
       if(field==='senior'){const slot=document.createElement('select');slot.setAttribute('aria-label',`Destino do bloco ${i+1}`);slot.append(new Option('No local do robô',''));MOSAIC_SLOTS.forEach((s,n)=>slot.append(new Option(`Mosaico · casa ${n+1}`,n)));slot.value=command.slot??'';slot.disabled=running||resumeAfterPause;slot.addEventListener('change',()=>{if(slot.value==='')delete command.slot;else command.slot=Number(slot.value);invalidateExecution();save();renderCode();});li.append(slot);}
+    }
+    if (command.type === 'rake') {
+      const select = document.createElement('select'); select.setAttribute('aria-label', `Pá traseira no bloco ${i + 1}`);
+      select.append(new Option('baixar', 'down'), new Option('levantar', 'up')); select.value = command.pos === 'up' ? 'up' : 'down'; select.disabled = running || resumeAfterPause;
+      select.addEventListener('change', () => { command.pos = select.value; invalidateExecution(); save(); renderCode(); }); li.append(select);
     }
     if (command.type === 'until') {
       const select = document.createElement('select'); select.setAttribute('aria-label', `Cor do bloco ${i + 1}`);
@@ -5148,7 +5248,7 @@ function renderCode() {
   if (editor === 'blockly' && bk && $('codeLang').value !== 'pseudo') { $('codeView').textContent = bk.code($('codeLang').value); return; }
   const lines = ['# Pseudocódigo — não executável no robô', '# Distâncias em cm; ângulos em graus', ''];
   program.forEach(c => {
-    const code = c.type === 'arc' ? `curvar(${c.value}, raio=${c.radius})` : c.type === 'line' ? `seguir_linha(${c.value}, borda="${c.side === 'right' ? 'direita' : 'esquerda'}")` : c.type === 'gyro' ? `virar_ate_angulo(${c.value})` : c.type === 'near' ? `andar_ate_distancia(${c.value})` : c.type === 'touch' ? `andar_ate_tocar(max=${c.value})` : c.type === 'sweep' ? `varrer(${c.value})` : c.type === 'move' ? `avançar(${c.value})` : c.type === 'turn' ? `virar(${c.value})` : c.type === 'grab' ? `recolher("${c.target || 'nearest'}")` : c.type === 'release' ? `pousar(de_pé=${c.upright !== false}${c.slot!==undefined?`, casa=${c.slot+1}`:''})` : c.type === 'stop' ? 'terminar_tentativa()' : c.type === 'repeat' ? `repetir_anterior(total=${c.value})` : `avançar_até_cor("${COLORS[c.color]}", máximo=${c.value})`;
+    const code = c.type === 'arc' ? `curvar(${c.value}, raio=${c.radius})` : c.type === 'line' ? `seguir_linha(${c.value}, borda="${c.side === 'right' ? 'direita' : 'esquerda'}")` : c.type === 'gyro' ? `virar_ate_angulo(${c.value})` : c.type === 'near' ? `andar_ate_distancia(${c.value})` : c.type === 'touch' ? `andar_ate_tocar(max=${c.value})` : c.type === 'sweep' ? `varrer(${c.value})` : c.type === 'rake' ? `pa_traseira("${c.pos === 'up' ? 'levantar' : 'baixar'}")` : c.type === 'move' ? `avançar(${c.value})` : c.type === 'turn' ? `virar(${c.value})` : c.type === 'grab' ? `recolher("${c.target || 'nearest'}")` : c.type === 'release' ? `pousar(de_pé=${c.upright !== false}${c.slot!==undefined?`, casa=${c.slot+1}`:''})` : c.type === 'stop' ? 'terminar_tentativa()' : c.type === 'repeat' ? `repetir_anterior(total=${c.value})` : `avançar_até_cor("${COLORS[c.color]}", máximo=${c.value})`;
     lines.push(code);
   }); $('codeView').textContent = lines.join('\n');
 }
@@ -5414,7 +5514,7 @@ function endAttempt() {
 document.querySelectorAll('[data-add]').forEach(button => button.addEventListener('click', () => {
   if (program.length >= 300) { feedback('warning', 'O programa está cheio.', 'Podes usar até 300 blocos. Usa Repetir para reduzir a sequência.'); return; }
   const type = button.dataset.add;
-  const command = type === 'sweep' ? {type,value:30} : type === 'move' ? { type, value: 20 } : type === 'turn' ? { type, value: 90 } : type === 'repeat' ? { type, value: 3 } : type === 'until' ? { type, color: 'black', value: 40 } : type === 'arc' ? { type, value: 90, radius: 20 } : type === 'line' ? { type, value: 40, side: 'left' } : type === 'gyro' ? { type, value: 90 } : type === 'near' ? { type, value: 10 } : type === 'touch' ? { type, value: 60 } : type === 'grab' ? { type, target: 'nearest' } : { type };
+  const command = type === 'sweep' ? {type,value:30} : type === 'rake' ? { type, pos: 'down' } : type === 'move' ? { type, value: 20 } : type === 'turn' ? { type, value: 90 } : type === 'repeat' ? { type, value: 3 } : type === 'until' ? { type, color: 'black', value: 40 } : type === 'arc' ? { type, value: 90, radius: 20 } : type === 'line' ? { type, value: 40, side: 'left' } : type === 'gyro' ? { type, value: 90 } : type === 'near' ? { type, value: 10 } : type === 'touch' ? { type, value: 60 } : type === 'grab' ? { type, target: 'nearest' } : { type };
   program.push(command); invalidateExecution(); save(); renderProgram();
 }));
 $('demoButton').addEventListener('click', () => {

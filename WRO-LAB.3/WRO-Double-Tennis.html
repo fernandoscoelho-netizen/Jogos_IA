@@ -345,6 +345,13 @@ const GRIPPERS = {
   garfos: { label: 'Garfos com elevação', jaw: 7, opening: 10, lift: 6, closeTime: .4, liftTime: .6, openTime: .35, drop: 1.2, slip: .8, capacity: 6, wide: true },
 };
 
+// Pá traseira (0.9.8, Junior): uma pá larga atrás do robô que desce até ao tapete. Com a pá em baixo, a parede do fundo
+// arrasta a terra preta quando o robô anda para a frente (a terra fica dentro da pá, atrás do corpo). ESTIMATIVA:
+// width = largura da pá, depth = distância da traseira do corpo à parede do fundo, wall = espessura da parede, time = descer/subir (s).
+const REAR_SCOOP = { width: 20, depth: 5, wall: 1, time: .5 };
+// Parede do fundo da pá (onde a terra encosta). `rear` = distância do centro do robô à traseira do corpo.
+function rearScoopWall(pose, rear, scoop = REAR_SCOOP) { return orientedRect(pose.x, pose.y, pose.heading, scoop.wall, scoop.width, -(rear + scoop.depth - scoop.wall / 2)); }
+
 // Refletância (0–100) aproximada de cada cor do tapete lida por um sensor de luz refletida (estimativa).
 const REFLECTANCE = { black: 6, white: 92, red: 58, yellow: 80, green: 28, blue: 24, other: 60 };
 
@@ -432,7 +439,7 @@ function nextSpeed(v, vmax, accel, remaining, dt) {
   return Math.max(Math.min(vmax, v + accel * dt, brake), Math.min(vmax, accel * dt * .5, remaining / dt));
 }
 
-return {KITS,GRIPPERS,REFLECTANCE,rad,normDeg,angleDiff,orientedRect,robotBody,jawZone,toRobotFrame,fromRobotFrame,halfExtents,satOverlap,separation,centroid,rayToPolygon,rayToField,pivotRate,arcSpeed,nextSpeed};
+return {KITS,GRIPPERS,REAR_SCOOP,rearScoopWall,REFLECTANCE,rad,normDeg,angleDiff,orientedRect,robotBody,jawZone,toRobotFrame,fromRobotFrame,halfExtents,satOverlap,separation,centroid,rayToPolygon,rayToField,pivotRate,arcSpeed,nextSpeed};
 })();
 __modules["tennis.js"] = (() => {
 // WRO RoboSports · Double Tennis (2026) — motor de regras e física. Sem vista: só números (cm, graus, segundos).

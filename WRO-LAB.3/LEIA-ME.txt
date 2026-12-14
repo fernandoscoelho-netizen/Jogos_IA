@@ -1,4 +1,4 @@
-WRO LAB — versão 0.9.7
+WRO LAB — versão 0.9.8
 
 1. Extrai todos os ficheiros do ZIP para uma pasta. A pasta regras (PDF oficiais da WRO, para o botão «Regras oficiais») e a pasta blockly-media (ícones do editor Blockly) tem de ficar ao lado de WRO-Lab.html.
 2. Abre WRO-Lab.html no Microsoft Edge, Chrome ou Firefox atualizado. O nível Smart Warehouse (Future Engineers 2027) está em WRO-Smart-Warehouse.html e o RoboSports Double Tennis (2 robôs contra um adversário com níveis) em WRO-Double-Tennis.html, também com duplo clique.
