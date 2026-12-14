@@ -127,6 +127,7 @@ label.inline{flex-direction:row;align-items:center;gap:6px;flex:0 0 auto;white-s
 .stage:fullscreen{height:100vh;max-height:none;border-radius:0;padding:12px;background:var(--panel)}
 .stage:fullscreen .canvaswrap{max-width:calc(100% - 300px)}
 @media(max-width:700px){.hctl{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;gap:6px}#mission{max-width:none;min-width:0}#seed{width:100%}.hctl .inline{display:contents}#station,#robotBtn{grid-column:span 1}#station{grid-column:1}#robotBtn{grid-column:2 / span 2}.hnav{width:100%;justify-content:flex-end}}
+.ftag.caixa.prod{background:#e6e9ee;color:#1d2a36;border:1px solid #8a9aab}.ftag.caixa.prod.ok{background:#2f8f55;color:#fff;border-color:#2f8f55}
 </style></head>
 <body>
   <header class="bar">
@@ -4864,10 +4865,12 @@ __modules["warehouse-tags.js"] = (() => {
 //   · caixas da bancada no Advanced 2: Caixa 1–4 da esquerda para a direita (Fig. 22 e 24);
 //   · filas no Advanced 2: produto de cada fila (Fig. 25 e GR 4.2.2).
 // As outras caixas não têm número nas regras: a etiqueta diz de que estante saíram (por exemplo «cx 3»). Isto é do simulador.
-const { RACK, AISLES, AISLE_X, BOX, unitRect } = __modules["warehouse.js"];
+const { RACK, AISLES, AISLE_X, BOX, unitRect, unitRow, PRODUCT_ROWS } = __modules["warehouse.js"];
 
 const TAG_KINDS = ['estante', 'fila', 'corredor', 'caixa'];
-const ROW_PRODUCT = ['blocos', 'cilindros', 'pirâmides'];   // GR 4.2.2: 1–3 bloco, 4–6 cilindro, 7–9 pirâmide
+const ROW_PRODUCT = ['■ blocos', '● cilindros', '▲ pirâmides'];   // GR 4.2.2: 1–3 bloco, 4–6 cilindro, 7–9 pirâmide
+// Produto dentro das caixas do Advanced 2 (0.9.9): ícone + nome, iguais aos das filas, para se perceber o que cada caixa leva.
+const PRODUCT_TAG = { block: ['■', 'bloco'], cylinder: ['●', 'cilindro'], pyramid: ['▲', 'pirâmide'] };
 
 // Lista de etiquetas para um mundo (ou só a preparação): { kind, id, text, x, y, z, warn? } em cm do campo (y para baixo).
 function fieldTags(world) {
@@ -4889,13 +4892,18 @@ function fieldTags(world) {
     const m = /^(caixa|produto|vazia)-(\d+)$/.exec(b.id || ''); if (!m) continue;
     const n = Number(m[2]), text = m[1] === 'produto' ? `Caixa ${n}` : m[1] === 'vazia' ? `vazia (E${n})` : `cx ${n}`;
     const title = m[1] === 'produto' ? `Caixa ${n} (bancada)` : m[1] === 'vazia' ? `Caixa vazia que começou na estante ${n}` : `Caixa que começou na estante ${n}`;
-    const top = (b.z ?? 0) + (b.upright === false ? BOX.width : BOX.height);
-    out.push({ kind: 'caixa', id: b.id, text, title, x: b.x, y: b.y, z: top + 1.5 });
+    const top = (b.z ?? 0) + (b.upright === false ? BOX.width : BOX.height), tag = { kind: 'caixa', id: b.id, text, title, x: b.x, y: b.y, z: top + 1.5 };
+    if (b.state === 'bench') Object.assign(tag, { x: b.x + BOX.depth / 2 + 1.5, z: top, align: 'left' });   // ao lado da caixa (a bancada está junto à parede)
+    if (b.product) {   // Advanced 2: «Caixa 1 ▲ pirâmide», com ✓ quando já está bem arrumada (nível do meio da fila certa, de pé, com o produto)
+      const [icon, name] = PRODUCT_TAG[b.product], ok = !b.spilled && b.upright !== false && b.state === 'rack' && b.level === 1 && unitRow(b.unit) === PRODUCT_ROWS[b.product];
+      Object.assign(tag, { product: b.product, ok, parts: [`${text} ${icon}`, b.spilled ? ' produto caiu' : ` ${name}`], text: b.spilled ? `${text} ${icon} produto caiu` : `${text} ${icon} ${name}${ok ? ' ✓' : ''}`, title: `${title}: ${name}${b.spilled ? ' (o produto caiu)' : ok ? ' — bem arrumada' : ` — vai para a fila ${PRODUCT_ROWS[b.product] + 1}`}` });
+    }
+    out.push(tag);
   }
   return out;
 }
 
-return {TAG_KINDS,fieldTags};
+return {TAG_KINDS,PRODUCT_TAG,fieldTags};
 })();
 __modules["warehouse-app.js"] = (() => {
 const { installOfficialRules } = __modules["official-rules.js"];
@@ -4962,7 +4970,7 @@ function createScene() {
   const sun = new B.DirectionalLight('sun', new B.Vector3(-.4, -1, .5), scene); sun.position = new B.Vector3(80, 200, -80); sun.intensity = .55;
   const gen = new B.ShadowGenerator(1024, sun); gen.useBlurExponentialShadowMap = true; gen.blurKernel = 8; scene.shadows = gen;
   const mat = (name, hex, em = 0) => { const m = new B.StandardMaterial(name, scene); m.diffuseColor = B.Color3.FromHexString(hex); m.specularColor = new B.Color3(.08, .08, .08); m.emissiveColor = m.diffuseColor.scale(em); return m; };
-  scene.mats = { dark: mat('dark', '#3a3a3c'), red: mat('red', '#ce4a4a', .15), green: mat('green', '#00d072', .25), orange: mat('orange', '#ffbd3b', .25), silver: mat('silver', '#c9ccd1', .2), yellow: mat('yellow', '#f2c200', .2), black: mat('black', '#15181c'), steel: mat('steel', '#aab4bd'), white: mat('white', '#f3f5f7', .3), wall: mat('wall', '#e8e6df'), blue: mat('blue', '#3b82c4', .3) };
+  scene.mats = { dark: mat('dark', '#3a3a3c'), red: mat('red', '#ce4a4a', .15), green: mat('green', '#00d072', .25), orange: mat('orange', '#ffbd3b', .25), silver: mat('silver', '#c9ccd1', .2), yellow: mat('yellow', '#f2c200', .2), black: mat('black', '#15181c'), steel: mat('steel', '#aab4bd'), white: mat('white', '#f3f5f7', .3), wall: mat('wall', '#e8e6df'), blue: mat('blue', '#3b82c4', .3), boxFloor: mat('boxFloor', '#0b5a36') };
   const M = scene.mats;
   ground = B.MeshBuilder.CreateGround('mat', { width: FIELD.width, height: FIELD.height }, scene); ground.receiveShadows = true;
   const gm = mat('floor', '#ffffff'); gm.specularColor = B.Color3.Black(); gm.emissiveColor = new B.Color3(.2, .2, .2);
@@ -4993,11 +5001,12 @@ function buildDynamic() {
   for (const b of world.boxes) {
     const g = new B.TransformNode(`box-${b.id}`, scene), mk = (w, h, d, x, y, z, m) => { const q = B.MeshBuilder.CreateBox('p', { width: w, height: h, depth: d }, scene); q.parent = g; q.position.set(x, y, z); q.material = m; gen.addShadowCaster(q); return q; };
     const D = BOX.depth, Wd = BOX.width, Ht = BOX.height;
-    mk(D, .5, Wd, 0, .25, 0, M.green); mk(D, Ht, .5, 0, Ht / 2, Wd / 2 - .25, M.green); mk(D, Ht, .5, 0, Ht / 2, -Wd / 2 + .25, M.green); mk(.5, Ht, Wd, D / 2 - .25, Ht / 2, 0, M.green); mk(.5, Ht, Wd, -D / 2 + .25, Ht / 2, 0, M.green);
+    mk(D, .5, Wd, 0, .25, 0, b.product ? M.boxFloor : M.green);   // 0.9.9: fundo escuro nas caixas com produto, para o produto prateado se ver mk(D, Ht, .5, 0, Ht / 2, Wd / 2 - .25, M.green); mk(D, Ht, .5, 0, Ht / 2, -Wd / 2 + .25, M.green); mk(.5, Ht, Wd, D / 2 - .25, Ht / 2, 0, M.green); mk(.5, Ht, Wd, -D / 2 + .25, Ht / 2, 0, M.green);
     for (const [dx, dz] of [[-3, -4], [3, -4], [-3, 4], [3, 4]]) mk(1.2, 1, 1.2, dx, -.4, dz, M.green);
     if (b.product) {
       let p; if (b.product === 'cylinder') { p = B.MeshBuilder.CreateCylinder('product', { diameter: 4, height: 3.6, tessellation: 20 }, scene); } else if (b.product === 'pyramid') { p = B.MeshBuilder.CreateCylinder('product', { diameterTop: 0, diameterBottom: 5, height: 3.6, tessellation: 4 }, scene); p.rotation.y = Math.PI / 4; } else p = B.MeshBuilder.CreateBox('product', { width: 3.6, height: 3, depth: 5.4 }, scene);
       p.parent = g; p.position.set(0, 2.2, 0); p.material = M.silver; gen.addShadowCaster(p);
+      if (p.enableEdgesRendering) { p.enableEdgesRendering(.95); p.edgesWidth = 6; p.edgesColor = new B.Color4(.12, .16, .2, 1); }   // 0.9.9: contorno escuro, para a forma se ver de cima
     }
     meshes[b.id] = g;
   }
@@ -5162,12 +5171,13 @@ function drawReadings() {
 // ---------- etiquetas (0.9.5) ----------
 // Etiquetas HTML por cima do 3D, nas vistas Topo e 3D (na vista da câmara do robô não aparecem: é o que o robô vê).
 // A lista vem de warehouse-tags.js (numeração oficial); aqui só se projeta cada ponto do campo no ecrã.
-let tagEls = null, tagWorld = null;
+let tagEls = null, tagWorld = null, tagSig = '';
 function buildTags() {
   const host = $('tags'); tagEls = new Map(); tagWorld = world; host.replaceChildren();
   for (const t of fieldTags(world)) {
-    const el = document.createElement('span'); el.className = `ftag ${t.kind}${t.warn ? ' warn' : ''}`; el.title = t.title || t.text;
+    const el = document.createElement('span'); el.className = `ftag ${t.kind}${t.warn ? ' warn' : ''}${t.product ? ' prod' : ''}${t.ok ? ' ok' : ''}`; el.title = t.title || t.text;
     if (t.kind === 'fila') { const [head, ...rest] = t.text.split(' · '), m = /^(Fila \d+) \((.+)\)$/.exec(head); el.textContent = m ? m[1] : head; const sm = document.createElement('small'); sm.textContent = [m ? m[2] : '', ...rest].filter(Boolean).join(' · '); el.append(sm); }
+    else if (t.parts) { const ex = document.createElement('span'); ex.className = 'extra'; ex.textContent = t.parts[1]; el.append(t.parts[0], ex); if (t.ok) el.append(' ✓'); }   // no telemóvel fica «Caixa 1 ▲»
     else if (t.kind === 'corredor' && t.warn) { const [a, ...rest] = t.text.split(' · '), ex = document.createElement('span'); ex.className = 'extra'; ex.textContent = ' · ' + rest.join(' · '); el.append(a, ex); }   // no telemóvel só fica a cor laranja
     else el.textContent = t.text;
     host.append(el); tagEls.set(t.id, el);
@@ -5179,12 +5189,14 @@ function drawTags() {
   if (tagWorld !== world || !tagEls) buildTags();
   const B = BABYLON, cam = scene.activeCamera, W = host.clientWidth, H = host.clientHeight; if (!cam || !W) return;
   const vp = cam.viewport.toGlobal(W, H), M = scene.getTransformMatrix();
-  for (const t of fieldTags(world)) {
+  const list = fieldTags(world), sig = list.filter(t => t.product).map(t => t.text).join('|');
+  if (sig !== tagSig) { tagSig = sig; buildTags(); }
+  for (const t of list) {
     const el = tagEls.get(t.id); if (!el) continue;
     const p = B.Vector3.Project(new B.Vector3(wx(t.x), t.z, wz(t.y)), B.Matrix.Identity(), M, vp);
     const vis = p.z > 0 && p.z < 1 && p.x > -40 && p.x < W + 40 && p.y > -20 && p.y < H + 20;
     if (el.hidden === vis) el.hidden = !vis;
-    if (vis) el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(${t.align === 'right' ? '-100%' : '-50%'},-50%)`;
+    if (vis) el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(${t.align === 'right' ? '-100%' : t.align === 'left' ? '0%' : '-50%'},-50%)`;
   }
 }
 function setView(v) {
