@@ -15,11 +15,28 @@ Jogo de cartas educativo sobre **segurança de redes**, para o browser. Cada jog
 
 - Demonstração automática na primeira abertura, que pode ser vista de novo no menu.
 - 21 cartas: 10 defesas, 10 ataques e 1 ação.
+- Dois formatos de duelo: **Normal** (8 rondas, cerca de 15 minutos) e **Aula** (5 rondas, cerca de 7 minutos, para torneios numa aula).
 - Três modos de jogo:
   - contra o computador, em três níveis;
   - contra um colega no mesmo computador;
-  - torneio da turma, com classificação para projetar no quadro e códigos de resultado para jogos feitos noutros computadores.
-- No fim de cada duelo: a defesa que salvou o aluno, o ataque que o derrubou e um glossário dos conceitos usados.
+  - torneio da turma, **livre** (cada par joga quando está livre) ou **todos contra todos**, com classificação para projetar no quadro.
+- No fim de cada duelo: a defesa que salvou o aluno, o ataque que o derrubou, um glossário dos conceitos usados e uma reflexão de 1 minuto.
+
+## Dados da aula (sem servidor)
+
+Cada computador guarda os seus duelos: todas as jogadas, as defesas instaladas e em que equipamento, e as tentativas recusadas (por exemplo, uma firewall no servidor).
+
+1. No início da aula, em **Dados da aula**, dá-se um nome a cada computador (ex.: "PC 07"). Os alunos escrevem o nome ou alcunha antes de jogar.
+2. No fim da aula, cada computador carrega em **Exportar ficheiro** e entrega o `duelos-….json` ao professor (Moodle, Teams, pasta partilhada ou pen).
+3. O professor arrasta todos os ficheiros para **Dados da aula**. Os duelos repetidos são ignorados e, se houver um torneio criado, os resultados entram na classificação.
+
+O painel mostra:
+- os ataques que mais servidores derrubaram e as defesas que mais travaram;
+- a evolução ao longo da aula, por terços (por exemplo, a percentagem de duelos com os dois servidores de pé);
+- as defesas-chave de cada aluno, da primeira para a segunda metade dos seus duelos;
+- os erros de conceito e um foco sugerido para a aula seguinte.
+
+Tudo pode ser exportado em CSV para o Excel. Nada é enviado para a Internet. Usem alcunhas ou números de aluno.
 
 ## Ficheiros
 

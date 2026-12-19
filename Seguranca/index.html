@@ -218,6 +218,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .chk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px;margin-top:12px}
 .chk input{width:20px;height:20px}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-height:800px){#menu{padding:16px}#menu .sheet{padding:16px 18px}#menu .logo svg{width:44px;height:44px}#menu h1{font-size:30px}#menu .lead{font-size:13px;margin:4px 0}.choice{gap:7px;margin-top:10px}.mode{min-height:48px;padding:7px 12px}.mode .mi{width:34px;height:34px}.mode b{font-size:15px}.lv{margin-top:6px}#menu .nm{min-height:36px;padding:6px 10px;margin-top:6px}.fmtrow{margin-top:8px}.chk{margin-top:8px}.links{margin-top:10px}}
 </style>
 <section id="menu" class="screen">
  <div class="sheet">
@@ -227,12 +228,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
    <div>
     <button class="mode" style="width:100%" data-m="cpu"><span class="mi" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span><b>Contra o computador</b><small>Treina sozinho em três níveis</small></span></button>
     <div class="lv" id="lvl"><button class="btn sm" data-l="facil">Fácil</button><button class="btn sm on" data-l="medio">Médio</button><button class="btn sm" data-l="dificil">Difícil</button></div>
+    <input id="myName" class="nm" maxlength="24" placeholder="O teu nome ou alcunha (fica no registo da aula)" aria-label="O teu nome ou alcunha">
    </div>
    <button class="mode" data-m="local"><span class="mi" style="background:var(--org)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5 3 0 6 2 6 5"/></svg></span><span><b>Desafiar um colega</b><small>Dois jogadores no mesmo computador</small></span></button>
    <button class="mode" data-m="tour"><span class="mi" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span><b>Torneio da turma</b><small>Classificação para projetar no quadro</small></span></button>
   </div>
+  <div class="fmtrow"><span>Formato do duelo</span><div class="lv" id="fmt"><button class="btn sm" data-f="normal">Normal <small>8 rondas · ≈ 15 min</small></button><button class="btn sm" data-f="aula">Aula <small>5 rondas · ≈ 7 min</small></button></div></div>
   <label class="chk"><input type="checkbox" id="optTut" checked> Mostrar dicas de tutorial</label>
-  <div class="links"><button class="btn sm" id="mDemo">Ver demonstração</button><button class="btn sm" id="mRules">Como jogar</button><button class="btn sm" id="mCards">Ver as cartas</button></div>
+  <div class="links"><button class="btn sm" id="mData">Dados da aula</button><button class="btn sm" id="mDemo">Ver demonstração</button><button class="btn sm" id="mRules">Como jogar</button><button class="btn sm" id="mCards">Ver as cartas</button></div>
  </div>
 </section>
 
@@ -305,6 +308,33 @@ tr.top1 td:first-child{font-weight:900;color:var(--org2)}
 .cgrid .xr{font-size:10.5px;margin-top:4px;color:#1b2333}.cgrid .xr b{color:var(--c2)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tabs button.on{background:var(--ink);color:var(--bg)}
 </style>
+<style>
+#menu .nm{width:100%;margin-top:8px;font:inherit;font-size:15px;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--panel);color:var(--ink);min-height:42px}
+.fmtrow{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;font-weight:800;font-size:13px}.fmtrow .lv{margin:0;flex:1}.fmtrow small{display:block;font-weight:700;font-size:10.5px;opacity:.75}.fmtrow .btn.on{background:var(--blue);color:#fff}
+.refl{width:100%;font:inherit;font-size:15px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel2);color:var(--ink);resize:vertical}
+.tsel{font:inherit;font-size:15px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--panel2);color:var(--ink);min-height:38px;max-width:170px}
+#panel .sheet{width:min(1180px,100%)}
+.pdata{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;margin:12px 0}
+.pbox{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel2)}.pbox h3{margin:0 0 4px;font-size:15px}.pbox p{margin:4px 0;font-size:13.5px}.pbox .acts{margin-top:8px}
+.pbox.drop{border-style:dashed}.pbox.drop.over{background:var(--blue3);color:#1b2333}.pmsg{font-weight:800;color:var(--green2)}
+.pbox.hl1{border-left:8px solid var(--green);margin-top:12px}.pbox.hl2{border-left:8px solid var(--yel);margin-top:12px;background:light-dark(#fff8e1,#2b2618)}
+.pfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px solid color-mix(in srgb,var(--ink) 15%,transparent);padding-top:12px}
+.pfilter select{font:inherit;font-size:14px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--panel2);color:var(--ink)}
+.pview{margin-top:12px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpis div{background:#111a2c;color:#fff;border-radius:14px;padding:12px 14px}.kpis b{display:block;font-size:30px;line-height:1;color:var(--yel)}.kpis span{font-size:12.5px;font-weight:700;opacity:.85}
+.prow{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-size:13.5px;font-weight:700}.prow.wide{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.pbar{position:relative;height:22px;border-radius:7px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;min-width:60px}.pbar i{position:absolute;inset:0 auto 0 0;border-radius:7px}.pbar span{position:relative;display:flex;align-items:center;height:100%;padding:0 8px;font-size:12px;font-weight:800}
+.ptab{font-size:13.5px}.ptab td{vertical-align:middle}.ptab td small{display:block;font-size:10.5px;color:var(--mute)}.ptab tr.sel td{background:var(--blue3);color:#1b2333}
+.evo{display:grid;grid-template-columns:minmax(0,230px) repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:8px 0;font-size:13px;font-weight:700}.evo small{display:block;font-size:10.5px;color:var(--mute);font-weight:700;margin-bottom:2px}
+.ok{color:var(--green2)}.bad{color:var(--red)}.mute{color:var(--mute)}.small{font-size:12px}
+.lnk{border:0;background:none;padding:0;font-weight:800;text-decoration:underline;text-underline-offset:3px;color:inherit}
+.dlist{display:grid;gap:6px}.dlist details{border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;padding:8px 12px;background:var(--panel2)}.dlist summary{cursor:pointer;font-size:13.5px}
+.evl-list{margin:8px 0 4px;padding-left:20px;font-size:13px;display:grid;gap:3px}.chipd{display:inline-block;border-radius:6px;padding:1px 7px;background:var(--blue3);color:#1b2333;font-size:12px;font-weight:700;margin:1px}
+.tag-err{display:inline-block;background:var(--org);color:#fff;border-radius:5px;padding:0 5px;font-size:10.5px;font-weight:800}.refl-q{font-style:italic;background:light-dark(#fff8e1,#2b2618);border-radius:8px;padding:6px 10px;margin:6px 0}
+#panel.proj{background:var(--bg);backdrop-filter:none;padding:1.5vw}#panel.proj .sheet{width:100%;max-height:none;font-size:1.25vw}#panel.proj .pdata{display:none}#panel.proj .kpis b{font-size:3vw}#panel.proj .prow,#panel.proj .evo,#panel.proj .ptab{font-size:1.2vw}
+@media (max-width:820px){.pdata{grid-template-columns:1fr}.evo{grid-template-columns:1fr}.prow{grid-template-columns:1fr}}
+</style>
+<section id="panel" class="screen hidden"><div class="sheet" id="panelBody"></div></section>
 <section id="rules" class="screen hidden"><div class="sheet" id="rulesBody"></div></section>
 <section id="catalog" class="screen hidden"><div class="sheet" id="catBody"></div></section>
 
@@ -5533,11 +5563,21 @@ const Scene3D = (() => {
 // =====================================================================
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const sleep = ms => new Promise(r => setTimeout(r, G.fast ? 0 : ms));
-const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
+const sleep = ms => new Promise(r => setTimeout(r, G.fast ? 0 : ms * G.speed));
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+const norm = n => String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 const isSmall = () => matchMedia('(max-width:860px),(max-height:560px)').matches;
 
-const G = { S: null, mode: 'cpu', level: store.get('dfw_level', 'medio'), names: ['Tu', 'Computador'], sel: -1, busy: false, fast: false, sound: store.get('dfw_sound', true), tut: store.get('dfw_tut', true), tourMatch: null, hideHand: false, lastHand: [] };
+const G = { S: null, mode: 'cpu', level: store.get('dfw_level', 'medio'), format: store.get('dfw_format', 'normal'), speed: 1, myName: store.get('dfw_name', ''), names: ['Tu', 'Computador'], sel: -1, busy: false, fast: false, sound: store.get('dfw_sound', true), tut: store.get('dfw_tut', true), tourMatch: null, hideHand: false, lastHand: [] };
+
+// ---------------- formatos de duelo ----------------
+// "aula": duelos curtos para torneios numa aula (≈ 7 minutos)
+const FORMATS = {
+  normal: { rounds: 8, bandaStart: 2, speed: 1, label: 'Normal', hint: '8 rondas · ≈ 15 min' },
+  aula: { rounds: 5, bandaStart: 3, speed: 0.6, label: 'Aula', hint: '5 rondas · ≈ 7 min' },
+};
+function applyFormat(f) { G.format = FORMATS[f] ? f : 'normal'; const F = FORMATS[G.format]; RULES.rounds = F.rounds; RULES.bandaStart = F.bandaStart; G.speed = F.speed; store.set('dfw_format', G.format); }
+applyFormat(G.format);
 
 // ---------------- som (sintetizado, sem ficheiros) ----------------
 const Snd = {
@@ -5650,6 +5690,7 @@ function selectCard(i) {
   const S = G.S; if (G.busy || !humanTurn()) return; const pv = viewer(); const id = S.players[pv].hand[i]; if (!id) return;
   if (G.sel === i) return cancelSel();
   const why = whyUnplayable(S, pv, id);
+  if (why && CARD[id].needsFoothold && CARD[id].cost <= S.players[pv].banda) Log.error(S, pv, id, null, null, 'cadeia');
   if (why) { const el = document.querySelector(`#hand .card[data-i="${i}"]`); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); toast('info', CARD[id].name, why); Snd.play('err'); return; }
   G.sel = i; Snd.play('select'); showPreview(id);
   const c = CARD[id]; const tg = validTargets(S, pv, id);
@@ -5670,13 +5711,13 @@ function onTarget(side, dev) {
     return;
   }
   const pv = viewer(); const id = S.players[pv].hand[G.sel];
-  if (!validTargets(S, pv, id).some(t => t.side === side && t.dev === dev)) { toast('info', 'Alvo inválido', CARD[id].kind === 'def' ? `${CARD[id].name} só se instala em: ${CARD[id].slot.map(k => DEVICES[k].name).join(', ')}.` : 'Escolhe um dos equipamentos destacados a amarelo.', 3000); Snd.play('err'); return; }
+  if (!validTargets(S, pv, id).some(t => t.side === side && t.dev === dev)) { Log.error(S, pv, id, dev, side, 'alvo'); toast('info', 'Alvo inválido', CARD[id].kind === 'def' ? `${CARD[id].name} só se instala em: ${CARD[id].slot.map(k => DEVICES[k].name).join(', ')}.` : 'Escolhe um dos equipamentos destacados a amarelo.', 3000); Snd.play('err'); return; }
   doPlay(pv, G.sel, dev);
 }
 
 async function doPlay(pi, idx, dev) {
   G.busy = true; G.sel = -1; $('hint').classList.add('hidden'); $('preview').innerHTML = '';
-  const ev = playCard(G.S, pi, idx, dev); refresh();
+  const ev = playCard(G.S, pi, idx, dev); Log.play(G.S, ev); refresh();
   if (ev) await fx(ev);
   G.busy = false; refresh();
   if (G.S.over) return finish();
@@ -5716,11 +5757,11 @@ async function fx(ev) {
   Snd.play('shoot'); stamp('Ataque');
   if (ev.blocked) {
     const at = Scene3D.devWorld(ev.side, ev.byDev);
-    await Scene3D.shoot(from, at.clone().add(new V(0, -0.4, 0)), 0xff5a3c, 0.75); if (G.S !== S) return;
+    await Scene3D.shoot(from, at.clone().add(new V(0, -0.4, 0)), 0xff5a3c, 0.75 * G.speed); if (G.S !== S) return;
     Snd.play('block'); Scene3D.pulseShield(ev.side, ev.byDev); Scene3D.emit(at, 0x6fb0ff, 30, 6, 3, 1.2, -5, 0.8); floatText(at, 'BLOQUEADO', 'blk'); Scene3D.sync(S); stamp('Bloqueio');
     toast('block', `BLOQUEADO · ${DEVICES[ev.dev].name.toUpperCase()} (${ownerLabel(ev.side)})`, `<b>${c.name}</b> travado por <b>${CARD[ev.by].name}</b>${ev.byDev !== ev.dev ? ` no ${DEVICES[ev.byDev].name}` : ''}. ${CARD[ev.by].why}${ev.spent ? ` <span class="miss">A ${CARD[ev.by].name} gastou-se e saiu do equipamento.</span>` : ''}`);
   } else {
-    await Scene3D.shoot(from, to.clone().add(new V(0, -0.6, 0)), 0xff5a3c, 0.75); if (G.S !== S) return;
+    await Scene3D.shoot(from, to.clone().add(new V(0, -0.6, 0)), 0xff5a3c, 0.75 * G.speed); if (G.S !== S) return;
     Snd.play(ev.down.length ? 'down' : 'hit'); Scene3D.hit(ev.side, ev.dev); Scene3D.emit(to, 0xff6a3c, 34, 6, 3.5, 1.3, -7, 0.9); Scene3D.emit(to, 0xffc83d, 14, 4, 2.5, 0.9, -6, 0.7);
     floatText(to, `−${ev.dmg}`, 'dmg'); Scene3D.sync(S);
     if (ev.compromised) setTimeout(() => floatText(to.clone().add(new V(0, 1, 0)), 'COMPROMETIDO', 'blk'), 350);
@@ -5751,7 +5792,7 @@ async function runAI() {
   const S = G.S; G.busy = true; refresh(); await sleep(1100);
   for (let n = 0; n < 10 && !S.over; n++) {
     const c = aiChoose(S, S.turn, S.players[S.turn].ai); if (!c) break;
-    const ev = playCard(S, S.turn, c.handIdx, c.dev); refresh(); if (ev) await fx(ev); await sleep(350);
+    const ev = playCard(S, S.turn, c.handIdx, c.dev); Log.play(S, ev); refresh(); if (ev) await fx(ev); await sleep(350);
   }
   G.busy = false;
   if (S.over) { refresh(); return finish(); }
@@ -5785,7 +5826,8 @@ function startGame(opts) {
   G.last = opts;
   const ai = opts.mode === 'cpu' ? [null, G.level] : [null, null];
   G.S = newGame({ names: opts.names, ai, mode: opts.mode });
-  ['menu', 'localSetup', 'end', 'tour', 'pass'].forEach(closeScreen);
+  Log.start(G.S, opts);
+  ['menu', 'localSetup', 'end', 'tour', 'pass', 'panel'].forEach(closeScreen);
   $('hud').classList.remove('hidden'); Labels.show(true); Scene3D.setIdle(false);
   $('toasts').innerHTML = ''; $('preview').innerHTML = ''; stamp('Início');
   layoutReserve(); setView('geral'); Scene3D.setState(G.S); refresh();
@@ -5793,7 +5835,7 @@ function startGame(opts) {
   else { banner('A tua vez', 'var(--blue)'); Coach.show('intro'); }
 }
 function toMenu() {
-  stopDemo();
+  stopDemo(); Log.abort();
   G.S = null; $('hud').classList.add('hidden'); Labels.show(false); ['end', 'tour', 'pass', 'rules', 'catalog', 'localSetup'].forEach(closeScreen); openScreen('menu');
   Scene3D.setState(newGame({})); Scene3D.setTargets([]); Scene3D.setIdle(true); layoutReserve(); Scene3D.setView('geral'); $('coach').classList.add('hidden');
 }
@@ -5807,13 +5849,16 @@ function confirmBox(title, text, ok) {
 document.querySelectorAll('#lvl button').forEach(b => { b.classList.toggle('on', b.dataset.l === G.level); b.addEventListener('click', e => { e.stopPropagation(); G.level = b.dataset.l; store.set('dfw_level', G.level); document.querySelectorAll('#lvl button').forEach(x => x.classList.toggle('on', x === b)); }); });
 document.querySelectorAll('#menuMain .mode').forEach(b => b.addEventListener('click', () => {
   Snd.play('select');
-  if (b.dataset.m === 'cpu') startGame({ mode: 'cpu', names: ['Tu', `Computador (${AI_LEVELS[G.level]})`] });
+  if (b.dataset.m === 'cpu') startGame({ mode: 'cpu', names: [G.myName || 'Tu', `Computador (${AI_LEVELS[G.level]})`] });
   if (b.dataset.m === 'local') openScreen('localSetup');
   if (b.dataset.m === 'tour') { Tour.render(); openScreen('tour'); }
 }));
 $('startLocal').addEventListener('click', () => startGame({ mode: 'local', names: [$('nA').value.trim() || 'Jogador 1', $('nB').value.trim() || 'Jogador 2'] }));
 $('optTut').checked = G.tut; $('optTut').addEventListener('change', e => { G.tut = e.target.checked; store.set('dfw_tut', G.tut); if (G.tut) store.set('dfw_coach', []); });
 $('mDemo').addEventListener('click', () => runDemo());
+document.querySelectorAll('#fmt button').forEach(b => { b.classList.toggle('on', b.dataset.f === G.format); b.addEventListener('click', () => { applyFormat(b.dataset.f); document.querySelectorAll('#fmt button').forEach(x => x.classList.toggle('on', x === b)); }); });
+$('myName').value = G.myName; $('myName').addEventListener('input', e => { G.myName = e.target.value.trim().slice(0, 24); store.set('dfw_name', G.myName); });
+$('mData').addEventListener('click', () => { Panel.render(); openScreen('panel'); });
 $('mRules').addEventListener('click', () => { renderRules(); openScreen('rules'); });
 $('mCards').addEventListener('click', () => { renderCatalog('all'); openScreen('catalog'); });
 $('btnHelp').addEventListener('click', () => { renderRules(); openScreen('rules'); });
@@ -5846,7 +5891,9 @@ function finish() {
   const s0 = summary(S, 0), s1 = summary(S, 1);
   const res = { a: S.players[0].name, b: S.players[1].name, w: S.winner, sa: s0.mine.server, sb: s0.theirs.server, ba: s0.mine.blocks, bb: s1.mine.blocks, ko: !!S.finalBlow, r: S.round, t: Date.now() };
   const code = encodeResult(res);
+  const rec = Log.finish(S); if (rec) res.t = rec.start;
   if (G.tourMatch != null) Tour.record(G.tourMatch, res);
+  G.lastRec = rec;
   const meWin = G.mode === 'cpu' ? S.winner === 0 : true; Snd.play(S.winner === -1 ? 'turn' : meWin ? 'win' : 'lose');
   setTimeout(() => { $('endBody').innerHTML = endHTML(S, code); openScreen('end'); bindEnd(code); }, G.fast ? 0 : 1500);
 }
@@ -5872,12 +5919,15 @@ function endHTML(S, code) {
   ${tl ? `<h3>Momentos-chave</h3><ul class="tl">${tl}</ul>` : ''}
   <h3>Conceitos usados neste duelo</h3><ul class="gl">${gl}</ul>
   <div class="code"><span style="font-weight:800;font-size:12px">Código do resultado${G.tourMatch != null ? ' (já registado no torneio)' : ' para o torneio'}:</span><code>${code}</code><button class="btn sm" id="cpCode">Copiar</button></div>
-  <div class="acts"><button class="btn pri" id="again">Jogar outra vez</button>${G.tourMatch != null ? '<button class="btn grn" id="toTour">Voltar ao torneio</button>' : ''}<button class="btn" id="seeRules">Rever regras</button><button class="btn" id="toMenu">Menu</button></div>`;
+  ${G.lastRec ? `<h3>Reflexão de 1 minuto</h3><textarea id="refl" class="refl" rows="2" maxlength="500" placeholder="O que farias diferente no próximo duelo? (fica guardado no registo da aula)"></textarea>` : ''}
+  <div class="acts"><button class="btn pri" id="again">Jogar outra vez</button>${G.tourMatch != null ? '<button class="btn grn" id="toTour">Voltar ao torneio</button>' : ''}<button class="btn" id="seeRules">Rever regras</button><button class="btn" id="expPc" title="Guarda um ficheiro com todos os duelos deste computador, para entregar ao professor">Exportar duelos deste PC</button><button class="btn" id="toMenu">Menu</button></div>`;
 }
 function bindEnd(code) {
   $('again').onclick = () => startGame(G.last);
   $('toMenu').onclick = toMenu; $('seeRules').onclick = () => { renderRules(); openScreen('rules'); };
   if ($('toTour')) $('toTour').onclick = () => { toMenu(); closeScreen('menu'); Tour.render(); openScreen('tour'); };
+  const rf = $('refl'); if (rf && G.lastRec) { let tm; rf.oninput = () => { clearTimeout(tm); tm = setTimeout(() => Log.update(G.lastRec.id, { refl: rf.value.slice(0, 500) }), 400); }; }
+  $('expPc').onclick = () => Panel.exportFile($('expPc'));
   $('cpCode').onclick = () => { navigator.clipboard?.writeText(code).then(() => { $('cpCode').textContent = 'Copiado'; }).catch(() => { $('cpCode').textContent = 'Seleciona e copia'; }); };
 }
 
@@ -5896,18 +5946,25 @@ const Tour = (() => {
   }
   function render(msg = '') {
     const el = $('tourBody');
-    if (!T) { el.innerHTML = `<button class="btn sm x" data-close>Fechar</button><h2>Torneio da turma</h2><p class="lead">Todos jogam contra todos. Os jogos podem ser feitos neste computador ou em computadores diferentes: no fim de cada duelo aparece um código que o professor cola aqui.</p>
-      <label class="field">Alunos (um nome por linha)<textarea id="tNames" rows="8" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diogo"></textarea></label>
+    if (!T) { el.innerHTML = `<button class="btn sm x" data-close>Fechar</button><h2>Torneio da turma</h2><p class="lead">Os duelos podem ser feitos neste computador ou noutros. No fim da aula, importa aqui os ficheiros de duelos dos outros computadores (em <b>Dados da aula</b>) ou cola os códigos de resultado.</p>
+      <label class="field">Alunos (um nome ou alcunha por linha)<textarea id="tNames" rows="7" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diogo"></textarea></label>
+      <div class="field">Formato<div class="lv" id="tFmt"><button class="btn sm on" data-f="livre">Livre: cada par joga quando está livre</button><button class="btn sm" data-f="rr">Todos contra todos</button></div></div>
+      <p class="lead" style="font-size:12.5px">O formato livre adapta-se melhor a turmas grandes (com 14 alunos, "todos contra todos" dá 91 jogos). Usa o formato de duelo <b>Aula</b> no menu para duelos de cerca de 7 minutos.</p>
       <div class="acts"><button class="btn grn" id="tCreate">Criar torneio</button><button class="btn" id="tImport">Importar torneio</button></div><p id="tMsg" class="lead">${msg}</p>`;
-      $('tCreate').onclick = () => { const ps = [...new Set($('tNames').value.split('\n').map(s => s.trim()).filter(Boolean))].slice(0, 30); if (ps.length < 2) return render('Escreve pelo menos dois nomes.'); T = { players: ps, matches: roundRobin(ps), created: Date.now() }; save(); render(); };
+      let fmt = 'livre'; el.querySelectorAll('#tFmt button').forEach(b => b.onclick = () => { fmt = b.dataset.f; el.querySelectorAll('#tFmt button').forEach(x => x.classList.toggle('on', x === b)); });
+      $('tCreate').onclick = () => { const seen = new Set(); const ps = $('tNames').value.split('\n').map(s => s.trim()).filter(n => n && !seen.has(norm(n)) && seen.add(norm(n))).slice(0, 40); if (ps.length < 2) return render('Escreve pelo menos dois nomes.'); T = { players: ps, format: fmt, matches: fmt === 'rr' ? roundRobin(ps) : [], created: Date.now() }; save(); render(); };
       $('tImport').onclick = importBox; return; }
-    const tb = table(); const done = T.matches.filter(m => m.res).length;
-    el.innerHTML = `<button class="btn sm x" data-close>Fechar</button><h2>Classificação</h2><p class="lead">${T.players.length} alunos · ${done} de ${T.matches.length} jogos feitos · vitória 3, empate 1 · desempate: vida do servidor, depois bloqueios</p>
-     <div class="tgrid"><div class="tmatches"><h3>Jogos</h3><div class="mlist">${T.matches.map(m => `<div class="match ${m.res ? 'done' : ''}"><span class="vs">R${m.round} · ${esc(m.a)} vs ${esc(m.b)}</span>${m.res ? `<span class="res">${m.res.w === -1 ? 'Empate' : esc(m.res.w === 0 ? m.res.a : m.res.b) + ' venceu'}</span>` : `<button class="btn sm" data-play="${m.id}">Jogar aqui</button>`}</div>`).join('')}</div>
+    const tb = table(); const done = T.matches.filter(m => m.res).length; const livre = T.format === 'livre';
+    const opts = T.players.map((p, i) => `<option value="${i}">${esc(p)}</option>`).join('');
+    const list = livre ? T.matches.filter(m => m.res).slice().reverse() : T.matches;
+    el.innerHTML = `<button class="btn sm x" data-close>Fechar</button><h2>Classificação</h2><p class="lead">${T.players.length} alunos · ${livre ? `torneio livre · ${done} ${done === 1 ? 'duelo' : 'duelos'}` : `${done} de ${T.matches.length} jogos feitos`} · vitória 3, empate 1 · desempate: vida do servidor, depois bloqueios</p>
+     <div class="tgrid"><div class="tmatches">${livre ? `<h3>Novo duelo neste computador</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="tA" class="tsel">${opts}</select><b>vs</b><select id="tB" class="tsel">${opts.replace('value="1"', 'value="1" selected')}</select><button class="btn sm grn" id="tPlay">Jogar aqui</button></div>` : ''}
+      <h3>${livre ? 'Duelos registados' : 'Jogos'}</h3><div class="mlist">${list.map(m => `<div class="match ${m.res ? 'done' : ''}"><span class="vs">${m.round ? 'R' + m.round + ' · ' : ''}${esc(m.a)} vs ${esc(m.b)}</span>${m.res ? `<span class="res">${m.res.w === -1 ? 'Empate' : esc(m.res.w === 0 ? m.res.a : m.res.b) + ' venceu'}</span>` : `<button class="btn sm" data-play="${m.id}">Jogar aqui</button>`}</div>`).join('') || '<p class="lead" style="font-size:13px">Ainda não há duelos.</p>'}</div>
        <div class="tsetup"><h3>Registar um jogo feito noutro computador</h3><div style="display:flex;gap:8px"><input id="tCode" class="field" style="flex:1;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel2);color:var(--ink)" placeholder="DF1-…"><button class="btn sm grn" id="tReg">Registar</button></div><p id="tMsg" class="lead" style="font-size:13px">${msg}</p></div></div>
       <div><table><thead><tr><th>#</th><th>Aluno</th><th class="n">J</th><th class="n">V</th><th class="n">E</th><th class="n">D</th><th class="n">Pts</th><th class="n">Servidor</th><th class="n">Bloq.</th></tr></thead><tbody>${tb.map((r, i) => `<tr class="${i === 0 && r.j ? 'top1' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td class="n">${r.j}</td><td class="n">${r.v}</td><td class="n">${r.e}</td><td class="n">${r.d}</td><td class="n"><b>${r.pts}</b></td><td class="n">${r.sv}</td><td class="n">${r.bl}</td></tr>`).join('')}</tbody></table>
        <div class="acts"><button class="btn pri" id="tProj">${$('tour').classList.contains('proj') ? 'Sair do modo projetor' : 'Modo projetor'}</button></div><div class="acts tools"><button class="btn sm" id="tExp">Copiar dados (JSON)</button><button class="btn sm" id="tImport">Importar</button><button class="btn sm" id="tDel">Apagar torneio</button></div></div></div>`;
     el.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const m = T.matches[+b.dataset.play]; startGame({ mode: 'local', names: [m.a, m.b], tourMatch: m.id }); });
+    if ($('tPlay')) $('tPlay').onclick = () => { const a = T.players[+$('tA').value], b = T.players[+$('tB').value]; if (a === b) return render('Escolhe dois alunos diferentes.'); startGame({ mode: 'local', names: [a, b], tourMatch: 'new' }); };
     $('tReg').onclick = () => { const r = decodeResult($('tCode').value); if (!r) return render('Código inválido. Confirma que o copiaste inteiro.'); render(record(null, r)); };
     $('tProj').onclick = () => { const s = $('tour'); s.classList.toggle('proj'); $('tProj').textContent = s.classList.contains('proj') ? 'Sair do modo projetor' : 'Modo projetor'; if (s.classList.contains('proj')) document.documentElement.requestFullscreen?.().catch(() => { }); else document.fullscreenElement && document.exitFullscreen?.(); };
     $('tExp').onclick = () => navigator.clipboard?.writeText(JSON.stringify(T)).then(() => { $('tExp').textContent = 'Copiado'; }).catch(() => { $('tExp').textContent = 'Não foi possível copiar'; });
@@ -5916,15 +5973,24 @@ const Tour = (() => {
   }
   function importBox() { const d = document.createElement('section'); d.className = 'screen'; d.innerHTML = `<div class="sheet" style="width:min(520px,100%)"><h2 style="font-size:24px">Importar torneio</h2><p class="lead">Cola os dados copiados noutro computador.</p><textarea id="tJson" rows="8" style="width:100%;font:13px monospace;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--panel2);color:var(--ink)"></textarea><div class="acts"><button class="btn" data-a="0">Cancelar</button><button class="btn grn" data-a="1">Importar</button></div></div>`;
     document.body.appendChild(d); d.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === '1') { try { const o = JSON.parse(d.querySelector('textarea').value); if (!Array.isArray(o.players) || !Array.isArray(o.matches)) throw 0; T = o; save(); render('Torneio importado.'); } catch { render('Dados inválidos.'); } } d.remove(); }); }
+  const canon = n => T.players.find(p => norm(p) === norm(n));
   function record(id, r) {
     if (!T) return 'Não há torneio criado.';
-    let m = id != null ? T.matches[id] : T.matches.find(x => !x.res && ((x.a === r.a && x.b === r.b) || (x.a === r.b && x.b === r.a)));
-    if (!m) { if (!T.players.includes(r.a) || !T.players.includes(r.b)) return `Os nomes do código (${esc(r.a)} e ${esc(r.b)}) não estão no torneio. Confirma que escreveram os nomes iguais à lista.`; m = { id: T.matches.length, a: r.a, b: r.b, round: 0, res: null }; T.matches.push(m); }
-    if (T.matches.some(x => x.res && x.res.t === r.t)) return 'Este código já tinha sido registado.';
+    if (canon(r.a)) r.a = canon(r.a); if (canon(r.b)) r.b = canon(r.b);
+    if (T.matches.some(x => x.res && x.res.t === r.t)) return 'Este duelo já tinha sido registado.';
+    let m = id != null && id !== 'new' ? T.matches[id] : T.matches.find(x => !x.res && ((x.a === r.a && x.b === r.b) || (x.a === r.b && x.b === r.a)));
+    if (!m) { if (!canon(r.a) || !canon(r.b)) return `Os nomes (${esc(r.a)} e ${esc(r.b)}) não estão no torneio. Confirma que escreveram os nomes iguais à lista.`; m = { id: T.matches.length, a: r.a, b: r.b, round: 0, res: null }; T.matches.push(m); }
     m.res = r; save(); return `Registado: ${esc(r.a)} vs ${esc(r.b)} — ${r.w === -1 ? 'empate' : esc(r.w === 0 ? r.a : r.b) + ' venceu'}.`;
   }
+  // regista no torneio os duelos entre alunos vindos dos ficheiros importados
+  function importDuels(recs) {
+    if (!T) return 0; let n = 0;
+    for (const d of recs) { if (!d || d.mode === 'cpu' || d.w == null || d.players.some(p => p.ai)) continue; const [a, b] = d.players.map(p => p.name); if (!canon(a) || !canon(b)) continue;
+      const msg = record(null, { a, b, w: d.w, sa: d.srv[0], sb: d.srv[1], ba: d.blk?.[0] || 0, bb: d.blk?.[1] || 0, ko: d.ko, r: d.rounds, t: d.start }); if (msg.startsWith('Registado')) n++; }
+    return n;
+  }
   addEventListener('storage', e => { if (e.key === KEY) { T = store.get(KEY, null); if (!$('tour').classList.contains('hidden')) render(); } });
-  return { render, record };
+  return { render, record, importDuels, get active() { return !!T; } };
 })();
 
 // ---------------- regras e catálogo ----------------
@@ -5979,6 +6045,270 @@ const Coach = (() => {
   return { show };
 })();
 
+// =====================================================================
+//  REGISTO DE DUELOS E PAINEL DO PROFESSOR — sem servidor
+//  Cada computador guarda os seus duelos (localStorage). No fim da aula,
+//  cada um exporta um ficheiro .json; o professor importa-os todos no
+//  painel e vê a análise da turma.
+// =====================================================================
+const Log = (() => {
+  const KEY = 'dfw_duels_v1', MAX = 1500;
+  let cur = null;
+  const now = () => Date.now();
+  function start(S, opts) {
+    cur = { id: 'd' + now().toString(36) + Math.random().toString(36).slice(2, 7), v: 1, pc: store.get('dfw_pc', ''), start: now(),
+      mode: opts.tourMatch != null ? 'tour' : opts.mode, fmt: G.format, level: opts.mode === 'cpu' ? G.level : null,
+      players: S.players.map(p => ({ name: p.name, ai: !!p.ai })), ev: [] };
+  }
+  const t = () => cur ? Math.round((now() - cur.start) / 1000) : 0;
+  function play(S, ev) {
+    if (!cur || !ev) return;
+    const e = { t: t(), r: S.round, p: ev.pi, k: ev.kind === 'install' ? 'def' : ev.kind === 'heal' ? 'heal' : 'atk', c: ev.card, d: ev.dev };
+    if (ev.kind === 'attack') { if (ev.blocked) { e.b = ev.by; e.bd = ev.byDev; } else { e.dm = ev.dmg + (ev.spill || 0); if (ev.compromised) e.cp = 1; if (ev.down.length) e.dn = ev.down.slice(); } }
+    if (ev.kind === 'heal') e.dm = ev.amount;
+    cur.ev.push(e);
+  }
+  // erros de conceito: defesa no equipamento errado, ataque à própria rede, ataque de cadeia sem PC comprometido
+  function error(S, pi, card, dev, side, why) { if (!cur) return; const l = cur.ev[cur.ev.length - 1]; if (l && l.k === 'err' && l.c === card && l.d === dev && l.r === S.round) return; cur.ev.push({ t: t(), r: S.round, p: pi, k: 'err', c: card, d: dev, s: side, y: why }); }
+  function finish(S) {
+    if (!cur) return null; const d = cur; cur = null;
+    Object.assign(d, { end: now(), rounds: S.round, w: S.winner, reason: S.reason, ko: !!S.finalBlow, fb: S.finalBlow ? S.finalBlow.card : null,
+      srv: S.players.map(p => p.devices.server.hp), tot: S.players.map(p => totalHp(p)),
+      blk: S.players.map(p => Object.values(p.stats.blocks).reduce((a, b) => a + b, 0)) });
+    save(d); return d;
+  }
+  function all() { const a = store.get(KEY, []); return Array.isArray(a) ? a : []; }
+  function put(a) { a.sort((x, y) => x.start - y.start); while (a.length > MAX) a.shift(); return store.set(KEY, a); }
+  function save(d) { const a = all().filter(x => x.id !== d.id); a.push(d); if (!put(a)) toast('info', 'Memória cheia', 'Não foi possível guardar o duelo. Exporta os dados da aula e apaga os mais antigos.', 6000); }
+  function update(id, patch) { const a = all(); const d = a.find(x => x.id === id); if (d) { Object.assign(d, patch); put(a); } }
+  const valid = d => d && typeof d.id === 'string' && Array.isArray(d.ev) && Array.isArray(d.players) && d.players.length === 2 && typeof d.start === 'number';
+  function merge(list) { const a = all(); const ids = new Set(a.map(x => x.id)); let n = 0; for (const d of list) if (valid(d) && !ids.has(d.id)) { a.push(d); ids.add(d.id); n++; } return put(a) ? n : -1; }
+  return { start, play, error, finish, all, update, merge, clear: () => store.set(KEY, []), abort: () => { cur = null; }, valid };
+})();
+
+// ---------------- análise ----------------
+const KEYDEF = [
+  { k: 'fw', label: 'Firewall no router', short: 'FW', test: s => s.has('firewall@router') },
+  { k: 'patch', label: 'Atualizações no servidor', short: 'ATU', test: s => s.has('patch@server') },
+  { k: 'auth', label: 'Palavra-passe forte ou MFA no servidor', short: 'AUT', test: s => s.has('password@server') || s.has('mfa@server') },
+  { k: 'train', label: 'Formação anti-phishing num PC', short: 'FOR', test: s => s.has('training@pc1') || s.has('training@pc2') },
+  { k: 'bkp', label: 'Cópia offline no servidor', short: 'BKP', test: s => s.has('backup@server') },
+];
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const devN = d => DEVICES[d]?.name || d || '—';
+const cardN = c => CARD[c]?.name || c || '—';
+function splitParts(arr, n) { const out = []; for (let i = 0; i < n; i++) out.push(arr.slice(Math.floor(i * arr.length / n), Math.floor((i + 1) * arr.length / n))); return out; }
+
+function analyse(list) {
+  const D = list.filter(d => d.end && d.w !== undefined && d.w !== null).sort((a, b) => a.start - b.start);
+  const A = {}, F = {}, ERR = {}, S = new Map();
+  for (const c of CARDS) { if (c.kind === 'atk') A[c.id] = { played: 0, blocked: 0, hits: 0, dmg: 0, kos: 0, ko1: 0, ko2: 0 }; if (c.kind === 'def') F[c.id] = { inst: 0, blocks: 0, prevented: 0, pd: 0 }; }
+  const pds = []; // jogador-duelo (só alunos)
+  D.forEach((d, di) => {
+    const half = di < D.length / 2 ? 1 : 2;
+    const per = d.players.map(() => ({ defs: new Set(), errs: 0, atkIn: 0, blkIn: 0, firstDef: null, defsN: 0 }));
+    for (const e of d.ev) {
+      const pp = per[e.p]; if (!pp) continue;
+      if (e.k === 'atk' && A[e.c]) { A[e.c].played++; const tgt = per[1 - e.p]; tgt.atkIn++; if (e.b) { A[e.c].blocked++; tgt.blkIn++; if (F[e.b]) { F[e.b].blocks++; F[e.b].prevented += CARD[e.c].dmg; } } else { A[e.c].hits++; A[e.c].dmg += e.dm || 0; } }
+      if (e.k === 'def' && F[e.c]) { F[e.c].inst++; pp.defs.add(e.c + '@' + e.d); pp.defsN++; if (pp.firstDef == null) pp.firstDef = e.r; }
+      if (e.k === 'err') { pp.errs++; const key = e.y === 'cadeia' ? e.c + '|cadeia' : e.c + '|' + (e.d || '') + '|' + (e.s === e.p ? 'own' : 'opp'); ERR[key] = (ERR[key] || 0) + 1; }
+    }
+    if (d.fb && A[d.fb]) { A[d.fb].kos++; A[d.fb][half === 1 ? 'ko1' : 'ko2']++; }
+    d.players.forEach((p, i) => {
+      if (p.ai) return; const key = norm(p.name); if (!S.has(key)) S.set(key, { name: p.name, list: [] });
+      const r = { d, i, opp: d.players[1 - i].name, res: d.w === -1 ? 'E' : d.w === i ? 'V' : 'D', ...per[i] };
+      S.get(key).list.push(r); pds.push(r);
+      for (const def of Object.keys(F)) if ([...per[i].defs].some(x => x.startsWith(def + '@'))) F[def].pd++;
+    });
+  });
+  // evolução ao longo da aula (por terços, por ordem cronológica)
+  const nParts = D.length >= 6 ? 3 : D.length >= 2 ? 2 : 1;
+  const parts = splitParts(D, nParts).map(ds => {
+    const ids = new Set(ds.map(d => d.id)); const pp = pds.filter(r => ids.has(r.d.id));
+    let atk = 0, blk = 0, defs = 0, errs = 0; for (const d of ds) for (const e of d.ev) { if (e.k === 'atk') { atk++; if (e.b) blk++; } if (e.k === 'err' && !d.players[e.p]?.ai) errs++; }
+    for (const r of pp) defs += r.defsN;
+    return { n: ds.length, both: pct(ds.filter(d => d.srv[0] > 0 && d.srv[1] > 0).length, ds.length), blk: pct(blk, atk), defs: pp.length ? +(defs / pp.length).toFixed(1) : 0, errs: ds.length ? +(errs / ds.length).toFixed(1) : 0,
+      ko: pct(ds.filter(d => d.ko).length, ds.length), cov: Object.fromEntries(KEYDEF.map(k => [k.k, pct(pp.filter(r => k.test(r.defs)).length, pp.length)])) };
+  });
+  // alunos
+  const students = [...S.values()].map(s => {
+    const L = s.list; const h = splitParts(L, L.length >= 2 ? 2 : 1); const cov = (arr, k) => pct(arr.filter(r => k.test(r.defs)).length, arr.length);
+    const blkP = arr => { const a = arr.reduce((x, r) => x + r.atkIn, 0); return a ? pct(arr.reduce((x, r) => x + r.blkIn, 0), a) : null; };
+    return { name: s.name, list: L, n: L.length, v: L.filter(r => r.res === 'V').length, e: L.filter(r => r.res === 'E').length, l: L.filter(r => r.res === 'D').length,
+      errs: L.reduce((x, r) => x + r.errs, 0), errs1: h[0].reduce((x, r) => x + r.errs, 0), errs2: (h[1] || []).reduce((x, r) => x + r.errs, 0),
+      blk1: blkP(h[0]), blk2: h[1] ? blkP(h[1]) : null,
+      cov: Object.fromEntries(KEYDEF.map(k => [k.k, { all: cov(L, k), a: cov(h[0], k), b: h[1] ? cov(h[1], k) : null }])) };
+  }).sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+  // foco sugerido: o ataque que mais passou e a defesa que o travaria
+  let focus = null;
+  const top = Object.entries(A).filter(([, a]) => a.played).sort((x, y) => (y[1].kos * 3 + y[1].hits) - (x[1].kos * 3 + x[1].hits))[0];
+  if (top && pds.length) { const [id, a] = top; const ctr = countersOf(id); const used = pds.filter(r => ctr.some(c => [...r.defs].some(x => x.startsWith(c + '@')))).length; focus = { id, a, ctr, usedPct: pct(used, pds.length) }; }
+  return { D, A, F, ERR, parts, students, pds, focus, nStudents: S.size };
+}
+
+// ---------------- CSV (separador ";" para o Excel em português) ----------------
+function csv(rows) { return '\ufeff' + rows.map(r => r.map(v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n'); }
+const fmtDate = ts => new Date(ts).toLocaleDateString('pt-PT');
+const fmtTime = ts => new Date(ts).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+function eventText(d, e) {
+  const who = esc(d.players[e.p]?.name || '?');
+  if (e.k === 'def') return `${who} instalou <b>${cardN(e.c)}</b> no ${devN(e.d)}`;
+  if (e.k === 'heal') return `${who} chamou o técnico: ${devN(e.d)} +${e.dm || 0}`;
+  if (e.k === 'err') return e.y === 'cadeia' ? `${who} tentou <b>${cardN(e.c)}</b> sem PC comprometido <span class="tag-err">erro</span>` : `${who} tentou <b>${cardN(e.c)}</b> no ${devN(e.d)}${e.s === e.p && CARD[e.c]?.kind === 'atk' ? ' da própria rede' : ''} <span class="tag-err">equipamento errado</span>`;
+  return `${who} jogou <b>${cardN(e.c)}</b> no ${devN(e.d)} → ${e.b ? `<span class="ok">travado por ${cardN(e.b)}</span>` : `<span class="bad">passou (−${e.dm || 0}${e.cp ? ', comprometido' : ''}${e.dn ? ', em baixo' : ''})</span>`}`;
+}
+
+// ---------------- painel ----------------
+const Panel = (() => {
+  let tab = 'resumo', day = 'all', withCpu = false, who = null, msg = '';
+  function download(name, text, type) {
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return true; } catch { return false; }
+  }
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  const pcSlug = () => (store.get('dfw_pc', '') || 'pc').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').toLowerCase();
+  function exportFile(btn) {
+    const all = Log.all(); const data = JSON.stringify({ app: 'duelo-de-firewalls', v: 1, pc: store.get('dfw_pc', ''), exported: Date.now(), duels: all });
+    const ok = download(`duelos-${pcSlug()}-${stamp()}.json`, data, 'application/json');
+    if (btn) btn.textContent = ok ? `Ficheiro guardado (${all.length} duelos)` : 'Não foi possível guardar';
+  }
+  function parseImport(text) {
+    const o = JSON.parse(text); const list = Array.isArray(o) ? o : Array.isArray(o?.duels) ? o.duels : null; if (!list) throw new Error('formato');
+    return list;
+  }
+  function importLists(lists) {
+    let n = 0, bad = 0, all = []; for (const l of lists) { if (!l) { bad++; continue; } all = all.concat(l); }
+    const added = Log.merge(all); if (added < 0) { msg = 'Memória do browser cheia: apaga dados antigos antes de importar.'; return render(); }
+    n = added; const reg = Tour.active ? Tour.importDuels(all) : 0;
+    msg = `${n} ${n === 1 ? 'duelo novo importado' : 'duelos novos importados'}${all.length - n > 0 ? ` (${all.length - n} já existiam)` : ''}${bad ? ` · ${bad} ${bad === 1 ? 'ficheiro inválido' : 'ficheiros inválidos'}` : ''}${reg ? ` · ${reg} registados no torneio` : ''}.`;
+    render();
+  }
+  async function importFiles(files) {
+    const lists = await Promise.all([...files].map(f => f.text().then(t => { try { return parseImport(t); } catch { return null; } }).catch(() => null)));
+    importLists(lists);
+  }
+  function pasteBox() {
+    const d = document.createElement('section'); d.className = 'screen'; d.style.zIndex = 40;
+    d.innerHTML = `<div class="sheet" style="width:min(560px,100%)"><h2 style="font-size:24px">Colar dados</h2><p class="lead">Cola aqui o conteúdo copiado com "Copiar dados" noutro computador.</p><textarea rows="8" style="width:100%;font:12px monospace;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--panel2);color:var(--ink)"></textarea><div class="acts"><button class="btn" data-a="0">Cancelar</button><button class="btn grn" data-a="1">Importar</button></div></div>`;
+    document.body.appendChild(d);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === '1') { let l = null; try { l = parseImport(d.querySelector('textarea').value); } catch { } importLists([l]); } d.remove(); });
+  }
+  const bar = (v, max, color, label) => `<div class="pbar"><i style="width:${max ? Math.max(1.5, v / max * 100) : 0}%;background:${color}"></i><span>${label ?? v}</span></div>`;
+  const trend = (a, b, invert) => a == null || b == null ? '' : b > a ? `<span class="${invert ? 'bad' : 'ok'}">▲</span>` : b < a ? `<span class="${invert ? 'ok' : 'bad'}">▼</span>` : '<span class="mute">=</span>';
+
+  function filtered() {
+    return Log.all().filter(d => (withCpu || d.mode !== 'cpu') && (day === 'all' || fmtDate(d.start) === day));
+  }
+  function render() {
+    const el = $('panelBody'); const all = Log.all();
+    const days = {}; for (const d of all) if (withCpu || d.mode !== 'cpu') { const k = fmtDate(d.start); days[k] = (days[k] || 0) + 1; }
+    if (day !== 'all' && !days[day]) day = 'all';
+    const R = analyse(filtered());
+    const mine = all.filter(d => !d.pc || d.pc === store.get('dfw_pc', '')).length;
+    el.innerHTML = `<button class="btn sm x" data-close>Fechar</button>
+    <h2>Dados da aula</h2>
+    <p class="lead">Cada computador guarda os seus duelos. No fim da aula, exporta o ficheiro e entrega-o ao professor (Moodle, Teams, pasta partilhada ou pen). O professor importa os ficheiros todos aqui. Nada é enviado para a Internet.</p>
+    <div class="pdata">
+      <div class="pbox"><h3>Este computador</h3><p>${all.length} ${all.length === 1 ? 'duelo guardado' : 'duelos guardados'}${all.length !== mine ? ` (${all.length - mine} importados)` : ''}.</p>
+        <label class="field">Nome do computador<input id="pcName" maxlength="20" placeholder="ex.: PC 07" value="${esc(store.get('dfw_pc', ''))}"></label>
+        <div class="acts"><button class="btn pri sm" id="pExp">Exportar ficheiro</button><button class="btn sm" id="pCopy">Copiar dados</button><button class="btn sm" id="pDel">Apagar dados</button></div></div>
+      <div class="pbox drop" id="pDrop"><h3>Importar (professor)</h3><p>Arrasta para aqui os ficheiros <code>duelos-….json</code> dos computadores dos alunos.</p>
+        <div class="acts"><label class="btn grn sm">Escolher ficheiros<input type="file" id="pFiles" accept=".json,application/json" multiple hidden></label><button class="btn sm" id="pPaste">Colar dados</button></div>
+        <p class="pmsg">${esc(msg)}</p></div>
+    </div>
+    <div class="pfilter"><h3 style="margin:0">Análise</h3>
+      <select id="pDay"><option value="all">Todas as aulas (${Object.values(days).reduce((a, b) => a + b, 0)})</option>${Object.entries(days).map(([k, n]) => `<option value="${k}" ${k === day ? 'selected' : ''}>${k} (${n})</option>`).join('')}</select>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pCpu" ${withCpu ? 'checked' : ''}> Incluir duelos contra o computador</label>
+      <span style="flex:1"></span><button class="btn sm" id="pCsvE">CSV eventos</button><button class="btn sm" id="pCsvA">CSV alunos</button><button class="btn sm" id="pProj">${$('panel').classList.contains('proj') ? 'Sair do modo projetor' : 'Modo projetor'}</button></div>
+    <div class="tabs" id="pTabs">${[['resumo', 'Resumo'], ['ataques', 'Ataques'], ['defesas', 'Defesas'], ['evolucao', 'Evolução'], ['alunos', 'Alunos'], ['erros', 'Erros de conceito'], ['duelos', 'Duelos']].map(([k, l]) => `<button class="btn sm ${tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="pview">${R.D.length ? VIEWS[tab](R) : `<p class="lead" style="margin-top:14px">Ainda não há duelos terminados${withCpu ? '' : ' entre alunos'}${day === 'all' ? '' : ' nesta aula'}. ${withCpu ? '' : 'Marca "Incluir duelos contra o computador" para ver também esses.'}</p>`}</div>`;
+    bind(R);
+  }
+  const VIEWS = {
+    resumo(R) {
+      const atk = R.D.reduce((x, d) => x + d.ev.filter(e => e.k === 'atk').length, 0), blk = R.D.reduce((x, d) => x + d.ev.filter(e => e.k === 'atk' && e.b).length, 0);
+      const dur = R.D.filter(d => d.end).map(d => (d.end - d.start) / 60000); const avg = dur.length ? (dur.reduce((a, b) => a + b, 0) / dur.length).toFixed(1).replace('.', ',') : '—';
+      const p0 = R.parts[0], pN = R.parts[R.parts.length - 1]; const f = R.focus;
+      const topA = Object.entries(R.A).filter(([, a]) => a.played).sort((x, y) => y[1].kos - x[1].kos || y[1].dmg - x[1].dmg).slice(0, 3);
+      return `<div class="kpis"><div><b>${R.D.length}</b><span>duelos</span></div><div><b>${R.nStudents}</b><span>alunos</span></div><div><b>${avg}</b><span>min por duelo</span></div><div><b>${pct(R.D.filter(d => d.ko).length, R.D.length)}%</b><span>acabaram por KO</span></div><div><b>${pct(blk, atk)}%</b><span>ataques travados</span></div></div>
+      ${R.parts.length > 1 ? `<div class="pbox hl1"><h3>Redes mais difíceis de derrubar?</h3><p>Duelos com os dois servidores de pé: <b>${p0.both}%</b> no ${R.parts.length === 3 ? 'primeiro terço' : 'início'} da aula → <b>${pN.both}%</b> no ${R.parts.length === 3 ? 'último terço' : 'fim'}. Ataques travados: ${p0.blk}% → ${pN.blk}%.</p></div>` : ''}
+      ${f ? `<div class="pbox hl2"><h3>Foco sugerido para a próxima aula</h3><p>O ataque que mais passou foi <b>${cardN(f.id)}</b>: entrou ${f.a.hits} ${f.a.hits === 1 ? 'vez' : 'vezes'} e derrubou ${f.a.kos} ${f.a.kos === 1 ? 'servidor' : 'servidores'}. ${f.ctr.length ? `Só ${f.usedPct}% dos jogadores instalou ${f.ctr.map(cardN).join(' ou ')}, que o teria travado.` : 'Nenhuma defesa o trava: vale a pena falar de resiliência (cópias, reparação).'}</p></div>` : ''}
+      <h3>Ataques que mais servidores derrubaram</h3>${topA.map(([id, a]) => `<div class="prow"><span>${cardN(id)}</span>${bar(a.kos, Math.max(1, topA[0][1].kos), 'var(--red)', `${a.kos} ${a.kos === 1 ? 'servidor' : 'servidores'} · ${a.dmg} de dano`)}</div>`).join('')}`;
+    },
+    ataques(R) {
+      const rows = Object.entries(R.A).filter(([, a]) => a.played).sort((x, y) => y[1].kos - x[1].kos || y[1].hits - x[1].hits); const mx = Math.max(1, ...rows.map(([, a]) => a.played));
+      return `<p class="lead">Quantas vezes cada ataque foi jogado, quantas foi travado e quantos servidores derrubou. "1.ª / 2.ª metade" divide os duelos por ordem cronológica.</p>
+      <table class="ptab"><thead><tr><th>Ataque</th><th>Jogado</th><th class="n">Travado</th><th class="n">Dano</th><th class="n">Servidores derrubados</th><th class="n">1.ª / 2.ª metade</th><th>Teria travado</th></tr></thead><tbody>${rows.map(([id, a]) => `<tr><td><b>${cardN(id)}</b></td><td>${bar(a.played, mx, 'var(--red)', a.played)}</td><td class="n">${pct(a.blocked, a.played)}%</td><td class="n">${a.dmg}</td><td class="n"><b>${a.kos}</b></td><td class="n">${a.ko1} / ${a.ko2}</td><td class="small">${countersOf(id).map(cardN).join(', ') || '—'}</td></tr>`).join('')}</tbody></table>`;
+    },
+    defesas(R) {
+      const nP = R.pds.length; const rows = Object.entries(R.F).sort((x, y) => y[1].blocks - x[1].blocks || y[1].inst - x[1].inst); const mx = Math.max(1, ...rows.map(([, f]) => f.blocks));
+      return `<p class="lead">"Usada por" é a percentagem de jogadores (aluno × duelo) que instalou a defesa pelo menos uma vez.</p>
+      <table class="ptab"><thead><tr><th>Defesa</th><th class="n">Instalações</th><th>Ataques travados</th><th class="n">Dano evitado</th><th class="n">Usada por</th></tr></thead><tbody>${rows.map(([id, f]) => `<tr><td><b>${cardN(id)}</b></td><td class="n">${f.inst}</td><td>${bar(f.blocks, mx, 'var(--blue)', f.blocks)}</td><td class="n">${f.prevented}</td><td class="n">${pct(f.pd, nP)}%</td></tr>`).join('')}</tbody></table>
+      <h3>Defesas-chave por jogador</h3>${KEYDEF.map(k => { const v = pct(R.pds.filter(r => k.test(r.defs)).length, nP); return `<div class="prow"><span>${k.label}</span>${bar(v, 100, 'var(--blue)', v + '%')}</div>`; }).join('')}`;
+    },
+    evolucao(R) {
+      if (R.parts.length < 2) return '<p class="lead">São precisos pelo menos 2 duelos para ver a evolução.</p>';
+      const names = R.parts.length === 3 ? ['1.º terço', '2.º terço', '3.º terço'] : ['1.ª metade', '2.ª metade'];
+      const row = (label, key, unit, invert, max) => { const vals = R.parts.map(p => key(p)); const m = max ?? Math.max(1, ...vals); return `<div class="evo"><span class="evl">${label} ${trend(vals[0], vals[vals.length - 1], invert)}</span>${vals.map((v, i) => `<div><small>${names[i]}</small>${bar(v, m, invert ? 'var(--org)' : 'var(--green)', v + unit)}</div>`).join('')}</div>`; };
+      return `<p class="lead">Duelos ordenados pela hora a que terminaram (${R.parts.map((p, i) => `${names[i]}: ${p.n}`).join(' · ')}). Escolhe uma só aula no filtro para a leitura ser justa.</p>
+      ${row('Duelos com os dois servidores de pé', p => p.both, '%', false, 100)}
+      ${row('Ataques travados', p => p.blk, '%', false, 100)}
+      ${row('Defesas instaladas por jogador', p => p.defs, '', false)}
+      ${row('Erros de conceito por duelo', p => p.errs, '', true)}
+      ${row('Duelos acabados por KO', p => p.ko, '%', true, 100)}
+      <h3>Defesas-chave ao longo da aula</h3>${KEYDEF.map(k => row(k.label, p => p.cov[k.k], '%', false, 100)).join('')}`;
+    },
+    alunos(R) {
+      const cell = c => `<td class="n">${c.all}%<small> ${c.b == null ? '' : `${c.a}→${c.b} ${trend(c.a, c.b)}`}</small></td>`;
+      let h = `<p class="lead">Percentagem de duelos em que cada aluno instalou cada defesa-chave (total, e da 1.ª para a 2.ª metade dos seus duelos). Clica num nome para ver os duelos.</p>
+      <div class="scroll"><table class="ptab"><thead><tr><th>Aluno</th><th class="n">Duelos</th><th class="n">V-E-D</th><th class="n">Ataques sofridos travados</th><th class="n">Erros</th>${KEYDEF.map(k => `<th class="n" title="${k.label}">${k.short}</th>`).join('')}</tr></thead><tbody>
+      ${R.students.map(s => `<tr class="${who === norm(s.name) ? 'sel' : ''}"><td><button class="lnk" data-who="${esc(norm(s.name))}">${esc(s.name)}</button></td><td class="n">${s.n}</td><td class="n">${s.v}-${s.e}-${s.l}</td><td class="n">${s.blk1 == null ? '—' : s.blk2 == null ? s.blk1 + '%' : `${s.blk1}% → ${s.blk2}% ${trend(s.blk1, s.blk2)}`}</td><td class="n">${s.errs}${s.n > 1 ? `<small> ${s.errs1}→${s.errs2} ${trend(s.errs1, s.errs2, true)}</small>` : ''}</td>${KEYDEF.map(k => cell(s.cov[k.k])).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small mute">${KEYDEF.map(k => `<b>${k.short}</b> ${k.label}`).join(' · ')}</p>`;
+      const s = R.students.find(x => norm(x.name) === who);
+      if (s) h += `<h3>Duelos de ${esc(s.name)}</h3><div class="dlist">${s.list.map(r => `<details><summary><b>${r.res === 'V' ? 'Vitória' : r.res === 'E' ? 'Empate' : 'Derrota'}</b> contra ${esc(r.opp)} · ${fmtDate(r.d.start)} ${fmtTime(r.d.start)} · ${r.defsN} ${r.defsN === 1 ? 'defesa' : 'defesas'}${r.errs ? ` · ${r.errs} ${r.errs === 1 ? 'erro' : 'erros'}` : ''}</summary>
+        <p>Defesas: ${[...r.defs].map(x => { const [c, d] = x.split('@'); return `<span class="chipd">${cardN(c)} · ${devN(d)}</span>`; }).join(' ') || '<span class="mute">nenhuma</span>'}</p>${r.d.refl ? `<p class="refl-q">“${esc(r.d.refl)}”</p>` : ''}
+        <ol class="evl-list">${r.d.ev.filter(e => e.p === r.i || e.k === 'atk').map(e => `<li><span class="mute">R${e.r}</span> ${eventText(r.d, e)}</li>`).join('')}</ol></details>`).join('')}</div>`;
+      return h;
+    },
+    erros(R) {
+      const rows = Object.entries(R.ERR).sort((a, b) => b[1] - a[1]); if (!rows.length) return '<p class="lead">Nenhum erro de conceito registado nestes duelos.</p>';
+      const mx = rows[0][1];
+      return `<p class="lead">Tentativas recusadas pelo jogo: defesas no equipamento errado, ataques à própria rede e ataques em cadeia sem PC comprometido. Mostram ideias que ainda não estão consolidadas.</p>
+      ${rows.map(([k, n]) => { const [c, d, w] = k.split('|'); const card = CARD[c]; const txt = d === 'cadeia' ? `<b>${cardN(c)}</b> sem PC comprometido <span class="mute">· precisa primeiro de phishing, pen USB ou do router em baixo</span>` : card?.kind === 'def' ? `<b>${cardN(c)}</b> no ${devN(d)} <span class="mute">· instala-se em: ${card.slot.map(devN).join(', ')}</span>` : card?.kind === 'atk' ? `<b>${cardN(c)}</b> ${w === 'own' ? 'contra a própria rede' : 'no ' + devN(d)} <span class="mute">· alvos: ${card.targets.map(devN).join(', ')} do adversário</span>` : `<b>${cardN(c)}</b> no ${devN(d)}`; return `<div class="prow wide"><span>${txt}</span>${bar(n, mx, 'var(--org)', n)}</div>`; }).join('')}
+      <h3>Por aluno</h3>${R.students.filter(s => s.errs).sort((a, b) => b.errs - a.errs).map(s => `<div class="prow"><span>${esc(s.name)}</span>${bar(s.errs, Math.max(...R.students.map(x => x.errs)), 'var(--org)', `${s.errs}${s.n > 1 ? ` (${s.errs1} → ${s.errs2})` : ''}`)}</div>`).join('') || '<p class="mute">—</p>'}`;
+    },
+    duelos(R) {
+      return `<div class="dlist">${R.D.slice().reverse().map(d => `<details><summary>${fmtDate(d.start)} ${fmtTime(d.start)}${d.pc ? ` · ${esc(d.pc)}` : ''} · <b>${esc(d.players[0].name)}</b> vs <b>${esc(d.players[1].name)}</b> · ${d.w === -1 ? 'empate' : esc(d.players[d.w].name) + ' venceu'}${d.ko ? ' por KO' : ''} · ${Math.max(1, Math.round((d.end - d.start) / 60000))} min · ${FORMATS[d.fmt]?.label || 'Normal'}</summary>
+        ${d.refl ? `<p class="refl-q">Reflexão: “${esc(d.refl)}”</p>` : ''}<ol class="evl-list">${d.ev.map(e => `<li><span class="mute">R${e.r}</span> ${eventText(d, e)}</li>`).join('')}</ol></details>`).join('')}</div>`;
+    },
+  };
+  function bind(R) {
+    const el = $('panelBody');
+    $('pcName').oninput = e => store.set('dfw_pc', e.target.value.trim().slice(0, 20));
+    $('pExp').onclick = () => exportFile($('pExp'));
+    $('pCopy').onclick = () => navigator.clipboard?.writeText(JSON.stringify({ app: 'duelo-de-firewalls', v: 1, pc: store.get('dfw_pc', ''), exported: Date.now(), duels: Log.all() })).then(() => { $('pCopy').textContent = 'Copiado'; }).catch(() => { $('pCopy').textContent = 'Não foi possível copiar'; });
+    $('pDel').onclick = () => confirmBox('Apagar os duelos deste computador?', 'Exporta primeiro o ficheiro se ainda não o entregaste. Isto não apaga o torneio.', 'Apagar').then(ok => { if (ok) { Log.clear(); msg = 'Dados apagados.'; render(); } });
+    $('pFiles').onchange = e => importFiles(e.target.files);
+    $('pPaste').onclick = pasteBox;
+    const dz = $('pDrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over'); dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files); };
+    $('pDay').onchange = e => { day = e.target.value; render(); };
+    $('pCpu').onchange = e => { withCpu = e.target.checked; render(); };
+    el.querySelectorAll('#pTabs [data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    el.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { who = who === b.dataset.who ? null : b.dataset.who; render(); });
+    $('pProj').onclick = () => { const s = $('panel'); s.classList.toggle('proj'); if (s.classList.contains('proj')) document.documentElement.requestFullscreen?.().catch(() => { }); else document.fullscreenElement && document.exitFullscreen?.(); render(); };
+    $('pCsvE').onclick = () => {
+      const rows = [['duelo', 'data', 'hora', 'computador', 'formato', 'modo', 'jogador', 'adversario', 'ronda', 'segundos', 'tipo', 'carta', 'equipamento', 'resultado', 'travado_por', 'dano']];
+      for (const d of R.D) for (const e of d.ev) rows.push([d.id, fmtDate(d.start), fmtTime(d.start), d.pc || '', d.fmt || 'normal', d.mode, d.players[e.p]?.name, d.players[1 - e.p]?.name, e.r, e.t, { def: 'defesa', atk: 'ataque', heal: 'reparacao', err: 'erro' }[e.k] || e.k, cardN(e.c), e.d ? devN(e.d) : '', e.k === 'atk' ? (e.b ? 'travado' : 'passou') : e.k === 'err' ? (e.y === 'cadeia' ? 'sem PC comprometido' : 'equipamento errado') : '', e.b ? cardN(e.b) : '', e.dm || '']);
+      download(`duelos-eventos-${stamp()}.csv`, csv(rows), 'text/csv');
+    };
+    $('pCsvA').onclick = () => {
+      const rows = [['aluno', 'duelos', 'vitorias', 'empates', 'derrotas', 'ataques_sofridos_travados_1a_metade_%', 'ataques_sofridos_travados_2a_metade_%', 'erros', 'erros_1a_metade', 'erros_2a_metade', ...KEYDEF.flatMap(k => [k.label + ' %', k.label + ' 1a metade %', k.label + ' 2a metade %'])]];
+      for (const s of R.students) rows.push([s.name, s.n, s.v, s.e, s.l, s.blk1 ?? '', s.blk2 ?? '', s.errs, s.errs1, s.errs2, ...KEYDEF.flatMap(k => [s.cov[k.k].all, s.cov[k.k].a, s.cov[k.k].b ?? ''])]);
+      download(`duelos-alunos-${stamp()}.csv`, csv(rows), 'text/csv');
+    };
+  }
+  return { render, exportFile };
+})();
+
 // ---------------- arranque ----------------
 // ---------------- demonstração inicial (automática) ----------------
 const DEMO = [
@@ -5996,7 +6326,7 @@ const DEMO = [
 ];
 function stopDemo() { if (G.demo) { G.demo.stop = true; G.demo = null; } document.body.classList.remove('demo'); $('demoBar').classList.add('hidden'); closeScreen('demoEnd'); }
 async function runDemo() {
-  stopDemo(); store.set('dfw_demo_seen', true);
+  stopDemo(); Log.abort(); store.set('dfw_demo_seen', true);
   const D = { stop: false }; G.demo = D; G.mode = 'demo'; G.tourMatch = null; G.sel = -1; G.busy = true; G.hideHand = true; G.lastHand = [];
   G.S = newGame({ names: ['Tu', 'Adversário'], ai: [null, null], mode: 'demo', seed: 7 });
   ['menu', 'localSetup', 'end', 'tour', 'pass', 'rules', 'catalog'].forEach(closeScreen); $('coach').classList.add('hidden');
@@ -6024,7 +6354,7 @@ async function runDemo() {
   } catch (e) { console.error(e); }
 }
 $('demoSkip').addEventListener('click', () => toMenu());
-$('demoPlay').addEventListener('click', () => { closeScreen('demoEnd'); startGame({ mode: 'cpu', names: ['Tu', `Computador (${AI_LEVELS[G.level]})`] }); });
+$('demoPlay').addEventListener('click', () => { closeScreen('demoEnd'); startGame({ mode: 'cpu', names: [G.myName || 'Tu', `Computador (${AI_LEVELS[G.level]})`] }); });
 $('demoAgain').addEventListener('click', () => runDemo());
 $('demoMenu').addEventListener('click', () => toMenu());
 
@@ -6032,7 +6362,7 @@ const isPhone = matchMedia('(pointer:coarse) and (max-width:760px), (pointer:coa
 if (isPhone) { toMenu(); closeScreen('menu'); openScreen('phone'); }
 else if (store.get('dfw_demo_seen', false) || /[?&]nodemo/.test(location.search)) toMenu(); else runDemo();
 $('loading').remove();
-window.__dfw = { G, Scene3D, runDemo, stopDemo, aiChoose, validTargets, summary, startGame, toMenu, setFast: v => { G.fast = v; }, refresh, CARDS, RULES, encodeResult, decodeResult, Tour };
+window.__dfw = { G, Scene3D, runDemo, stopDemo, aiChoose, validTargets, summary, Log, Panel, analyse, applyFormat, newGame, playCard, endTurn, startGame, toMenu, setFast: v => { G.fast = v; }, refresh, CARDS, RULES, encodeResult, decodeResult, Tour };
 
 })();
 </script>
