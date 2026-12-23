@@ -81,11 +81,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <header id="top">
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 9v10c0 9-6 15-15 18C11 34 5 28 5 19V9z" fill="#2f57d6" stroke="#1b2333" stroke-width="2.5"/><path d="M20 8v24c6-2 10-7 10-13v-7z" fill="#ee6a37"/><path d="M13 20h14M20 13v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div class="bt">Duelo de Firewalls<small>Segurança de redes</small></div></div>
   <div id="roundPill" class="pill"><span class="num">1</span><div><b id="roundTxt">Ronda 1 de 8</b><small id="turnTxt"><i></i>A tua vez</small></div></div>
+  <button id="mLog" class="btn sm" aria-label="Abrir o registo das jogadas">Registo <span class="cnt" id="logCnt"></span></button>
   <nav id="views" class="pill" aria-label="Vista"><button data-v="geral" class="on">Geral</button><button data-v="me"><span class="lg">A minha rede</span><span class="sh">Minha</span></button><button data-v="op"><span class="lg">Rede do adversário</span><span class="sh">Adversário</span></button></nav>
   <button id="btnHelp" class="btn icon" aria-label="Regras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.6V14M12 18h.01"/></svg></button>
   <button id="btnSound" class="btn icon" aria-label="Som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
   <button id="btnExit" class="btn sm">Sair</button>
-  <i class="brk"></i><button id="mLog" class="btn sm">Registo</button>
   <div id="oppHand" class="pill"><div class="backs"></div><div><b id="oppName">Adversário</b><small id="oppCount">5 cartas na mão</small></div></div>
  </header>
 
@@ -160,36 +160,88 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <aside id="preview" aria-hidden="true"></aside>
  <div id="hint" class="hidden"><span id="hintTxt">Escolhe um alvo destacado</span><button id="hintCancel">Cancelar</button></div>
  <button id="endTurn" class="btn">Terminar turno <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+ <style>
+/* ================= DISPOSIÇÃO v4: barra inferior, registo recolhível ================= */
+:root{--dockH:178px;--cw:clamp(98px,calc((100vw - 500px) / 7.4),142px)}
+#dock{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:var(--dockH);background:linear-gradient(180deg,rgba(9,14,25,0),rgba(9,14,25,.82) 26%,rgba(9,14,25,.94));pointer-events:none;border-top:1px solid rgba(120,160,255,.18)}
+#top{top:8px}
+#mLog{display:flex!important;align-items:center;gap:8px;background:rgba(9,14,25,.9);color:#dfe9ff;border-color:rgba(120,160,255,.45);box-shadow:none}
+#mLog .cnt{background:var(--yel);color:#111;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900}
+#mLog .cnt:empty{display:none}
+#logPanel{display:none;top:62px;left:14px;width:320px;max-height:calc(100% - 270px);z-index:6}
+#logPanel.open{display:flex}
+#toasts{left:14px;bottom:calc(var(--dockH) + 10px);width:310px}
+#banda{left:18px;bottom:20px;width:190px;padding:10px 12px}
+#hand{left:226px;right:226px;width:auto;transform:none;bottom:12px;height:auto;justify-content:center;align-items:flex-end;gap:10px;pointer-events:none}
+#hand .card{--rot:0deg!important;margin:0;width:var(--cw);height:calc(var(--cw) * 1.13);padding:7px 8px 6px;transform:translateY(var(--lift,0px)) scale(var(--sc,1))!important;transform-origin:50% 100%;transition:transform .16s,box-shadow .16s;touch-action:none}
+#hand .card .cname{font-size:calc(var(--cw) * .092);min-height:calc(var(--cw) * .2);padding-left:14px}
+#hand .card .ctype{font-size:calc(var(--cw) * .058)}
+#hand .card .art{height:calc(var(--cw) * .3);flex:none}#hand .card .art svg{width:calc(var(--cw) * .2);height:calc(var(--cw) * .2)}
+#hand .card .ctext{font-size:calc(var(--cw) * .072);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hand .card .cnote,#hand .card .xr{display:none}
+#hand .card:hover,#hand .card:focus-visible{--sc:1.55;--lift:-6px;z-index:9;height:auto;min-height:calc(var(--cw) * 1.13)}
+#hand .card:hover .ctext,#hand .card:focus-visible .ctext{display:block;-webkit-line-clamp:unset;overflow:visible}
+#hand .card:hover .cnote,#hand .card:focus-visible .cnote{display:block;font-size:calc(var(--cw) * .064)}
+#hand .card:hover .xr,#hand .card:focus-visible .xr{display:block;font-size:calc(var(--cw) * .06);line-height:1.3;margin-top:4px;border-top:1px dashed #c9cdd6;padding-top:4px;color:#3a4256}
+#hand .card .xr b{display:block;font-size:.85em;letter-spacing:.05em;color:var(--c2)}
+#hand .card.sel{--lift:-14px;--sc:1.06;box-shadow:0 0 0 2px var(--line),0 0 0 6px var(--yel),0 8px 0 var(--line)}
+#hand .card.sel:hover{--sc:1.55}
+#hand .card.drag{opacity:.35}
+#preview{display:none!important}
+#endTurn{right:18px;bottom:22px;width:190px;justify-content:center;padding:16px 10px;font-size:16px}
+#hint{bottom:calc(var(--dockH) + 12px)}
+#credit{left:auto;right:18px;bottom:4px;color:#5d6f92}
+#ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;width:var(--cw);filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+#ghost .card{width:var(--cw);height:auto;min-height:calc(var(--cw) * 1.13);rotate:-4deg}#ghost .card .cnote,#ghost .card .xr,#ghost .card .ctext{display:none}
+#oppPlay{position:absolute;right:16px;top:68px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;animation:tin .3s}
+#oppPlay .lbl{background:rgba(9,14,25,.92);color:#ffd2b8;border:1.5px solid rgba(255,128,70,.7);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:900}
+#oppPlay .card{width:150px;height:auto;min-height:0}#oppPlay .card .cnote,#oppPlay .card .xr{display:none}#oppPlay .card .ctext{font-size:11px}
+#oppPlay.out{animation:tout .4s forwards}
+.tag::after{bottom:calc(-1 * (var(--stem,0px) + 7px));height:calc(var(--stem,0px) + 6px)}
+#missionBar{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;background:rgba(9,14,25,.94);color:#eef3ff;border:1.5px solid rgba(255,200,61,.6);border-radius:14px;padding:7px 14px;max-width:min(780px,calc(100% - 420px));box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#missionBar .mi{width:32px;height:32px;border-radius:50%;background:var(--yel);color:#111;display:grid;place-items:center;font-weight:900;flex:none}
+#missionBar b{display:block;font-size:13.5px}#missionBar span{font-size:12.5px;color:#cfdaf3}#missionBar .st{font-size:18px;letter-spacing:2px;color:var(--yel);white-space:nowrap}
+@media (max-width:1366px){:root{--dockH:166px}#banda{width:170px}#hand{left:200px;right:200px}#endTurn{width:170px}#toasts{width:280px}}
+@media (max-width:1150px){#banda,#endTurn{width:150px}#hand{left:172px;right:172px;gap:7px}#banda small{display:none}}
+
+/* ---------- desafios, relatório e pódio ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .mode{padding:10px}.btn.yel{background:var(--yel);color:#1b2333}
+#missions .sheet{width:min(980px,100%)}
+.mtop{display:flex;align-items:end;gap:18px;justify-content:space-between;margin:12px 0}.mtop .field{flex:0 1 320px;margin:0}.mtot b{font-size:34px;line-height:1;margin-right:6px}.mtot span{font-weight:800;color:var(--mute)}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:900px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+.mcard{position:relative;display:grid;justify-items:start;text-align:left;gap:4px;border:2px solid var(--line);border-radius:16px;background:var(--panel2);padding:14px;box-shadow:var(--sh)}
+.mcard:hover{background:var(--blue3);color:#1b2333}.mcard.nx{outline:4px solid var(--yel)}.mcard b{font-size:16px;line-height:1.15}.mcard small{color:var(--mute);font-weight:700}.mcard:hover small{color:#414b60}
+.mcard .mn{position:absolute;right:12px;top:8px;font-size:26px;font-weight:900;opacity:.3}.mcard em{position:absolute;right:10px;bottom:12px;font-style:normal;font-size:11px;font-weight:900;background:var(--yel);color:#1b2333;border-radius:999px;padding:2px 8px}.mcard em.atk{background:var(--red2);color:#fff}
+.mic{width:42px;height:42px;border-radius:12px;background:#17223a;color:var(--yel);display:grid;place-items:center}.mic svg{width:26px;height:26px}.mic.big{width:62px;height:62px;flex:none}.mic.big svg{width:38px;height:38px}
+.mst{font-size:19px;letter-spacing:2px;color:light-dark(#a66f00,#ffc83d)}.mst.big{font-size:30px;margin-left:auto}.mcard:hover .mst{color:#a66f00}
+.mhead,.mres{display:flex;align-items:center;gap:16px;clear:both}.mtag{font-weight:800;color:var(--mute)}.sheet .mstory{font-size:17px;font-weight:700;margin:14px 0}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.mcols{grid-template-columns:1fr}}.mcols ul{margin:4px 0;padding-left:18px;font-size:14px}.mcols .pbox h3:not(:first-child){margin-top:10px}.mcols .mgoals{list-style:none;padding:0;display:grid;gap:6px}.mgoals i{font-style:normal;color:light-dark(#a66f00,#ffc83d);margin-right:8px}
+.mhint{background:light-dark(#fff3cf,#3a3115);border-radius:12px;padding:10px 14px}
+.mbig{display:flex;gap:4px}.mbig i{font-style:normal;font-size:54px;line-height:1;color:color-mix(in srgb,var(--mute) 35%,transparent)}.mbig i.on{color:var(--yel);-webkit-text-stroke:2px #1b2333;animation:spop .5s backwards}.mbig i:nth-child(2){animation-delay:.25s}.mbig i:nth-child(3){animation-delay:.5s}@keyframes spop{from{transform:scale(0) rotate(-60deg)}}
+.mstars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.mstars div{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2);font-size:13px}.mstars i{font-style:normal;margin-right:6px;color:var(--mute)}.mstars .on i{color:light-dark(#a66f00,#ffc83d)}.mstars span{display:block}
+#missionBar .btn{color:var(--ink);flex:none}#end .tl .bad{color:inherit}
+#end .ok{color:light-dark(#13724a,#5fd6a0);font-weight:800}#end .bad>b+span,#end span.bad{color:light-dark(#a8221f,#ff9a90);font-weight:800}#end .tl li>span:first-child{color:#1b2333}#end .tl div span{all:unset}#end .tl div .ok{color:light-dark(#13724a,#5fd6a0);font-weight:800}#end .tl div .bad{color:light-dark(#a8221f,#ff9a90);font-weight:800}
+.mlearn{margin-top:14px;background:light-dark(#e9f0ff,#1b2a4a);border-radius:16px;padding:12px 16px}.mlearn h3{margin:0}
+.goalset{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#gType.tsel{max-width:none;width:auto}#gNum.tsel{width:90px}.goal .gl{padding:0;display:flex;justify-content:space-between;font-weight:800;margin:8px 0 4px}.goal .gb{height:20px;border-radius:999px;border:2px solid var(--line);background:var(--panel);overflow:hidden}.goal .gb i{display:block;height:100%;background:var(--yel)}.goal.done .gb i{background:var(--green)}.stc{color:light-dark(#a66f00,#ffc83d);white-space:nowrap}
+#report .sheet{width:min(1060px,100%);height:calc(100dvh - 40px);display:flex;flex-direction:column;gap:12px}.rbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sheet .rbar h2{font-size:22px;margin-right:auto}.rbar .field{display:flex;align-items:center;margin:0}.rbar .field input{width:100px;min-height:36px;padding:4px 10px}.rbar .chk{margin:0}#rFrame{flex:1;width:100%;border:2px solid var(--line);border-radius:12px;background:#fff}
+#podium{background:#0d1526;color:#fff;padding:2.2vh 3vw;place-items:stretch}#podBody{display:flex;flex-direction:column;gap:2.2vh;min-height:calc(100dvh - 4.4vh)}#podBody header{display:flex;align-items:center;gap:12px}#podBody h2{font-size:clamp(28px,3.4vw,54px);margin:0 auto 0 0;font-weight:900}#podBody .lv{margin:0}#podBody .btn{color:var(--ink)}#podBody .btn.on{background:var(--yel);color:#1b2333}
+.pods{flex:1;display:flex;align-items:end;justify-content:center;gap:1.4vw;min-height:44vh}.pod{width:min(24vw,340px);display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;justify-content:end}.pod b{font-size:clamp(20px,2.5vw,42px);line-height:1.1;overflow-wrap:anywhere;animation:fadein .5s calc(var(--d) + .6s) backwards}.pod span{font-size:clamp(15px,1.5vw,24px);font-weight:800;color:#c4d0ea;margin-bottom:1vh;animation:fadein .5s calc(var(--d) + .6s) backwards}.pod i{width:100%;font-style:normal;font-weight:900;font-size:clamp(44px,6vw,100px);color:#1b2333;border-radius:14px 14px 0 0;display:grid;place-items:center;animation:rise .8s var(--d) cubic-bezier(.2,.9,.3,1) backwards}
+.p1 i{height:32vh;background:#ffc83d}.p2 i{height:23vh;background:#ccd5e6}.p3 i{height:16vh;background:#e29a63}@keyframes rise{from{height:0;opacity:0}}@keyframes fadein{from{opacity:0;transform:translateY(12px)}}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.awards>div{display:flex;gap:12px;align-items:center;background:#1b2743;border-radius:16px;padding:12px 16px}.awards svg{width:38px;height:38px;color:var(--yel);flex:none}.awards p{margin:0}.awards small,.awards span{display:block;color:#c4d0ea;font-weight:700}.awards b{font-size:clamp(17px,1.4vw,24px)}.podgoal small{color:#c4d0ea;font-weight:800}.podgoal .goal .gb{background:#1b2743}
+@media(prefers-reduced-motion:reduce){.pod i,.pod b,.pod span,.mbig i{animation:none!important}}
+</style>
+<div id="dock" aria-hidden="true"></div>
+ <div id="oppPlay" class="hidden" aria-live="polite"></div>
+ <div id="missionBar" class="hidden"></div>
  <div id="credit">Duelo de Firewalls · three.js r187</div>
 </div>
 
 <style>
 /* ---------- PORTÁTEIS (1024–1279 px) ---------- */
 #roundPill b,#oppHand b,#oppHand small,#views button{white-space:nowrap}
-@media (max-width:1279px){.brand .bt{display:none}#views button{padding:6px 9px}#logPanel{width:200px;max-height:38%}#banda,#toasts{width:200px}#hand .card{width:128px;height:184px;padding:7px 8px;margin:0 -20px}#hand .card .ctext{font-size:9.8px}#hand .card .cname{font-size:12.5px}#hand .card .art{height:48px}#hand{height:200px}#preview{width:170px}#preview .card{width:170px}}
-/* ---------- JANELAS PEQUENAS (portátil pequeno, projetor) ---------- */
+@media (max-width:1279px){.brand .bt{display:none}#views button{padding:6px 9px}}
 #mLog,.brk,#views .sh{display:none}
-@media (max-width:860px),(max-height:560px){
- .brand{display:none}#views button{padding:6px 10px;font-size:12px}
- #mLog{display:block}
- #logPanel{display:none}#logPanel.open{display:flex;position:absolute;left:8px;right:8px;top:108px;width:auto;max-height:55%;z-index:20}
- #preview{display:none}
- #toasts{left:8px;right:8px;width:auto;bottom:206px}
- .toast{font-size:12px;padding:6px 9px}
- #banda{left:8px;bottom:150px;width:auto;padding:4px 12px;display:flex;align-items:center;gap:8px;border-radius:999px;min-height:46px}
- #banda .bh{gap:6px;align-items:center}#banda small{display:none}#bandaBlocks{height:20px;width:92px;margin:0;border:0;padding:0}
- #hand{left:0;right:0;transform:none;width:auto;bottom:0;height:146px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:14px 12px calc(8px + env(safe-area-inset-bottom));gap:10px;scroll-snap-type:x proximity;pointer-events:auto;scrollbar-width:none}
- #hand .card{margin:0;width:96px;height:122px;padding:6px 7px;transform:none!important;scroll-snap-align:start;gap:2px;box-shadow:0 0 0 2px var(--line),0 4px 0 var(--line)}
- #hand .card .ctext{display:none}#hand .card .cname{font-size:11.5px;padding-left:12px;min-height:28px}#hand .card .ctype{font-size:7.5px}
- #hand .card .art{height:46px}#hand .card .art svg{width:30px;height:30px}#hand .card .cost{width:24px;height:24px;font-size:12px;left:-6px;top:-6px}
- #hand .card.sel{box-shadow:0 0 0 2px var(--line),0 0 0 5px var(--yel);transform:translateY(-6px)!important}
- #endTurn{right:8px;bottom:150px;padding:10px 18px;font-size:15px}
- #hint{bottom:206px;white-space:normal;width:calc(100% - 16px);max-width:520px;font-size:12.5px;border-radius:18px}
- #credit{display:none}
- .tag{font-size:8.5px;padding:2px 5px 3px;min-width:0;border-radius:6px;gap:1px}.tag .ip{display:none}.tag b{font-size:11px}.tag .bar{height:4px}.tag .defs span{font-size:9px}.tag .defs svg{width:10px;height:10px}.tag .comp{width:16px;height:16px;font-size:10px;right:-7px;top:-7px}
- .road{font-size:8px;padding:1px 5px;letter-spacing:.12em}.pname{font-size:10px;padding:2px 8px}
- .float{font-size:20px}
-}
+/* (versão para telemóvel abandonada: sem regras para ecrãs pequenos) */
 </style>
 
 <style>
@@ -230,8 +282,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <div class="lv" id="lvl"><button class="btn sm" data-l="facil">Fácil</button><button class="btn sm on" data-l="medio">Médio</button><button class="btn sm" data-l="dificil">Difícil</button></div>
     <input id="myName" class="nm" maxlength="24" placeholder="O teu nome ou alcunha (fica no registo da aula)" aria-label="O teu nome ou alcunha">
    </div>
-   <button class="mode" data-m="local"><span class="mi" style="background:var(--org)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5 3 0 6 2 6 5"/></svg></span><span><b>Desafiar um colega</b><small>Dois jogadores no mesmo computador</small></span></button>
-   <button class="mode" data-m="tour"><span class="mi" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span><b>Torneio da turma</b><small>Classificação para projetar no quadro</small></span></button>
+   <button class="mode" data-m="mis"><span class="mi" style="background:var(--yel);color:#1b2333"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span><b>Desafios</b><small>8 missões curtas, até 24 estrelas</small></span></button>
+   <div class="duo">
+   <button class="mode" data-m="local"><span class="mi" style="background:var(--org)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5 3 0 6 2 6 5"/></svg></span><span><b>Desafiar um colega</b><small>Dois no mesmo computador</small></span></button>
+   <button class="mode" data-m="tour"><span class="mi" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><span><b>Torneio da turma</b><small>Classificação da aula</small></span></button>
+   </div>
   </div>
   <div class="fmtrow"><span>Formato do duelo</span><div class="lv" id="fmt"><button class="btn sm" data-f="normal">Normal <small>8 rondas · ≈ 15 min</small></button><button class="btn sm" data-f="aula">Aula <small>5 rondas · ≈ 7 min</small></button></div></div>
   <label class="chk"><input type="checkbox" id="optTut" checked> Mostrar dicas de tutorial</label>
@@ -334,6 +389,9 @@ tr.top1 td:first-child{font-weight:900;color:var(--org2)}
 #panel.proj{background:var(--bg);backdrop-filter:none;padding:1.5vw}#panel.proj .sheet{width:100%;max-height:none;font-size:1.25vw}#panel.proj .pdata{display:none}#panel.proj .kpis b{font-size:3vw}#panel.proj .prow,#panel.proj .evo,#panel.proj .ptab{font-size:1.2vw}
 @media (max-width:820px){.pdata{grid-template-columns:1fr}.evo{grid-template-columns:1fr}.prow{grid-template-columns:1fr}}
 </style>
+<section id="missions" class="screen hidden"><div class="sheet" id="misBody"></div></section>
+<section id="report" class="screen hidden" style="z-index:34"><div class="sheet" id="repBody"></div></section>
+<section id="podium" class="screen hidden" style="z-index:35"><div id="podBody"></div></section>
 <section id="panel" class="screen hidden"><div class="sheet" id="panelBody"></div></section>
 <section id="rules" class="screen hidden"><div class="sheet" id="rulesBody"></div></section>
 <section id="catalog" class="screen hidden"><div class="sheet" id="catBody"></div></section>
@@ -4651,8 +4709,8 @@ const CARDS = [
     text: 'O utilizador deste PC reconhece emails falsos: trava o phishing.',
     note: 'O antivírus não trava o phishing, porque o ataque engana a pessoa e não o computador.',
     why: 'O utilizador desconfiou do remetente e não clicou no link.' },
-  { id: 'patch', kind: 'def', name: 'Atualizações', cost: 2, slot: ['router', 'switch', 'server', 'pc1', 'pc2'], blocks: ['vulnerabilidade'], charges: 2, icon: 'refresh', copies: 2,
-    text: 'Corrige falhas conhecidas: trava a exploração de vulnerabilidades neste equipamento.',
+  { id: 'patch', kind: 'def', name: 'Atualizações', cost: 2, slot: ['router', 'switch', 'server'], blocks: ['vulnerabilidade'], charges: 2, icon: 'refresh', copies: 3,
+    text: 'Corrige falhas conhecidas no router, no switch ou no servidor: trava a exploração de vulnerabilidades nesse equipamento.',
     note: 'Não protege contra o dia zero, porque ainda não existe correção para essa falha.',
     why: 'A falha já estava corrigida pela atualização: o exploit não encontrou nada.' },
   { id: 'mfa', kind: 'def', name: 'Autenticação multifator', cost: 3, slot: ['server'], blocks: ['credenciais'], charges: 2, icon: 'phone', copies: 2,
@@ -4701,6 +4759,10 @@ const CARDS = [
     text: 'Ataca uma falha do site pela porta 443. 3 de dano. A firewall deixa passar.',
     note: 'Só as atualizações corrigem a falha.',
     hit: 'A porta 443 está aberta para o site: o exploit entrou por ela.' },
+  { id: 'firmware', kind: 'atk', name: 'Firmware desatualizado', cost: 2, targets: ['router', 'switch'], tags: ['vulnerabilidade'], dmg: 3, icon: 'chip', copies: 2,
+    text: 'Explora uma falha antiga no firmware do router ou do switch. 3 de dano.',
+    note: 'Os equipamentos de rede também precisam de atualizações, não só os computadores.',
+    hit: 'O firmware não era atualizado há anos: uma falha conhecida deu acesso ao equipamento.' },
   { id: 'portscan', kind: 'atk', name: 'Porta aberta', cost: 1, targets: ['router', 'server'], tags: ['porta', 'remoto'], dmg: 2, icon: 'door', copies: 3,
     text: 'Encontra uma porta esquecida aberta e entra. 2 de dano.',
     note: 'Fechar as portas que não são precisas é o papel da firewall.',
@@ -4740,6 +4802,7 @@ const GLOSSARY = {
   ddos: 'DDoS — ataque distribuído que esgota a capacidade de um serviço.',
   zeroday: 'Dia zero — vulnerabilidade ainda sem correção conhecida.',
   exploit: 'Exploit web — aproveita uma falha numa aplicação acessível pela porta 443.',
+  firmware: 'Firmware — o software interno do router e do switch; também tem falhas e também se atualiza.',
   portscan: 'Porta aberta — serviço exposto sem necessidade, encontrado por varrimento.',
   mitm: 'Man-in-the-middle — o atacante intercala-se na comunicação e lê ou altera os dados.',
   credsteal: 'Credenciais roubadas — uso de contas legítimas obtidas por malware ou phishing.',
@@ -4757,6 +4820,8 @@ const RULES = {
   bandaStart: 2,      // banda na ronda 1 (sobe 1 por ronda)
   maxDefs: 3,         // defesas por equipamento
   exposedBonus: 1,    // dano extra quando o router está em baixo
+  firstNoDraw: true,  // quem começa não compra carta no 1.º turno (equilibra o duelo)
+  secondBonus: 0,     // banda extra do 2.º jogador na ronda 1
 };
 
 function rng(seed) { // mulberry32
@@ -4790,7 +4855,7 @@ function draw(s, pi, n = 1) {
   const p = s.players[pi];
   for (let i = 0; i < n; i++) {
     if (p.hand.length >= RULES.handMax) return;
-    if (!p.deck.length) { if (!p.discard.length) return; p.deck = p.discard.splice(0); const r = rng(s.seed + s.round * 7 + pi); shuffle(p.deck, r); }
+    if (!p.deck.length) { if (s.noReshuffle || !p.discard.length) return; p.deck = p.discard.splice(0); const r = rng(s.seed + s.round * 7 + pi); shuffle(p.deck, r); }
     p.hand.push(p.deck.pop());
   }
 }
@@ -4798,9 +4863,9 @@ function draw(s, pi, n = 1) {
 function startTurn(s) {
   const p = s.players[s.turn];
   p.bandaMax = Math.min(RULES.bandaMax, RULES.bandaStart + s.round - 1);
-  p.banda = p.bandaMax;
+  p.banda = p.bandaMax + (s.round === 1 && s.turn === 1 ? RULES.secondBonus : 0);
   p.revealed = [];
-  draw(s, s.turn, 1);
+  if (!(RULES.firstNoDraw && s.round === 1 && s.turn === 0)) draw(s, s.turn, 1);
   addLog(s, s.turn, `Ronda ${s.round}: vez de ${p.name}.`, 'turn');
 }
 
@@ -5010,6 +5075,134 @@ function aiChoose(s, pi, level = 'medio') {
   return top.v > 0.2 ? top.c : null;
 }
 
+// =====================================================================
+//  DESAFIOS — missões curtas contra um atacante com guião
+//  Cada missão prepara uma rede, dá uma mão fixa ao aluno e define,
+//  ronda a ronda, o que o atacante tenta fazer. Três estrelas:
+//   ★ objetivo cumprido · ★ sem erros de conceito · ★ desafio extra
+//  (parte pura: sem interface, testável em node)
+// =====================================================================
+const MISSIONS = [
+  { id: 'm1', title: 'Fecha a porta', tema: 'Firewall e palavras-passe', icon: 'shield', rounds: 3, banda: 3,
+    story: 'A rede da escola acabou de ser ligada à Internet. Em poucos minutos, alguém começou a bater a todas as portas à procura de uma aberta.',
+    intel: ['Varrimentos de portas vindos da Internet contra o router e o servidor.', 'Tentativas repetidas de entrar no servidor com palavras-passe comuns.'],
+    hint: 'Instala a Firewall logo na ronda 1: protege toda a rede atrás do router. Quando ficar com 1 carga, volta a instalá-la para a recarregar.',
+    learn: 'Uma firewall no router fecha as portas que não são precisas e trava ataques remotos antes de entrarem na rede. A palavra-passe forte é a segunda camada: se algo passar, a força bruta falha na mesma.',
+    real: 'Os routers domésticos e das escolas trazem firewall. Fechar portas que ninguém usa é das primeiras coisas que um técnico faz.',
+    me: { hand: ['firewall', 'password', 'training', 'ddosprot', 'usb'], draws: ['firewall', 'antivirus', 'password'] },
+    op: { name: 'Atacante', script: [[{ c: 'portscan', d: 'server' }], [{ c: 'bruteforce', d: 'server' }], [{ c: 'portscan', d: 'router' }, { c: 'bruteforce', d: 'server' }]] },
+    goal: { text: 'Acaba com o servidor com 10 ou mais de vida.', test: X => X.me.devices.server.hp >= 10 },
+    extra: { text: 'Trava os 4 ataques.', test: X => X.blockedVsMe >= 4 } },
+
+  { id: 'm2', title: 'Isca no email', tema: 'Phishing e ransomware', icon: 'hook', rounds: 4, banda: 2,
+    story: 'Chegou um email a anunciar um prémio. Basta clicar no link… O atacante quer um PC lá dentro para, a partir dele, cifrar o servidor.',
+    intel: ['Uma campanha de emails falsos está a chegar aos PC da sala.', 'Depois de entrar num PC, este grupo costuma lançar ransomware contra o servidor.'],
+    hint: 'A Formação anti-phishing custa só 1 de banda e instala-se nos PC. Sem um PC comprometido, o ransomware não tem por onde entrar.',
+    learn: 'O phishing ataca as pessoas, não as máquinas: a defesa é a formação. Sem um PC comprometido, o ransomware não tem por onde entrar. Se entrar, uma cópia de segurança offline salva os dados.',
+    real: 'A maior parte dos ataques de ransomware a escolas e empresas começa com um email de phishing.',
+    me: { hand: ['training', 'firewall', 'password', 'backup', 'usb'], draws: ['training', 'antivirus', 'vlan', 'repair'] },
+    op: { name: 'Atacante', script: [[{ c: 'phishing', d: 'pc1' }], [{ c: 'phishing', d: 'pc2' }], [{ c: 'ransomware', d: 'server', alt: { c: 'usb', d: 'pc1' } }], [{ c: 'ransomware', d: 'server', alt: { c: 'phishing', d: 'pc2' } }]] },
+    goal: { text: 'Acaba com o servidor com 8 ou mais de vida.', test: X => X.me.devices.server.hp >= 8 },
+    extra: { text: 'Nenhum PC chega a ser comprometido.', test: X => !X.compromisedMe } },
+
+  { id: 'm3', title: '443 aberta', tema: 'Atualizações e vulnerabilidades', icon: 'bug', rounds: 3, banda: 3,
+    story: 'A rede já tem firewall. O site da escola está no servidor, com a porta 443 aberta a toda a gente. O atacante encontrou uma falha antiga no software.',
+    intel: ['Foi publicada uma falha grave no software do servidor web e ainda não foi corrigida.', 'O firmware do router também está desatualizado.'],
+    hint: 'A Firewall não trava a Exploração web: o tráfego entra pela porta autorizada. Instala Atualizações no servidor e, depois, no router.',
+    learn: 'A firewall deixa passar o tráfego dos serviços que têm de estar abertos, como o site na porta 443. Um ataque a uma falha conhecida entra por essa porta. A defesa é atualizar: corrigir a falha antes que alguém a explore.',
+    real: 'Muitos ataques graves aproveitam falhas para as quais já havia correção há meses. Atualizar a tempo evita a maioria.',
+    me: { hand: ['firewall', 'patch', 'password', 'antivirus', 'ddosprot'], draws: ['patch', 'vpn', 'training'], dev: { router: { defs: ['firewall'] } } },
+    op: { name: 'Atacante', script: [[{ c: 'exploit', d: 'server' }], [{ c: 'firmware', d: 'router' }], [{ c: 'exploit', d: 'server' }, { c: 'portscan', d: 'server' }]] },
+    goal: { text: 'Acaba com o servidor com 9 ou mais de vida.', test: X => X.me.devices.server.hp >= 9 },
+    extra: { text: 'O router acaba sem dano.', test: X => X.me.devices.router.hp === X.me.devices.router.max } },
+
+  { id: 'm4', title: 'Rede exposta', tema: 'DDoS e resiliência', icon: 'flood', rounds: 4, banda: 3,
+    story: 'Uma avaria deixou o router fragilizado (3 de vida). Se cair, a rede fica exposta e todos os ataques passam a doer mais.',
+    intel: ['Uma botnet está a preparar uma inundação de tráfego (DDoS) contra o router.', 'Com o router em baixo, o atacante chega ao servidor sem precisar de um PC comprometido.'],
+    hint: 'A Mitigação DDoS só tem 1 carga: volta a instalá-la antes do segundo DDoS. O Técnico de suporte dá +3 de vida.',
+    learn: 'Um DDoS não rouba nada: entope a ligação até o router deixar de responder. Com o router em baixo, a rede fica exposta (+1 de dano em todos os ataques) e o atacante ganha caminho para o servidor. Mitigação DDoS e reparação mantêm o serviço de pé.',
+    real: 'Os fornecedores de Internet e os serviços na nuvem filtram grandes inundações de tráfego antes de chegarem ao cliente.',
+    me: { hand: ['ddosprot', 'repair', 'backup', 'firewall', 'training'], draws: ['ddosprot', 'password', 'patch', 'antivirus'], dev: { router: { hp: 3 } } },
+    op: { name: 'Atacante', script: [[{ c: 'ddos', d: 'router' }], [{ c: 'ransomware', d: 'server', alt: { c: 'portscan', d: 'router' } }], [{ c: 'ddos', d: 'router' }], [{ c: 'bruteforce', d: 'server' }]] },
+    goal: { text: 'O router chega ao fim ligado.', test: X => X.me.devices.router.hp > 0 },
+    extra: { text: 'O servidor acaba com 12 de vida.', test: X => X.me.devices.server.hp >= 12 } },
+
+  { id: 'm5', title: 'Contra-ataque', tema: 'Ler as defesas do adversário', icon: 'target', rounds: 3, banda: 3, kind: 'atk',
+    story: 'Desta vez és tu a equipa de testes de intrusão. A empresa deu-te autorização escrita para provar que o servidor dela não é tão seguro como pensa.',
+    intel: ['O router do alvo tem Firewall: trava varrimentos de portas e ataques remotos.', 'O servidor do alvo tem Palavra-passe forte e só 7 de vida.', 'Não há sinais de atualizações recentes no servidor do alvo.'],
+    hint: 'Passa o rato pelas etiquetas do alvo para veres as defesas. A Exploração web (443) não é travada pela Firewall nem pela Palavra-passe.',
+    learn: 'Atacar bem é ler as defesas: cada uma trava alguns ataques, não todos. Uma falha por corrigir passa pela firewall e pela palavra-passe. Na vida real, um teste de intrusão só se faz com autorização escrita do dono do sistema.',
+    real: 'As empresas contratam equipas de pentest para encontrar as falhas antes dos atacantes. Sem autorização, é crime.',
+    me: { hand: ['exploit', 'bruteforce', 'portscan', 'phishing', 'ransomware'], draws: ['exploit', 'credsteal', 'usb'] },
+    op: { name: 'Empresa (teste autorizado)', dev: { server: { hp: 7, defs: ['password'] }, router: { defs: ['firewall'] } }, script: [[{ c: 'portscan', d: 'router' }], [{ c: 'usb', d: 'pc1' }], [{ c: 'phishing', d: 'pc2' }]] },
+    goal: { text: 'Derruba o servidor do alvo.', test: X => X.op.devices.server.hp <= 0 },
+    extra: { text: 'Nenhum dos teus ataques é travado.', test: X => X.myBlocked === 0 } },
+
+  { id: 'm6', title: 'Dia zero', tema: 'Resiliência e camadas', icon: 'skull', rounds: 4, banda: 3,
+    story: 'Um grupo descobriu uma falha que ainda ninguém conhece: um dia zero. Não há atualização nem antivírus que a trave.',
+    intel: ['Falha de dia zero em circulação: nenhuma defesa a trava.', 'Depois de entrar num PC, o grupo tenta cifrar o servidor com ransomware.'],
+    hint: 'Não gastes banda a tentar travar o dia zero. Limpa o PC comprometido (Antivírus ou Técnico), protege o servidor contra o passo seguinte e repara no fim.',
+    learn: 'Contra um dia zero não há defesa direta. O que resulta é a resiliência: camadas que travam o passo seguinte (VLAN, antivírus, cópias de segurança), limpar depressa o que foi comprometido e reparar o que foi danificado.',
+    real: 'Quando aparece um dia zero, as equipas de segurança isolam máquinas, vigiam a rede e restauram cópias até haver correção.',
+    me: { hand: ['firewall', 'antivirus', 'repair', 'backup', 'patch'], draws: ['repair', 'vlan', 'password', 'training'] },
+    op: { name: 'Atacante', script: [[{ c: 'zeroday', d: 'server' }], [{ c: 'zeroday', d: 'pc1' }], [{ c: 'ransomware', d: 'server', alt: { c: 'exploit', d: 'server' } }], [{ c: 'zeroday', d: 'server' }]] },
+    goal: { text: 'Acaba com o servidor com 8 ou mais de vida.', test: X => X.me.devices.server.hp >= 8 },
+    extra: { text: 'Acaba com o servidor com 10 ou mais de vida.', test: X => X.me.devices.server.hp >= 10 } },
+
+  { id: 'm7', title: 'Movimento lateral', tema: 'Segmentar a rede', icon: 'grid', rounds: 3, banda: 3,
+    story: 'O PC 2 foi infetado ontem e ninguém reparou. A partir dele, o atacante quer saltar para o servidor.',
+    intel: ['O PC 2 está comprometido (aparece a vermelho).', 'O atacante vai tentar roubar credenciais e cifrar o servidor a partir do PC 2.'],
+    hint: 'A VLAN protege toda a rede atrás do switch e trava o salto. O Antivírus instalado no PC 2 limpa-o e tira o ponto de apoio ao atacante.',
+    learn: 'Movimento lateral é saltar de uma máquina comprometida para outras dentro da rede. Separar a rede em VLAN trava esse salto, a MFA torna inúteis as palavras-passe roubadas e limpar o PC tira o ponto de apoio ao atacante.',
+    real: 'Nas escolas, é comum separar a rede dos alunos da rede dos serviços administrativos, precisamente para travar estes saltos.',
+    me: { hand: ['vlan', 'mfa', 'antivirus', 'firewall', 'training'], draws: ['backup', 'password', 'repair'], dev: { pc2: { hp: 3, comp: true } } },
+    op: { name: 'Atacante', script: [[{ c: 'credsteal', d: 'server' }], [{ c: 'ransomware', d: 'server', alt: { c: 'bruteforce', d: 'server' } }], [{ c: 'credsteal', d: 'server', alt: { c: 'phishing', d: 'pc1' } }]] },
+    goal: { text: 'Acaba com o servidor com 8 ou mais de vida.', test: X => X.me.devices.server.hp >= 8 },
+    extra: { text: 'No fim, nenhum PC está comprometido.', test: X => !['pc1', 'pc2'].some(k => X.me.devices[k].hp > 0 && X.me.devices[k].comp) } },
+
+  { id: 'm8', title: 'Escuta na rede', tema: 'Encriptação', icon: 'eye', rounds: 3, banda: 3,
+    story: 'Alguém ligou um aparelho estranho a uma tomada de rede da sala. Está a escutar tudo o que passa pelo switch.',
+    intel: ['Há um intruso a escutar o tráfego interno (man-in-the-middle).', 'O firmware do switch está desatualizado.'],
+    hint: 'A Encriptação (HTTPS/VPN) instala-se no switch e trava a escuta. Para a falha de firmware, usa Atualizações no switch.',
+    learn: 'Num ataque man-in-the-middle, o atacante põe-se no meio da comunicação e lê tudo o que não estiver cifrado. Com HTTPS ou VPN, só vê dados ilegíveis. Uma defesa não chega para tudo: a falha de firmware precisa de atualizações.',
+    real: 'O cadeado do browser indica HTTPS: mesmo numa rede Wi-Fi pública, quem escuta não consegue ler o conteúdo.',
+    me: { hand: ['vpn', 'firewall', 'password', 'training', 'antivirus'], draws: ['patch', 'mfa', 'ddosprot'] },
+    op: { name: 'Atacante', script: [[{ c: 'mitm', d: 'switch' }], [{ c: 'mitm', d: 'switch' }], [{ c: 'firmware', d: 'switch' }]] },
+    goal: { text: 'O switch acaba com 3 ou mais de vida.', test: X => X.me.devices.switch.hp >= 3 },
+    extra: { text: 'O switch acaba sem dano e o atacante nunca vê as tuas cartas.', test: X => X.me.devices.switch.hp === X.me.devices.switch.max && !X.revealed } },
+];
+const MISSION = Object.fromEntries(MISSIONS.map((m, i) => [m.id, Object.assign(m, { n: i + 1 })]));
+
+// prepara o estado de jogo para a missão (chamar logo a seguir a newGame)
+function missionSetup(S, M) {
+  S.noReshuffle = true; S.mission = M.id;
+  const me = S.players[0], op = S.players[1];
+  me.hand = M.me.hand.slice(); me.deck = M.me.draws.slice().reverse(); me.discard = [];
+  op.hand = []; op.deck = []; op.discard = [];
+  for (const [p, cfg] of [[me, M.me], [op, M.op]]) for (const [k, o] of Object.entries(cfg.dev || {})) {
+    const d = p.devices[k]; if (o.hp != null) d.hp = o.hp; if (o.comp) d.comp = true; if (o.defs) d.defs = o.defs.map(id => ({ id, charges: CARD[id].charges }));
+  }
+}
+// devolve a jogada do guião a fazer (ou a alternativa), ou um motivo para não a fazer
+function missionStep(S, step) {
+  const op = S.players[1]; let impeded = null;
+  for (const st of [step, step.alt].filter(Boolean)) {
+    op.hand.push(st.c); op.banda = 99; const tg = validTargets(S, 1, st.c);
+    if (canPlay(S, 1, st.c) && tg.length) return { idx: op.hand.length - 1, dev: tg.some(t => t.dev === st.d) ? st.d : tg[0].dev, card: st.c, impeded };
+    op.hand.pop(); if (!impeded) impeded = st.c;
+  }
+  return { idx: -1, impeded };
+}
+// avalia o resultado: evs = eventos da missão, errs = erros de conceito do aluno
+function missionEval(S, M, evs, errs) {
+  const atkIn = evs.filter(e => e && e.kind === 'attack' && e.pi === 1), atkOut = evs.filter(e => e && e.kind === 'attack' && e.pi === 0);
+  const X = { S, me: S.players[0], op: S.players[1], blockedVsMe: atkIn.filter(e => e.blocked).length, passedVsMe: atkIn.filter(e => !e.blocked).length,
+    compromisedMe: atkIn.some(e => e.compromised), revealed: atkIn.some(e => e.revealed), myBlocked: atkOut.filter(e => e.blocked).length };
+  const lost = S.players[0].devices.server.hp <= 0;
+  const goal = !lost && !!M.goal.test(X), clean = errs === 0, extra = !lost && !!M.extra.test(X);
+  return { goal, clean, extra, stars: goal ? 1 + (clean ? 1 : 0) + (extra ? 1 : 0) : 0, lost };
+}
+
 // Ícones das cartas (SVG em linha, 24×24)
 const ICONS = {
   wall: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18M9 5v5M15 5v5M6 10v4.5M12 10v4.5M18 10v4.5M9 14.5V19M15 14.5V19"/>',
@@ -5034,6 +5227,10 @@ const ICONS = {
   id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M14 10h4M14 13h3"/>',
   wrench: '<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L21 12l-9 9-3-3 9-9-1.5-1.5a4 4 0 0 1-1-2z"/><path d="M3 21l4-4"/>',
   shield: '<path d="M12 3 19 6v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
 };
 const svg = (k, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${ICONS[k] || ICONS.shield}</svg>`;
 
@@ -5454,14 +5651,17 @@ const Scene3D = (() => {
     const ctr = right.clone().multiplyScalar((a[0] + a[1]) / 2).add(up.clone().multiplyScalar((a[2] + a[3]) / 2));
     return { target: ctr, size: need, az: AZ };
   }
-  function setView(v) { view = v; Object.assign(camT, viewParams()); }
+  // zoom (roda do rato) e deslocação (arrastar o tabuleiro) escolhidos pelo jogador
+  let uz = 1; const upan = new THREE.Vector3();
+  function setView(v) { view = v; uz = 1; upan.set(0, 0, 0); Object.assign(camT, viewParams()); }
   function setReserve(r) { reserve = { left: 0, right: 0, ...r }; Object.assign(camT, viewParams()); }
   function applyCam() {
-    const w = innerWidth, h = innerHeight; const s = camC.size; const a = w / h;
+    const w = innerWidth, h = innerHeight; const s = camC.size * uz; const a = w / h;
     camera.left = -s * a / 2; camera.right = s * a / 2; camera.top = s / 2; camera.bottom = -s / 2;
     const d = 60;
-    camera.position.set(camC.target.x + Math.sin(camC.az) * Math.cos(EL) * d, camC.target.y + Math.sin(EL) * d, camC.target.z + Math.cos(camC.az) * Math.cos(EL) * d);
-    camera.lookAt(camC.target);
+    const tg = camC.target.clone().add(upan);
+    camera.position.set(tg.x + Math.sin(camC.az) * Math.cos(EL) * d, tg.y + Math.sin(EL) * d, tg.z + Math.cos(camC.az) * Math.cos(EL) * d);
+    camera.lookAt(tg);
     camera.setViewOffset(w, h, ((reserve.right || 0) - (reserve.left || 0)) / 2, (reserve.bottom - reserve.top) / 2, w, h);
     camera.updateProjectionMatrix();
   }
@@ -5496,14 +5696,29 @@ const Scene3D = (() => {
   function pulseShield(side, dev) { const b = nets[side].devs[dev].bubble; b.visible = true; b.userData.flash = 0.7; }
 
   // ---------- seleção ----------
-  const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let downAt = null; let onPick = null;
-  canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
-  canvas.addEventListener('pointerup', e => {
-    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 10) return;
-    ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let downAt = null; let onPick = null; let panning = false;
+  function pickAt(x, y) {
+    ptr.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
     const objs = []; for (const n of nets) for (const k of DEVICE_ORDER) objs.push(n.devs[k].g, n.devs[k].ring);
-    for (const h of ray.intersectObjects(objs, true)) { let o = h.object; while (o && o.userData.dev === undefined) o = o.parent; if (o) return onPick?.(o.userData.side, o.userData.dev); }
+    for (const h of ray.intersectObjects(objs, true)) { let o = h.object; while (o && o.userData.dev === undefined) o = o.parent; if (o) return { side: o.userData.side, dev: o.userData.dev }; }
+    return null;
+  }
+  canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; panning = false; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!downAt || !e.buttons) return;
+    const dx = e.clientX - downAt[0], dy = e.clientY - downAt[1];
+    if (!panning && Math.hypot(dx, dy) < 10) return;
+    panning = true; downAt = [e.clientX, e.clientY]; canvas.style.cursor = 'grabbing';
+    const k = camC.size * uz / innerHeight; const m = camera.matrixWorld.elements;
+    upan.addScaledVector(new THREE.Vector3(m[0], m[1], m[2]), -dx * k).addScaledVector(new THREE.Vector3(m[4], m[5], m[6]), dy * k);
+    const lim = 2 * RX; upan.clampScalar(-lim, lim);
   });
+  canvas.addEventListener('pointerup', e => {
+    canvas.style.cursor = ''; if (!downAt) return; const was = panning; downAt = null; panning = false; if (was) return;
+    const hit = pickAt(e.clientX, e.clientY); if (hit) onPick?.(hit.side, hit.dev);
+  });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); uz = Math.min(1.25, Math.max(0.42, uz * (e.deltaY > 0 ? 1.1 : 1 / 1.1))); }, { passive: false });
+  canvas.addEventListener('dblclick', () => { uz = 1; upan.set(0, 0, 0); });
 
   // ---------- ciclo ----------
   const timer = new THREE.Timer(); timer.connect?.(document); let t = 0; let paused = false; const hooks = [];
@@ -5555,7 +5770,7 @@ const Scene3D = (() => {
     THREE, renderer, camera, nets, setView, setReserve, sync, setTargets, devWorld, devBase, toScreen, emit, shoot, fallCard, hit, pulseShield,
     roadEnd: side => nets[side].roadEnd.getWorldPosition(new THREE.Vector3()), nameAnchor: side => nets[side].nameAnchor.getWorldPosition(new THREE.Vector3()),
     onPick: f => { onPick = f; }, onFrame: f => hooks.push(f), setState: s => { state = s; sync(s); NOC[0].draw(s); NOC[1].draw(s); },
-    pause: v => { paused = v; }, setIdle: v => { idle = v; }, renderOnce: () => frame(), get view() { return view; }, get portrait() { return false; }, info: () => renderer.info.render, ip: side => PAL[side].ip,
+    pause: v => { paused = v; }, setIdle: v => { idle = v; }, pickAt, resetZoom: () => { uz = 1; upan.set(0, 0, 0); }, renderOnce: () => frame(), get view() { return view; }, get portrait() { return false; }, info: () => renderer.info.render, ip: side => PAL[side].ip,
   };
 })();
 // =====================================================================
@@ -5568,7 +5783,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? 
 const norm = n => String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 const isSmall = () => matchMedia('(max-width:860px),(max-height:560px)').matches;
 
-const G = { S: null, mode: 'cpu', level: store.get('dfw_level', 'medio'), format: store.get('dfw_format', 'normal'), speed: 1, myName: store.get('dfw_name', ''), names: ['Tu', 'Computador'], sel: -1, busy: false, fast: false, sound: store.get('dfw_sound', true), tut: store.get('dfw_tut', true), tourMatch: null, hideHand: false, lastHand: [] };
+const G = { S: null, mode: 'cpu', level: store.get('dfw_level', 'medio'), format: store.get('dfw_format', 'normal'), speed: 1, myName: store.get('dfw_name', ''), names: ['Tu', 'Computador'], sel: -1, busy: false, fast: false, sound: store.get('dfw_sound', true), tut: store.get('dfw_tut', true), tourMatch: null, mission: null, hideHand: false, lastHand: [] };
 
 // ---------------- formatos de duelo ----------------
 // "aula": duelos curtos para torneios numa aula (≈ 7 minutos)
@@ -5627,11 +5842,20 @@ const Labels = (() => {
     const n = document.createElement('div'); n.className = `pname s${side}`; root.appendChild(n); names.push(n);
   }
   const place = (el, v, dy = 0) => { const p = Scene3D.toScreen(v); const t = `translate(${p.x.toFixed(1)}px,${(p.y + dy).toFixed(1)}px) translate(-50%,-100%)`; el.style.transform = t; el.style.setProperty('--t', t); };
+  const sizes = {};
   Scene3D.onFrame(() => {
     if (root.classList.contains('hidden')) return;
-    for (const side of [0, 1]) { for (const k of DEVICE_ORDER) place(tags[side + k], Scene3D.devWorld(side, k)); place(roads[side], Scene3D.roadEnd(side), -4); place(names[side], Scene3D.nameAnchor(side), 0); }
+    const items = [];
+    for (const side of [0, 1]) for (const k of DEVICE_ORDER) { const el = tags[side + k]; const p = Scene3D.toScreen(Scene3D.devWorld(side, k)); const sz = sizes[side + k] || (sizes[side + k] = [el.offsetWidth || 100, el.offsetHeight || 40]); items.push({ el, x: p.x, y0: p.y, y: p.y, w: sz[0], h: sz[1] }); }
+    // de baixo para cima: se uma etiqueta tapa outra já colocada, sobe-a
+    items.sort((a, b) => b.y0 - a.y0);
+    for (let i = 0; i < items.length; i++) { const a = items[i]; for (let pass = 0; pass < 3; pass++) { let moved = false; for (let j = 0; j < i; j++) { const b = items[j]; if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && a.y > b.y - b.h - 4 && a.y - a.h < b.y + 4) { a.y = b.y - b.h - 6; moved = true; } } if (!moved) break; } }
+    const minY = G.mission ? 112 : 64; // nunca por baixo da barra de cima
+    for (const it of items) { if (G.mode !== 'demo' && it.y0 > minY && it.y - it.h < minY) it.y = minY + it.h; const t = `translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px) translate(-50%,-100%)`; it.el.style.transform = t; it.el.style.setProperty('--t', t); it.el.style.setProperty('--stem', Math.max(0, it.y0 - it.y).toFixed(0) + 'px'); }
+    for (const side of [0, 1]) { place(roads[side], Scene3D.roadEnd(side), 62); place(names[side], Scene3D.nameAnchor(side), 0); }
   });
   function update(S, targets = []) {
+    for (const k in sizes) delete sizes[k];
     for (const side of [0, 1]) {
       const p = S.players[side]; names[side].textContent = p.name;
       for (const k of DEVICE_ORDER) {
@@ -5657,7 +5881,7 @@ function refresh() {
   $('roundTxt').textContent = `Ronda ${S.round} de ${RULES.rounds}`; document.querySelector('#roundPill .num').textContent = S.round;
   const tt = $('turnTxt'); const cur = S.players[S.turn];
   tt.innerHTML = `<i></i>${S.over ? 'Fim do duelo' : humanTurn() ? (G.mode === 'cpu' ? 'A tua vez' : 'Vez de ' + esc(cur.name)) : 'Vez de ' + esc(cur.name)}`; tt.className = humanTurn() && S.turn === pv ? '' : 'op';
-  $('oppName').textContent = op.name; $('oppCount').textContent = `${op.hand.length} ${op.hand.length === 1 ? 'carta' : 'cartas'} na mão`;
+  $('oppName').textContent = op.name; $('oppCount').textContent = G.mission ? 'segue um guião' : `${op.hand.length} ${op.hand.length === 1 ? 'carta' : 'cartas'} na mão`; Missions.bar();
   document.querySelector('#oppHand .backs').innerHTML = op.hand.map((_, i) => `<i style="--k:${i}"></i>`).join('');
   // banda
   const selCost = G.sel >= 0 ? CARD[me.hand[G.sel]]?.cost || 0 : 0;
@@ -5670,16 +5894,37 @@ function refresh() {
   const anyPlayable = me.hand.some(id => canPlay(S, pv, id));
   et.classList.toggle('glow', humanTurn() && !G.busy && !anyPlayable);
   const lg = $('logList'); lg.innerHTML = S.log.slice(-40).map(l => `<li class="${l.type}">${esc(l.text)}</li>`).join('');
+  if ($('logPanel').classList.contains('open')) G.logSeen = S.log.length; const nw = S.log.length - (G.logSeen || 0); $('logCnt').textContent = nw > 0 ? Math.min(nw, 99) : '';
 }
 function renderHand() {
   const S = G.S; const pv = viewer(); const me = S.players[pv]; const h = $('hand');
   if (G.hideHand) { h.innerHTML = ''; return; }
   const n = me.hand.length; const prev = G.lastHand; const fresh = me.hand.length > prev.length ? me.hand.length - prev.length : 0;
   h.innerHTML = me.hand.map((id, i) => { const off = !humanTurn() || S.turn !== pv || !canPlay(S, pv, id); const mid = i - (n - 1) / 2;
-    return cardHTML(id, `${off ? 'off' : ''} ${G.sel === i ? 'sel' : ''} ${i >= n - fresh && prev.length ? 'new' : ''}`, `role="listitem" tabindex="0" data-i="${i}" aria-label="${CARD[id].name}, custa ${CARD[id].cost}. ${CARD[id].text}" style="--rot:${mid * 3.5}deg;--lift:${Math.abs(mid) * 7}px"`); }).join('');
+    return cardHTML(id, `${off ? 'off' : ''} ${G.sel === i ? 'sel' : ''} ${i >= n - fresh && prev.length ? 'new' : ''}`, `role="listitem" tabindex="0" data-i="${i}" aria-label="${CARD[id].name}, custa ${CARD[id].cost}. ${CARD[id].text}"`).replace(/<\/div>$/, `<div class="xr">${xref(id)}</div></div>`); }).join('');
   G.lastHand = me.hand.slice();
 }
-$('hand').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) selectCard(+c.dataset.i); });
+$('hand').addEventListener('click', e => { if (Drag.justDropped) { Drag.justDropped = false; return; } const c = e.target.closest('.card'); if (c) selectCard(+c.dataset.i); });
+// arrastar uma carta até ao equipamento (rato ou toque); clicar e depois escolher o alvo continua a funcionar
+const Drag = (() => {
+  let st = null; const D = { justDropped: false };
+  $('hand').addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || e.button !== 0) return; st = { i: +c.dataset.i, x: e.clientX, y: e.clientY, el: c, on: false }; });
+  addEventListener('pointermove', e => {
+    if (!st) return;
+    if (!st.on) { if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < 9) return; if (G.busy || !humanTurn()) { st = null; return; }
+      if (G.sel !== st.i) selectCard(st.i); if (G.sel !== st.i) { st = null; return; }
+      st.on = true; const g = document.createElement('div'); g.id = 'ghost'; g.innerHTML = cardHTML(G.S.players[viewer()].hand[st.i]); document.body.appendChild(g); st.g = g; document.querySelector(`#hand .card[data-i="${st.i}"]`)?.classList.add('drag'); }
+    st.g.style.transform = `translate(${e.clientX - 50}px,${e.clientY - 60}px)`;
+  });
+  addEventListener('pointerup', e => {
+    if (!st) return; const was = st; st = null; if (!was.on) return;
+    was.g.remove(); document.querySelector('#hand .card.drag')?.classList.remove('drag'); D.justDropped = true; setTimeout(() => { D.justDropped = false; }, 50);
+    const tag = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tag');
+    const hit = tag ? { side: +tag.dataset.side, dev: tag.dataset.dev } : Scene3D.pickAt(e.clientX, e.clientY);
+    if (hit) onTarget(hit.side, hit.dev);
+  });
+  return D;
+})();
 $('hand').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('.card'); if (c) { e.preventDefault(); selectCard(+c.dataset.i); } } });
 $('hand').addEventListener('pointerover', e => { const c = e.target.closest('.card'); if (c && e.pointerType === 'mouse') showPreview(G.S.players[viewer()].hand[+c.dataset.i]); });
 $('hand').addEventListener('pointerleave', () => { if (G.sel < 0) $('preview').innerHTML = ''; else showPreview(G.S.players[viewer()].hand[G.sel]); });
@@ -5717,7 +5962,7 @@ function onTarget(side, dev) {
 
 async function doPlay(pi, idx, dev) {
   G.busy = true; G.sel = -1; $('hint').classList.add('hidden'); $('preview').innerHTML = '';
-  const ev = playCard(G.S, pi, idx, dev); Log.play(G.S, ev); refresh();
+  const ev = playCard(G.S, pi, idx, dev); Log.play(G.S, ev); Missions.track(ev); refresh();
   if (ev) await fx(ev);
   G.busy = false; refresh();
   if (G.S.over) return finish();
@@ -5733,9 +5978,15 @@ function toast(kind, title, body, ms = 7000) {
   while (box.children.length > (isSmall() ? 2 : 3)) box.lastChild.remove();
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, G.fast ? 10 : ms);
 }
+function showOppCard(id, who) {
+  const o = $('oppPlay'); clearTimeout(o._t); o.classList.remove('hidden', 'out'); void o.offsetWidth;
+  o.innerHTML = `<span class="lbl">${esc(who)} jogou</span>${cardHTML(id)}`;
+  o._t = setTimeout(() => { o.classList.add('out'); o._t = setTimeout(() => o.classList.add('hidden'), 400); }, 3200 * G.speed);
+}
 async function fx(ev) {
   const S = G.S; const c = CARD[ev.card]; const V = Scene3D.THREE.Vector3;
   if (G.fast) { Scene3D.sync(S); return; }
+  if (ev.pi !== viewer() && G.mode !== 'local') showOppCard(ev.card, S.players[ev.pi].name);
   if (ev.kind === 'install') {
     const to = Scene3D.devWorld(ev.side, ev.dev); Snd.play('install');
     await Scene3D.fallCard(to.clone().add(new V(0, -0.3, 0)), 0x3d7bff); if (G.S !== S) return;
@@ -5789,6 +6040,7 @@ async function nextTurn() {
   if (S.round === 2 && S.turn === 0) Coach.show('round2');
 }
 async function runAI() {
+  if (G.mission) return Missions.runScript();
   const S = G.S; G.busy = true; refresh(); await sleep(1100);
   for (let n = 0; n < 10 && !S.over; n++) {
     const c = aiChoose(S, S.turn, S.players[S.turn].ai); if (!c) break;
@@ -5812,7 +6064,11 @@ function setView(v) {
   Scene3D.setView(map[v]);
 }
 document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-function layoutReserve() { const left = innerWidth >= 1280 ? 236 : 0; if (G.mode === 'demo' && G.demo) return Scene3D.setReserve({ top: 245, bottom: 30, left, right: 16 }); Scene3D.setReserve(G.S && !$('hud').classList.contains('hidden') ? { top: 66, bottom: 190, left, right: 16 } : { top: 0, bottom: 0 }); }
+function layoutReserve() {
+  const dock = innerWidth <= 1366 ? 166 : 178; const top = 100 + (G.mission ? 56 : 0);
+  if (G.mode === 'demo' && G.demo) return Scene3D.setReserve({ top: 245, bottom: 30, left: 0, right: 0 });
+  Scene3D.setReserve(G.S && !$('hud').classList.contains('hidden') ? { top, bottom: dock, left: 0, right: 0 } : { top: 0, bottom: 0 });
+}
 addEventListener('resize', () => { layoutReserve(); if (G.S) refresh(); });
 
 // ---------------- ecrãs ----------------
@@ -5823,11 +6079,13 @@ document.addEventListener('click', e => { const x = e.target.closest('[data-clos
 function startGame(opts) {
   stopDemo();
   G.mode = opts.mode; G.tourMatch = opts.tourMatch ?? null; G.sel = -1; G.busy = false; G.hideHand = false; G.lastHand = [];
-  G.last = opts;
-  const ai = opts.mode === 'cpu' ? [null, G.level] : [null, null];
-  G.S = newGame({ names: opts.names, ai, mode: opts.mode });
+  G.last = opts; G.logSeen = 0;
+  G.mission = opts.mission ? Missions.begin(opts.mission) : null; applyFormat(G.format);
+  if (G.mission) { RULES.rounds = G.mission.M.rounds; RULES.bandaStart = G.mission.M.banda; G.speed = 0.8; }
+  const ai = opts.mode === 'cpu' ? [null, G.mission ? 'guiao' : G.level] : [null, null];
+  G.S = newGame({ names: opts.names, ai, mode: opts.mode }); if (G.mission) missionSetup(G.S, G.mission.M);
   Log.start(G.S, opts);
-  ['menu', 'localSetup', 'end', 'tour', 'pass', 'panel'].forEach(closeScreen);
+  ['menu', 'localSetup', 'end', 'tour', 'pass', 'panel', 'missions'].forEach(closeScreen);
   $('hud').classList.remove('hidden'); Labels.show(true); Scene3D.setIdle(false);
   $('toasts').innerHTML = ''; $('preview').innerHTML = ''; stamp('Início');
   layoutReserve(); setView('geral'); Scene3D.setState(G.S); refresh();
@@ -5836,7 +6094,7 @@ function startGame(opts) {
 }
 function toMenu() {
   stopDemo(); Log.abort();
-  G.S = null; $('hud').classList.add('hidden'); Labels.show(false); ['end', 'tour', 'pass', 'rules', 'catalog', 'localSetup'].forEach(closeScreen); openScreen('menu');
+  G.S = null; G.mission = null; applyFormat(G.format); $('hud').classList.add('hidden'); $('missionBar').classList.add('hidden'); Labels.show(false); ['end', 'tour', 'pass', 'rules', 'catalog', 'localSetup', 'missions'].forEach(closeScreen); openScreen('menu');
   Scene3D.setState(newGame({})); Scene3D.setTargets([]); Scene3D.setIdle(true); layoutReserve(); Scene3D.setView('geral'); $('coach').classList.add('hidden');
 }
 $('btnExit').addEventListener('click', () => confirmBox('Sair do duelo?', 'A partida em curso perde-se.', 'Sair').then(ok => ok && toMenu()));
@@ -5850,6 +6108,7 @@ document.querySelectorAll('#lvl button').forEach(b => { b.classList.toggle('on',
 document.querySelectorAll('#menuMain .mode').forEach(b => b.addEventListener('click', () => {
   Snd.play('select');
   if (b.dataset.m === 'cpu') startGame({ mode: 'cpu', names: [G.myName || 'Tu', `Computador (${AI_LEVELS[G.level]})`] });
+  if (b.dataset.m === 'mis') Missions.open();
   if (b.dataset.m === 'local') openScreen('localSetup');
   if (b.dataset.m === 'tour') { Tour.render(); openScreen('tour'); }
 }));
@@ -5864,8 +6123,8 @@ $('mCards').addEventListener('click', () => { renderCatalog('all'); openScreen('
 $('btnHelp').addEventListener('click', () => { renderRules(); openScreen('rules'); });
 const sndIcon = () => { $('sndWave').style.display = G.sound ? '' : 'none'; };
 $('btnSound').addEventListener('click', () => { G.sound = !G.sound; store.set('dfw_sound', G.sound); sndIcon(); Snd.play('select'); }); sndIcon();
-$('logToggle').addEventListener('click', () => { const p = $('logPanel'); if (isSmall()) { p.classList.remove('open'); return; } p.classList.toggle('closed'); $('logToggle').textContent = p.classList.contains('closed') ? 'abrir' : 'fechar'; });
-$('mLog').addEventListener('click', () => { $('logPanel').classList.toggle('open'); $('logToggle').textContent = 'fechar'; });
+$('logToggle').addEventListener('click', () => { const p = $('logPanel'); if (true) { p.classList.remove('open'); return; } p.classList.toggle('closed'); $('logToggle').textContent = p.classList.contains('closed') ? 'abrir' : 'fechar'; });
+$('mLog').addEventListener('click', () => { $('logPanel').classList.toggle('open'); $('logToggle').textContent = 'fechar'; if (G.S) { G.logSeen = G.S.log.length; refresh(); } });
 
 // teclado
 addEventListener('keydown', e => {
@@ -5887,6 +6146,7 @@ function decodeResult(code) {
   if (h.toString(36) !== m[2]) return null; try { const a = JSON.parse(decodeURIComponent(escape(atob(m[1])))); const o = Object.fromEntries(RK.map((k, i) => [k, a[i]])); o.t = parseInt(o.t, 36) * 1000; o.ko = !!o.ko; return o; } catch { return null; }
 }
 function finish() {
+  if (G.mission) return Missions.finish();
   const S = G.S; G.busy = true; refresh();
   const s0 = summary(S, 0), s1 = summary(S, 1);
   const res = { a: S.players[0].name, b: S.players[1].name, w: S.winner, sa: s0.mine.server, sb: s0.theirs.server, ba: s0.mine.blocks, bb: s1.mine.blocks, ko: !!S.finalBlow, r: S.round, t: Date.now() };
@@ -5990,7 +6250,7 @@ const Tour = (() => {
     return n;
   }
   addEventListener('storage', e => { if (e.key === KEY) { T = store.get(KEY, null); if (!$('tour').classList.contains('hidden')) render(); } });
-  return { render, record, importDuels, get active() { return !!T; } };
+  return { render, record, importDuels, table, get active() { return !!T; } };
 })();
 
 // ---------------- regras e catálogo ----------------
@@ -5999,14 +6259,14 @@ function renderRules() {
   <div class="topo"><span>Internet</span><i>→</i><span>Router 8</span><i>→</i><span>Switch 6</span><i>→</i><span>Servidor 12</span><i>·</i><span>PC 1 4</span><i>·</i><span>PC 2 4</span></div>
   <div class="rgrid">
    <div class="rbox"><h3>Objetivo</h3><p>Ganha quem deixar o <b>servidor</b> do adversário a 0. Ao fim de <b>${RULES.rounds} rondas</b>, ganha o servidor com mais vida; se empatarem, conta a vida total da rede.</p></div>
-   <div class="rbox"><h3>O teu turno</h3><ul><li>Compras 1 carta (máximo ${RULES.handMax} na mão).</li><li>Recebes <b>banda</b>: ${RULES.bandaStart} na ronda 1, +1 por ronda, até ${RULES.bandaMax}.</li><li>Joga as cartas que quiseres enquanto houver banda e carrega em <b>Terminar turno</b>.</li></ul></div>
+   <div class="rbox"><h3>O teu turno</h3><ul><li>Compras 1 carta (máximo ${RULES.handMax} na mão). Quem começa não compra no 1.º turno.</li><li>Recebes <b>banda</b>: ${RULES.bandaStart} na ronda 1, +1 por ronda, até ${RULES.bandaMax}.</li><li>Joga as cartas que quiseres enquanto houver banda e carrega em <b>Terminar turno</b>.</li></ul></div>
    <div class="rbox"><h3>Defesas (azul)</h3><p>Só se instalam no <b>equipamento certo</b>: a firewall vai para o router e a palavra-passe forte para o servidor. Cada defesa aguenta um número de bloqueios (cargas) e depois gasta-se. No máximo ${RULES.maxDefs} defesas por equipamento.</p></div>
    <div class="rbox"><h3>Camadas</h3><p>Um ataque atravessa a rede pela ordem <b>router → switch → equipamento</b>. A firewall e as defesas do switch protegem tudo o que está atrás delas. Trava o ataque a primeira defesa que o reconhecer.</p></div>
    <div class="rbox"><h3>Ataques (vermelho)</h3><ul><li>Escolhes o alvo na rede adversária.</li><li>Se uma defesa o travar, o jogo explica porquê.</li><li>Se passar, explica o que aconteceu e que defesa o teria travado.</li></ul></div>
    <div class="rbox"><h3>Cadeias de ataque</h3><p><b>Phishing</b> e <b>pen USB</b> deixam um PC <b>comprometido</b> (!). Só a partir daí entram o <b>ransomware</b> e as <b>credenciais roubadas</b>. Se o router cair, a rede fica <b>exposta</b>: todos os ataques fazem +${RULES.exposedBonus} de dano e as cadeias ficam abertas.</p></div>
    <div class="rbox"><h3>Ação (verde)</h3><p>O <b>técnico de suporte</b> repõe 3 de vida, limpa o compromisso e volta a ligar um equipamento em baixo. O antivírus instalado num PC comprometido também o limpa.</p></div>
    <div class="rbox"><h3>Nenhuma defesa é perfeita</h3><p>A firewall deixa passar a porta 443 (o site), o antivírus não conhece o dia zero e o phishing engana pessoas, não máquinas. Combina camadas!</p></div>
-   <div class="rbox"><h3>Controlos</h3><ul><li>Toca/clica numa carta e depois num equipamento destacado.</li><li>Toca num equipamento para ver a vida e as defesas.</li><li>Teclado: <b>1–7</b> escolhem a carta, <b>Esc</b> cancela, <b>E</b> termina o turno, <b>V</b> muda a vista.</li></ul></div>
+   <div class="rbox"><h3>Controlos</h3><ul><li><b>Arrasta</b> a carta até ao equipamento, ou clica na carta e depois num equipamento destacado.</li><li>Passa o rato por uma carta para a ler em grande.</li><li>Roda do rato: aproxima. Arrastar o fundo move o tabuleiro; duplo clique repõe.</li><li>Clica num equipamento para ver a vida e as defesas.</li><li>Teclado: <b>1–7</b> escolhem a carta, <b>Esc</b> cancela, <b>E</b> termina o turno, <b>V</b> muda a vista.</li></ul></div>
   </div><div class="acts"><button class="btn pri" data-close>Percebi</button><button class="btn" id="rToCat">Ver todas as cartas</button></div>`;
   $('rToCat').onclick = () => { closeScreen('rules'); renderCatalog('all'); openScreen('catalog'); };
 }
@@ -6031,7 +6291,7 @@ const Coach = (() => {
     round2: [['center', 'Dica: um PC <b>comprometido</b> (!) abre caminho ao ransomware. Protege os PCs com formação e antivírus, e o servidor com uma cópia offline.']],
   };
   function show(key) {
-    if (!G.tut || seen.has(key) || G.fast || !STEPS[key] || !G.S || G.mode !== 'cpu') return; seen.add(key); store.set('dfw_coach', [...seen]);
+    if (!G.tut || seen.has(key) || G.fast || !STEPS[key] || !G.S || G.mode !== 'cpu' || G.mission) return; seen.add(key); store.set('dfw_coach', [...seen]);
     queue.push(...STEPS[key]); if ($('coach').classList.contains('hidden')) next();
   }
   function next() {
@@ -6057,7 +6317,7 @@ const Log = (() => {
   const now = () => Date.now();
   function start(S, opts) {
     cur = { id: 'd' + now().toString(36) + Math.random().toString(36).slice(2, 7), v: 1, pc: store.get('dfw_pc', ''), start: now(),
-      mode: opts.tourMatch != null ? 'tour' : opts.mode, fmt: G.format, level: opts.mode === 'cpu' ? G.level : null,
+      mode: opts.tourMatch != null ? 'tour' : opts.mission ? 'desafio' : opts.mode, fmt: G.format, level: opts.mode === 'cpu' && !opts.mission ? G.level : null,
       players: S.players.map(p => ({ name: p.name, ai: !!p.ai })), ev: [] };
   }
   const t = () => cur ? Math.round((now() - cur.start) / 1000) : 0;
@@ -6069,12 +6329,12 @@ const Log = (() => {
     cur.ev.push(e);
   }
   // erros de conceito: defesa no equipamento errado, ataque à própria rede, ataque de cadeia sem PC comprometido
-  function error(S, pi, card, dev, side, why) { if (!cur) return; const l = cur.ev[cur.ev.length - 1]; if (l && l.k === 'err' && l.c === card && l.d === dev && l.r === S.round) return; cur.ev.push({ t: t(), r: S.round, p: pi, k: 'err', c: card, d: dev, s: side, y: why }); }
-  function finish(S) {
+  function error(S, pi, card, dev, side, why) { if (!cur) return; const l = cur.ev[cur.ev.length - 1]; if (l && l.k === 'err' && l.c === card && l.d === dev && l.r === S.round) return; if (G.mission && pi === 0) G.mission.errs++; cur.ev.push({ t: t(), r: S.round, p: pi, k: 'err', c: card, d: dev, s: side, y: why }); }
+  function finish(S, extra) {
     if (!cur) return null; const d = cur; cur = null;
     Object.assign(d, { end: now(), rounds: S.round, w: S.winner, reason: S.reason, ko: !!S.finalBlow, fb: S.finalBlow ? S.finalBlow.card : null,
       srv: S.players.map(p => p.devices.server.hp), tot: S.players.map(p => totalHp(p)),
-      blk: S.players.map(p => Object.values(p.stats.blocks).reduce((a, b) => a + b, 0)) });
+      blk: S.players.map(p => Object.values(p.stats.blocks).reduce((a, b) => a + b, 0)) }, extra || {});
     save(d); return d;
   }
   function all() { const a = store.get(KEY, []); return Array.isArray(a) ? a : []; }
@@ -6100,7 +6360,7 @@ const cardN = c => CARD[c]?.name || c || '—';
 function splitParts(arr, n) { const out = []; for (let i = 0; i < n; i++) out.push(arr.slice(Math.floor(i * arr.length / n), Math.floor((i + 1) * arr.length / n))); return out; }
 
 function analyse(list) {
-  const D = list.filter(d => d.end && d.w !== undefined && d.w !== null).sort((a, b) => a.start - b.start);
+  const D = list.filter(d => d.end && d.w !== undefined && d.w !== null && d.mode !== 'desafio').sort((a, b) => a.start - b.start);
   const A = {}, F = {}, ERR = {}, S = new Map();
   for (const c of CARDS) { if (c.kind === 'atk') A[c.id] = { played: 0, blocked: 0, hits: 0, dmg: 0, kos: 0, ko1: 0, ko2: 0 }; if (c.kind === 'def') F[c.id] = { inst: 0, blocks: 0, prevented: 0, pd: 0 }; }
   const pds = []; // jogador-duelo (só alunos)
@@ -6208,7 +6468,7 @@ const Panel = (() => {
     <h2>Dados da aula</h2>
     <p class="lead">Cada computador guarda os seus duelos. No fim da aula, exporta o ficheiro e entrega-o ao professor (Moodle, Teams, pasta partilhada ou pen). O professor importa os ficheiros todos aqui. Nada é enviado para a Internet.</p>
     <div class="pdata">
-      <div class="pbox"><h3>Este computador</h3><p>${all.length} ${all.length === 1 ? 'duelo guardado' : 'duelos guardados'}${all.length !== mine ? ` (${all.length - mine} importados)` : ''}.</p>
+      <div class="pbox"><h3>Este computador</h3><p>${all.length} ${all.length === 1 ? 'partida guardada' : 'partidas guardadas'}${all.length !== mine ? ` (${all.length - mine} importados)` : ''}.</p>
         <label class="field">Nome do computador<input id="pcName" maxlength="20" placeholder="ex.: PC 07" value="${esc(store.get('dfw_pc', ''))}"></label>
         <div class="acts"><button class="btn pri sm" id="pExp">Exportar ficheiro</button><button class="btn sm" id="pCopy">Copiar dados</button><button class="btn sm" id="pDel">Apagar dados</button></div></div>
       <div class="pbox drop" id="pDrop"><h3>Importar (professor)</h3><p>Arrasta para aqui os ficheiros <code>duelos-….json</code> dos computadores dos alunos.</p>
@@ -6218,9 +6478,9 @@ const Panel = (() => {
     <div class="pfilter"><h3 style="margin:0">Análise</h3>
       <select id="pDay"><option value="all">Todas as aulas (${Object.values(days).reduce((a, b) => a + b, 0)})</option>${Object.entries(days).map(([k, n]) => `<option value="${k}" ${k === day ? 'selected' : ''}>${k} (${n})</option>`).join('')}</select>
       <label class="chk" style="margin:0"><input type="checkbox" id="pCpu" ${withCpu ? 'checked' : ''}> Incluir duelos contra o computador</label>
-      <span style="flex:1"></span><button class="btn sm" id="pCsvE">CSV eventos</button><button class="btn sm" id="pCsvA">CSV alunos</button><button class="btn sm" id="pProj">${$('panel').classList.contains('proj') ? 'Sair do modo projetor' : 'Modo projetor'}</button></div>
-    <div class="tabs" id="pTabs">${[['resumo', 'Resumo'], ['ataques', 'Ataques'], ['defesas', 'Defesas'], ['evolucao', 'Evolução'], ['alunos', 'Alunos'], ['erros', 'Erros de conceito'], ['duelos', 'Duelos']].map(([k, l]) => `<button class="btn sm ${tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="pview">${R.D.length ? VIEWS[tab](R) : `<p class="lead" style="margin-top:14px">Ainda não há duelos terminados${withCpu ? '' : ' entre alunos'}${day === 'all' ? '' : ' nesta aula'}. ${withCpu ? '' : 'Marca "Incluir duelos contra o computador" para ver também esses.'}</p>`}</div>`;
+      <span style="flex:1"></span><button class="btn sm pri" id="pRep">Relatório da aula</button><button class="btn sm yel" id="pPod">Pódio</button><button class="btn sm" id="pCsvE">CSV eventos</button><button class="btn sm" id="pCsvA">CSV alunos</button><button class="btn sm" id="pProj">${$('panel').classList.contains('proj') ? 'Sair do modo projetor' : 'Modo projetor'}</button></div>
+    <div class="tabs" id="pTabs">${[['resumo', 'Resumo'], ['ataques', 'Ataques'], ['defesas', 'Defesas'], ['evolucao', 'Evolução'], ['alunos', 'Alunos'], ['desafios', 'Desafios'], ['erros', 'Erros de conceito'], ['duelos', 'Duelos']].map(([k, l]) => `<button class="btn sm ${tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="pview">${tab === 'desafios' ? Results.tabHTML(R, filtered()) : R.D.length ? VIEWS[tab](R) : `<p class="lead" style="margin-top:14px">Ainda não há duelos terminados${withCpu ? '' : ' entre alunos'}${day === 'all' ? '' : ' nesta aula'}. ${withCpu ? '' : 'Marca "Incluir duelos contra o computador" para ver também esses.'}</p>`}</div>`;
     bind(R);
   }
   const VIEWS = {
@@ -6231,7 +6491,7 @@ const Panel = (() => {
       const topA = Object.entries(R.A).filter(([, a]) => a.played).sort((x, y) => y[1].kos - x[1].kos || y[1].dmg - x[1].dmg).slice(0, 3);
       return `<div class="kpis"><div><b>${R.D.length}</b><span>duelos</span></div><div><b>${R.nStudents}</b><span>alunos</span></div><div><b>${avg}</b><span>min por duelo</span></div><div><b>${pct(R.D.filter(d => d.ko).length, R.D.length)}%</b><span>acabaram por KO</span></div><div><b>${pct(blk, atk)}%</b><span>ataques travados</span></div></div>
       ${R.parts.length > 1 ? `<div class="pbox hl1"><h3>Redes mais difíceis de derrubar?</h3><p>Duelos com os dois servidores de pé: <b>${p0.both}%</b> no ${R.parts.length === 3 ? 'primeiro terço' : 'início'} da aula → <b>${pN.both}%</b> no ${R.parts.length === 3 ? 'último terço' : 'fim'}. Ataques travados: ${p0.blk}% → ${pN.blk}%.</p></div>` : ''}
-      ${f ? `<div class="pbox hl2"><h3>Foco sugerido para a próxima aula</h3><p>O ataque que mais passou foi <b>${cardN(f.id)}</b>: entrou ${f.a.hits} ${f.a.hits === 1 ? 'vez' : 'vezes'} e derrubou ${f.a.kos} ${f.a.kos === 1 ? 'servidor' : 'servidores'}. ${f.ctr.length ? `Só ${f.usedPct}% dos jogadores instalou ${f.ctr.map(cardN).join(' ou ')}, que o teria travado.` : 'Nenhuma defesa o trava: vale a pena falar de resiliência (cópias, reparação).'}</p></div>` : ''}
+      ${f ? `<div class="pbox hl2"><h3>Foco sugerido para a próxima aula</h3><p>O ataque que mais passou foi <b>${cardN(f.id)}</b>: entrou ${f.a.hits} ${f.a.hits === 1 ? 'vez' : 'vezes'} e derrubou ${f.a.kos} ${f.a.kos === 1 ? 'servidor' : 'servidores'}. ${f.ctr.length ? `${f.usedPct < 50 ? 'Só ' : ''}${f.usedPct}% dos jogadores instalou ${f.ctr.map(cardN).join(' ou ')}, que o teria travado.` : 'Nenhuma defesa o trava: vale a pena falar de resiliência (cópias, reparação).'}</p></div>` : ''}
       <h3>Ataques que mais servidores derrubaram</h3>${topA.map(([id, a]) => `<div class="prow"><span>${cardN(id)}</span>${bar(a.kos, Math.max(1, topA[0][1].kos), 'var(--red)', `${a.kos} ${a.kos === 1 ? 'servidor' : 'servidores'} · ${a.dmg} de dano`)}</div>`).join('')}`;
     },
     ataques(R) {
@@ -6295,6 +6555,7 @@ const Panel = (() => {
     el.querySelectorAll('#pTabs [data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
     el.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { who = who === b.dataset.who ? null : b.dataset.who; render(); });
     $('pProj').onclick = () => { const s = $('panel'); s.classList.toggle('proj'); if (s.classList.contains('proj')) document.documentElement.requestFullscreen?.().catch(() => { }); else document.fullscreenElement && document.exitFullscreen?.(); render(); };
+    $('pRep').onclick = () => Results.openReport(filtered(), download); $('pPod').onclick = () => Results.openPodium(filtered()); Results.bindTab(render);
     $('pCsvE').onclick = () => {
       const rows = [['duelo', 'data', 'hora', 'computador', 'formato', 'modo', 'jogador', 'adversario', 'ronda', 'segundos', 'tipo', 'carta', 'equipamento', 'resultado', 'travado_por', 'dano']];
       for (const d of R.D) for (const e of d.ev) rows.push([d.id, fmtDate(d.start), fmtTime(d.start), d.pc || '', d.fmt || 'normal', d.mode, d.players[e.p]?.name, d.players[1 - e.p]?.name, e.r, e.t, { def: 'defesa', atk: 'ataque', heal: 'reparacao', err: 'erro' }[e.k] || e.k, cardN(e.c), e.d ? devN(e.d) : '', e.k === 'atk' ? (e.b ? 'travado' : 'passou') : e.k === 'err' ? (e.y === 'cadeia' ? 'sem PC comprometido' : 'equipamento errado') : '', e.b ? cardN(e.b) : '', e.dm || '']);
@@ -6307,6 +6568,238 @@ const Panel = (() => {
     };
   }
   return { render, exportFile };
+})();
+
+// =====================================================================
+//  RESULTADOS DA AULA — estrelas, desafio da turma, relatório e pódio
+//  Tudo é calculado neste computador, a partir dos duelos importados.
+// =====================================================================
+const Results = (() => {
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  // melhor resultado de cada aluno em cada missão
+  function missionTable(list) {
+    const S = new Map(), M = Object.fromEntries(MISSIONS.map(m => [m.id, { tries: 0, ok: 0, students: new Set(), done: new Set() }]));
+    for (const d of list) {
+      if (d.mode !== 'desafio' || !d.mis || !M[d.mis.id]) continue; const name = d.players[0].name, k = norm(name), m = M[d.mis.id];
+      if (!S.has(k)) S.set(k, { name, best: {}, tries: 0, total: 0 }); const s = S.get(k);
+      s.tries++; s.best[d.mis.id] = Math.max(s.best[d.mis.id] || 0, d.mis.stars || 0); m.tries++; m.students.add(k); if (d.mis.goal) { m.ok++; m.done.add(k); }
+    }
+    const rows = [...S.values()]; for (const s of rows) s.total = Object.values(s.best).reduce((a, b) => a + b, 0);
+    rows.sort((a, b) => b.total - a.total || a.tries - b.tries || a.name.localeCompare(b.name, 'pt'));
+    return { rows, M, stars: rows.reduce((a, s) => a + s.total, 0) };
+  }
+  // objetivo coletivo: a turma ganha junta
+  const GOALS = {
+    estrelas: { label: 'Estrelas ganhas nos desafios', def: 60, val: (R, T) => T.stars },
+    bloqueios: { label: 'Ataques travados em duelos', def: 100, val: R => R.pds.reduce((a, r) => a + r.blkIn, 0) },
+    depe: { label: 'Duelos com os dois servidores de pé', def: 10, val: R => R.D.filter(d => d.srv[0] > 0 && d.srv[1] > 0).length },
+    limpos: { label: 'Participações em duelos sem erros de conceito', def: 20, val: R => R.pds.filter(r => !r.errs).length },
+  };
+  const getGoal = () => { const g = store.get('dfw_class_goal', null); return g && GOALS[g.type] && g.target > 0 ? g : null; };
+  function goalState(R, T) { const g = getGoal(); if (!g) return null; const v = GOALS[g.type].val(R, T); return { ...g, label: GOALS[g.type].label, v, p: Math.min(100, Math.floor(v / g.target * 100)), done: v >= g.target }; }
+  // classificação dos duelos entre colegas (vitória 3, empate 1)
+  function standings(R) {
+    return R.students.map(s => ({ name: s.name, j: s.n, v: s.v, e: s.e, d: s.l, pts: s.v * 3 + s.e, blk: s.list.reduce((a, r) => a + r.blkIn, 0), errs: s.errs, blk1: s.blk1, blk2: s.blk2, n: s.n, ko: s.list.filter(r => r.res === 'V' && r.d.ko).length }))
+      .sort((a, b) => b.pts - a.pts || b.blk - a.blk || a.errs - b.errs || a.name.localeCompare(b.name, 'pt'));
+  }
+  function awards(R, T) {
+    const st = standings(R), out = []; const top = (arr, f) => { const mx = Math.max(0, ...arr.map(f)); return mx > 0 ? [mx, arr.filter(x => f(x) === mx).map(x => x.name)] : null; };
+    const names = a => a.length > 3 ? a.slice(0, 3).join(', ') + ` e mais ${a.length - 3}` : a.join(', ').replace(/, ([^,]*)$/, ' e $1');
+    let t = top(st, s => s.blk); if (t) out.push(['shield', 'Muralha', names(t[1]), plural(t[0], 'ataque travado', 'ataques travados')]);
+    t = top(st.filter(s => s.n >= 2 && s.blk1 != null && s.blk2 != null), s => s.blk2 - s.blk1); if (t) out.push(['refresh', 'Maior evolução', names(t[1]), `+${t[0]} pontos percentuais de ataques travados`]);
+    t = top(st.filter(s => !s.errs), s => s.n); if (t) out.push(['key', 'Zero erros', names(t[1]), plural(t[0], 'duelo sem erros de conceito', 'duelos sem erros de conceito')]);
+    t = top(T.rows, s => s.total); if (t) out.push(['star', 'Mestre dos desafios', names(t[1]), plural(t[0], 'estrela', 'estrelas')]);
+    return out;
+  }
+
+  // ---------- separador "Desafios" do painel ----------
+  function tabHTML(R, list) {
+    const T = missionTable(list), g = goalState(R, T), cur = getGoal() || { type: 'estrelas', target: GOALS.estrelas.def };
+    return `<div class="pbox hl2" style="margin-top:0"><h3>Desafio da turma</h3><p>Um objetivo comum: contam os resultados de todos os alunos importados neste filtro.</p>
+      <div class="goalset"><select id="gType" class="tsel" aria-label="Tipo de objetivo">${Object.entries(GOALS).map(([k, o]) => `<option value="${k}" ${k === cur.type ? 'selected' : ''}>${o.label}</option>`).join('')}</select><input id="gNum" class="tsel" type="number" min="1" max="9999" value="${cur.target}" aria-label="Meta"><button class="btn sm grn" id="gSet">${g ? 'Alterar meta' : 'Definir meta'}</button>${g ? '<button class="btn sm" id="gDel">Retirar</button>' : ''}</div>
+      ${g ? goalBar(g) : ''}</div>
+    <h3>Estrelas por aluno</h3>${T.rows.length ? `<div class="scroll"><table class="ptab"><thead><tr><th>Aluno</th>${MISSIONS.map(m => `<th class="n" title="${m.title}">M${m.n}</th>`).join('')}<th class="n">Total</th><th class="n">Tentativas</th></tr></thead><tbody>${T.rows.map(s => `<tr><td><b>${esc(s.name)}</b></td>${MISSIONS.map(m => `<td class="n stc">${starCell(s.best[m.id])}</td>`).join('')}<td class="n"><b>${s.total}</b>/24</td><td class="n">${s.tries}</td></tr>`).join('')}</tbody></table></div>
+    <h3>Por missão</h3><table class="ptab"><thead><tr><th>Missão</th><th class="n">Alunos que tentaram</th><th class="n">Conseguiram</th><th class="n">Tentativas</th><th class="n">Com objetivo cumprido</th></tr></thead><tbody>${MISSIONS.map(m => { const x = T.M[m.id]; return `<tr><td><b>${m.n}. ${m.title}</b> <span class="mute">${m.tema}</span></td><td class="n">${x.students.size}</td><td class="n">${x.done.size}</td><td class="n">${x.tries}</td><td class="n">${x.tries ? pct(x.ok, x.tries) + '%' : '—'}</td></tr>`; }).join('')}</tbody></table>` : '<p class="lead">Ainda não há missões jogadas neste filtro.</p>'}`;
+  }
+  const starCell = n => n == null ? '<span class="mute">·</span>' : n === 0 ? '0' : '★'.repeat(n);
+  const goalBar = g => `<div class="goal ${g.done ? 'done' : ''}"><div class="gl"><b>${g.label}</b><span>${g.v} de ${g.target}${g.done ? ' · conseguido!' : ''}</span></div><div class="gb"><i style="width:${g.p}%"></i></div></div>`;
+  function bindTab(render) {
+    if (!$('gSet')) return;
+    $('gType').onchange = e => { $('gNum').value = GOALS[e.target.value].def; };
+    $('gSet').onclick = () => { const n = Math.floor(+$('gNum').value); if (n > 0) { store.set('dfw_class_goal', { type: $('gType').value, target: n }); render(); } };
+    if ($('gDel')) $('gDel').onclick = () => { store.set('dfw_class_goal', null); render(); };
+  }
+
+  // ---------- relatório ----------
+  function buildReport(list, o) {
+    const R = analyse(list), T = missionTable(list), g = goalState(R, T), st = standings(R);
+    const alias = new Map(); const nm = n => { if (!o.anon) return esc(n); const k = norm(n); if (!alias.has(k)) alias.set(k, 'Aluno ' + (alias.size + 1)); return alias.get(k); };
+    // numeração ao acaso: nem a ordem alfabética nem a posição revelam o nome
+    const rnd = n => { const k = norm(n); o.rnd = o.rnd || {}; return o.rnd[k] ?? (o.rnd[k] = Math.random()); };
+    if (o.anon) [...new Map([...st, ...T.rows].map(s => [norm(s.name), s.name])).values()].sort((a, b) => rnd(a) - rnd(b)).forEach(nm);
+    const atk = Object.values(R.A).reduce((a, x) => a + x.played, 0), blk = Object.values(R.A).reduce((a, x) => a + x.blocked, 0);
+    const days = [...new Set(list.map(d => fmtDate(d.start)))]; const when = days.length > 2 ? `${days[0]} a ${days[days.length - 1]}` : days.join(' e ');
+    const hits = Object.entries(R.A).filter(([, a]) => a.hits).sort((x, y) => y[1].kos - x[1].kos || y[1].hits - x[1].hits).slice(0, 5);
+    const defs = Object.entries(R.F).filter(([, f]) => f.blocks).sort((x, y) => y[1].blocks - x[1].blocks).slice(0, 5);
+    const bar = (v, m, c) => `<div class="b"><i style="width:${m ? v / m * 100 : 0}%;background:${c}"></i></div>`;
+    const p0 = R.parts[0], p1 = R.parts[R.parts.length - 1];
+    const errs = Object.entries(R.ERR).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [c, d, w] = k.split('|'); return `<li><b>${cardN(c)}</b> ${d === 'cadeia' ? 'sem PC comprometido' : w === 'own' && CARD[c]?.kind === 'atk' ? 'contra a própria rede' : 'no ' + devN(d)}: ${plural(n, 'vez', 'vezes')}</li>`; }).join('');
+    return `<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Relatório da aula — Duelo de Firewalls</title><style>
+*{box-sizing:border-box}body{font:14px/1.5 system-ui,'Segoe UI',sans-serif;color:#1b2333;background:#fff;max-width:860px;margin:0 auto;padding:28px}h1{font-size:28px;margin:0;line-height:1.15}h2{font-size:17px;margin:26px 0 8px;color:#1d3a9e;break-after:avoid}.s{color:#5d6577}
+.k{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}.k div{background:#eef2fd;border-radius:10px;padding:10px 12px}.k b{display:block;font-size:24px;line-height:1.1}.k span{font-size:12px;color:#414b60}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:12px;color:#414b60;border-bottom:2px solid #1b2333;padding:5px}td{border-bottom:1px solid #d9dde6;padding:5px}tr{break-inside:avoid}.n{text-align:right}.b{background:#e6e9f0;border-radius:5px;height:12px;overflow:hidden}.b i{display:block;height:100%}.g{background:#fff6dc;border-radius:10px;padding:12px 14px}.f{background:#eaf7f0;border-radius:10px;padding:12px 14px;break-inside:avoid}ul{margin:6px 0;padding-left:20px}footer{margin-top:28px;font-size:12px;color:#5d6577}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}@media print{body{padding:0}}</style></head><body>
+<h1>Relatório da aula${o.turma ? ' · ' + esc(o.turma) : ''}</h1><div class="s">Duelo de Firewalls · ${when || '—'}</div>
+<div class="k"><div><b>${R.D.length}</b><span>duelos</span></div><div><b>${new Set([...R.students, ...T.rows].map(s => norm(s.name))).size}</b><span>alunos</span></div><div><b>${atk ? pct(blk, atk) + '%' : '—'}</b><span>ataques travados</span></div><div><b>${R.D.length ? pct(R.D.filter(d => d.ko).length, R.D.length) + '%' : '—'}</b><span>duelos por KO</span></div><div><b>${T.stars}</b><span>estrelas em desafios</span></div></div>
+${g ? `<h2>Desafio da turma</h2><div class="g"><b>${g.label}: ${g.v} de ${g.target}</b>${g.done ? ' — conseguido!' : ''}${bar(g.p, 100, '#e0a100')}</div>` : ''}
+${st.length ? `<h2>Classificação dos duelos</h2><table><thead><tr><th>#</th><th>Aluno</th><th class="n">Duelos</th><th class="n">V</th><th class="n">E</th><th class="n">D</th><th class="n">Pontos</th><th class="n">Ataques travados</th><th class="n">Erros</th></tr></thead><tbody>${st.map((s, i) => `<tr><td>${i + 1}</td><td><b>${nm(s.name)}</b></td><td class="n">${s.j}</td><td class="n">${s.v}</td><td class="n">${s.e}</td><td class="n">${s.d}</td><td class="n"><b>${s.pts}</b></td><td class="n">${s.blk}</td><td class="n">${s.errs}</td></tr>`).join('')}</tbody></table><p class="s">Vitória 3 pontos, empate 1. Desempate: ataques travados, depois menos erros.</p>` : ''}
+${T.rows.length ? `<h2>Desafios</h2><table><thead><tr><th>Aluno</th>${MISSIONS.map(m => `<th class="n">M${m.n}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${T.rows.map(s => `<tr><td><b>${nm(s.name)}</b></td>${MISSIONS.map(m => `<td class="n">${s.best[m.id] ?? '·'}</td>`).join('')}<td class="n"><b>${s.total}</b>/24</td></tr>`).join('')}</tbody></table><p class="s">Estrelas por missão (0 a 3). ${MISSIONS.map(m => `M${m.n} ${m.title}`).join(' · ')}.</p>` : ''}
+${R.parts.length > 1 ? `<h2>Evolução</h2><table><thead><tr><th></th><th class="n">Início</th><th class="n">Fim</th></tr></thead><tbody><tr><td>Ataques travados</td><td class="n">${p0.blk}%</td><td class="n">${p1.blk}%</td></tr><tr><td>Duelos com os dois servidores de pé</td><td class="n">${p0.both}%</td><td class="n">${p1.both}%</td></tr><tr><td>Erros de conceito por duelo</td><td class="n">${String(p0.errs).replace('.', ',')}</td><td class="n">${String(p1.errs).replace('.', ',')}</td></tr></tbody></table><p class="s">Compara ${R.parts.length === 3 ? 'o primeiro e o último terço' : 'a primeira e a segunda metade'} dos duelos.</p>` : ''}
+${hits.length ? `<h2>Ataques que mais passaram</h2><table><tbody>${hits.map(([id, a]) => `<tr><td style="width:34%"><b>${cardN(id)}</b></td><td style="width:26%">${bar(a.hits, Math.max(...hits.map(x => x[1].hits)), '#d23a3a')}</td><td>passou ${plural(a.hits, 'vez', 'vezes')}, derrubou ${plural(a.kos, 'servidor', 'servidores')}</td></tr>`).join('')}</tbody></table>` : ''}
+${defs.length ? `<h2>Defesas que mais protegeram</h2><table><tbody>${defs.map(([id, f]) => `<tr><td style="width:34%"><b>${cardN(id)}</b></td><td style="width:26%">${bar(f.blocks, defs[0][1].blocks, '#2f57d6')}</td><td>travou ${plural(f.blocks, 'ataque', 'ataques')}</td></tr>`).join('')}</tbody></table>` : ''}
+${errs ? `<h2>Erros de conceito mais frequentes</h2><ul>${errs}</ul>` : ''}
+${R.focus && R.focus.a.hits ? `<h2>A rever na próxima aula</h2><div class="f"><b>${cardN(R.focus.id)}.</b> ${CARD[R.focus.id].note} ${R.focus.ctr.length ? `Trava-se com: ${R.focus.ctr.map(cardN).join(', ')}.` : 'Nenhuma defesa o trava: vale a pena falar de resiliência.'}</div>` : ''}
+<footer>Gerado no computador do professor a partir dos ficheiros dos alunos.${o.anon ? ' Nomes substituídos por números.' : ' Contém nomes ou alcunhas: não publicar sem autorização.'}</footer></body></html>`;
+  }
+  function openReport(list, download) {
+    const o = { anon: store.get('dfw_rep_anon', true), turma: store.get('dfw_turma', '') };
+    $('repBody').innerHTML = `<div class="rbar"><h2>Relatório da aula</h2><label class="field">Turma<input id="rTurma" maxlength="24" value="${esc(o.turma)}" placeholder="ex.: 10.º B"></label><label class="chk"><input type="checkbox" id="rAnon" ${o.anon ? 'checked' : ''}> Ocultar nomes</label><button class="btn pri sm" id="rPrint">Imprimir / PDF</button><button class="btn sm" id="rSave">Guardar HTML</button><button class="btn sm" data-close>Fechar</button></div><iframe id="rFrame" title="Pré-visualização do relatório"></iframe>`;
+    const draw = () => { $('rFrame').srcdoc = buildReport(list, o); }; draw();
+    $('rTurma').oninput = e => { o.turma = e.target.value.trim(); store.set('dfw_turma', o.turma); clearTimeout(openReport.t); openReport.t = setTimeout(draw, 350); };
+    $('rAnon').onchange = e => { o.anon = e.target.checked; store.set('dfw_rep_anon', o.anon); draw(); };
+    $('rPrint').onclick = () => { const w = $('rFrame').contentWindow; w.focus(); w.print(); };
+    $('rSave').onclick = () => { const ok = download(`relatorio-aula-${new Date().toISOString().slice(0, 10)}.html`, buildReport(list, o), 'text/html'); $('rSave').textContent = ok ? 'Guardado' : 'Não foi possível guardar'; };
+    openScreen('report');
+  }
+
+  // ---------- pódio para projetar ----------
+  let src = null;
+  function openPodium(list) {
+    const R = analyse(list), T = missionTable(list), g = goalState(R, T);
+    const S = {};
+    if (R.students.length) S.duelos = ['Duelos', standings(R).map(s => ({ name: s.name, v: s.pts, u: s.pts === 1 ? 'ponto' : 'pontos', k: [s.pts, s.blk, s.errs].join() }))];
+    if (Tour.active) { const t = Tour.table().filter(s => s.j); if (t.length) S.torneio = ['Torneio', t.map(s => ({ name: s.name, v: s.pts, u: s.pts === 1 ? 'ponto' : 'pontos', k: [s.pts, s.sv, s.bl].join() }))]; }
+    if (T.rows.length) S.estrelas = ['Desafios', T.rows.map(s => ({ name: s.name, v: s.total, u: s.total === 1 ? 'estrela' : 'estrelas', k: String(s.total) }))];
+    if (!S[src]) src = S.torneio ? 'torneio' : Object.keys(S)[0];
+    const rows = src ? S[src][1] : []; rows.forEach((r, i) => { r.pos = i && rows[i - 1].k === r.k ? rows[i - 1].pos : i + 1; });
+    const top = rows.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
+    $('podBody').innerHTML = `<header><h2>Pódio da aula</h2><div class="lv">${Object.entries(S).map(([k, [l]]) => `<button class="btn sm ${k === src ? 'on' : ''}" data-s="${k}">${l}</button>`).join('')}</div><button class="btn sm" id="podFull">Ecrã inteiro</button><button class="btn sm" id="podX">Fechar</button></header>
+      ${top.length ? `<div class="pods">${order.map(i => `<div class="pod p${top[i].pos}" style="--d:${[1.5, .8, .1][i]}s"><b>${esc(top[i].name)}</b><span>${top[i].v} ${top[i].u}</span><i>${top[i].pos}</i></div>`).join('')}</div>` : '<p class="lead">Ainda não há resultados para mostrar neste filtro.</p>'}
+      ${g ? `<div class="podgoal"><small>Desafio da turma</small>${goalBar(g)}</div>` : ''}
+      <div class="awards">${awards(R, T).map(([ic, t, n, d]) => `<div>${svg(ic)}<p><small>${t}</small><b>${esc(n)}</b><span>${d}</span></p></div>`).join('')}</div>`;
+    $('podBody').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; openPodium(list); });
+    $('podX').onclick = () => { closeScreen('podium'); if (document.fullscreenElement) document.exitFullscreen?.(); };
+    $('podFull').onclick = () => document.documentElement.requestFullscreen?.().catch(() => { });
+    openScreen('podium'); if (top.length) Snd.play('win');
+  }
+  return { missionTable, standings, awards, goalState, tabHTML, bindTab, buildReport, openReport, openPodium };
+})();
+
+
+// ---------------- desafios: lista, briefing, guião do atacante e resultado ----------------
+const Missions = (() => {
+  const KEY = 'dfw_missions_v1';
+  const who = () => norm(G.myName || 'Tu');
+  const prog = () => { const a = store.get(KEY, {}); return a && typeof a === 'object' ? a : {}; };
+  const mine = () => prog()[who()] || {};
+  const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const total = () => Object.values(mine()).reduce((a, o) => a + (o.best || 0), 0);
+  const next = () => { const p = mine(); return MISSIONS.find(m => !(p[m.id]?.best)) || MISSIONS.find(m => (p[m.id]?.best || 0) < 3) || null; };
+  function save(id, res) { const a = prog(); const p = a[who()] || (a[who()] = {}); const o = p[id] || (p[id] = { best: 0, tries: 0 }); o.tries++; o.best = Math.max(o.best, res.stars); o.at = Date.now(); store.set(KEY, a); }
+
+  function open() { renderList(); openScreen('missions'); }
+  function renderList() {
+    const p = mine(); const nx = next();
+    $('misBody').innerHTML = `<button class="btn sm x" data-close>Fechar</button>
+    <h2>Desafios</h2><p class="lead">Oito missões curtas contra um atacante que segue um guião. Cada uma treina uma ideia de segurança e todos os alunos recebem as mesmas cartas. Ganha até 3 estrelas: objetivo cumprido, sem erros de conceito e desafio extra.</p>
+    <div class="mtop"><label class="field">Nome ou alcunha<input id="misName" maxlength="24" value="${esc(G.myName)}" placeholder="fica no registo da aula"></label><div class="mtot"><b>${total()}</b><span>de ${MISSIONS.length * 3} estrelas</span></div></div>
+    <div class="mgrid">${MISSIONS.map(m => { const b = p[m.id]?.best || 0; return `<button class="mcard ${b === 3 ? 'full' : ''} ${nx === m ? 'nx' : ''}" data-m="${m.id}"><span class="mn">${m.n}</span><span class="mic">${svg(m.icon)}</span><b>${m.title}</b><small>${m.tema}</small><span class="mst">${starStr(b)}</span>${nx === m ? '<em>Próxima</em>' : m.kind === 'atk' ? '<em class="atk">Ataque</em>' : ''}</button>`; }).join('')}</div>`;
+    $('misName').oninput = e => { G.myName = e.target.value.trim().slice(0, 24); store.set('dfw_name', G.myName); $('myName').value = G.myName; };
+    $('misName').onchange = renderList;
+    $('misBody').querySelectorAll('[data-m]').forEach(b => b.onclick = () => brief(b.dataset.m));
+  }
+  function startNotes(M) {
+    const out = [];
+    for (const [who, cfg] of [['O teu', M.me], ['O', M.op]]) for (const [k, o] of Object.entries(cfg.dev || {})) {
+      const nm = `${who} ${DEVICES[k].name}${who === 'O' ? ' do alvo' : ''}`; const bits = [];
+      if (o.hp != null) bits.push(`tem ${o.hp} de vida`); if (o.comp) bits.push('está comprometido'); if (o.defs) bits.push(`já tem ${o.defs.map(id => CARD[id].name).join(' e ')}`);
+      out.push(`${nm} ${bits.join(', ')}.`);
+    }
+    return out;
+  }
+  function brief(id) {
+    const M = MISSION[id]; const b = mine()[id]?.best || 0; const notes = startNotes(M);
+    $('misBody').innerHTML = `<button class="btn sm x" id="misBack">Voltar</button>
+    <div class="mhead"><span class="mic big">${svg(M.icon)}</span><div><small class="mtag">Missão ${M.n} de ${MISSIONS.length} · ${M.tema}</small><h2>${M.title}</h2></div><span class="mst big">${starStr(b)}</span></div>
+    <p class="mstory">${M.story}</p>
+    <div class="mcols"><div class="pbox"><h3>Relatório de ameaças</h3><ul class="mlist">${M.intel.map(t => `<li>${t}</li>`).join('')}</ul>${notes.length ? `<h3>Situação inicial</h3><ul class="mlist">${notes.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>
+     <div class="pbox"><h3>Como ganhar estrelas</h3><ul class="mgoals"><li><i>★</i>${M.goal.text}</li><li><i>★</i>Nenhum erro de conceito (jogadas que o jogo recusa).</li><li><i>★</i>${M.extra.text}</li></ul>
+     <p class="small mute">${M.rounds} rondas · banda ${M.banda} na ronda 1, +1 por ronda · a tua mão: ${M.me.hand.length} cartas, e compras 1 por ronda a partir da ronda 2.</p></div></div>
+    <p id="misHintTxt" class="mhint hidden"><b>Dica:</b> ${M.hint}</p>
+    <div class="acts"><button class="btn" id="misHint">Ver uma dica</button><span style="flex:1"></span><button class="btn pri" id="misGo">Começar missão</button></div>`;
+    $('misBack').onclick = renderList;
+    $('misHint').onclick = () => { $('misHintTxt').classList.remove('hidden'); $('misHint').disabled = true; };
+    $('misGo').onclick = () => start(id);
+    if (!$('missions').classList.contains('hidden')) return; openScreen('missions');
+  }
+  function start(id) { const M = MISSION[id]; closeScreen('missions'); startGame({ mode: 'cpu', mission: id, names: [G.myName || 'Tu', M.op.name] }); }
+
+  // estado da missão em curso (criado em startGame)
+  const begin = id => ({ M: MISSION[id], evs: [], imp: [], errs: 0, barKey: '' });
+  function track(ev) { if (G.mission && ev) { ev.round = G.S.round; G.mission.evs.push(ev); } }
+  function bar() {
+    const el = $('missionBar'); if (!G.mission || !G.S || $('hud').classList.contains('hidden')) { el.classList.add('hidden'); return; }
+    const M = G.mission.M; const key = M.id + G.S.round; el.classList.remove('hidden'); if (G.mission.barKey === key) return; G.mission.barKey = key;
+    el.innerHTML = `<span class="mi">${M.n}</span><div><b>${M.title} · ronda ${G.S.round} de ${M.rounds}</b><span>★ ${M.goal.text} · ★ extra: ${M.extra.text}</span></div><button class="btn sm" id="misTip">Dica</button>`;
+    $('misTip').onclick = () => toast('info', 'Dica', M.hint, 9000);
+  }
+  async function runScript() {
+    const S = G.S; const M = G.mission.M; G.busy = true; refresh(); await sleep(1000);
+    for (const st of M.op.script[S.round - 1] || []) {
+      if (S.over) break;
+      const r = missionStep(S, st);
+      if (r.impeded) {
+        G.mission.imp.push({ round: S.round, card: r.impeded, alt: r.idx >= 0 ? r.card : null });
+        const why = CARD[r.impeded].needsFoothold ? 'não tem um PC comprometido nem o router em baixo: não tem por onde entrar' : 'não encontrou um alvo válido';
+        toast('good', 'ATAQUE IMPEDIDO', `O atacante queria lançar <b>${CARD[r.impeded].name}</b>, mas ${why}.${r.idx >= 0 ? ` Em vez disso, tentou <b>${CARD[r.card].name}</b>.` : ''}`, 6500);
+        addLog(S, 1, `${CARD[r.impeded].name} impedido: o atacante ${why}.`, 'block'); refresh(); await sleep(1100);
+      }
+      if (r.idx < 0) continue;
+      const ev = playCard(S, 1, r.idx, r.dev); Log.play(S, ev); track(ev); refresh(); if (ev) await fx(ev); await sleep(350);
+    }
+    S.players[1].hand = []; G.busy = false;
+    if (S.over) { refresh(); return finish(); }
+    endTurn(S); nextTurn();
+  }
+  function finish() {
+    const S = G.S; const X = G.mission; const M = X.M; G.busy = true; refresh();
+    const res = missionEval(S, M, X.evs, X.errs);
+    const rec = Log.finish(S, { mis: { id: M.id, stars: res.stars, goal: res.goal, clean: res.clean, extra: res.extra, errs: X.errs } }); G.lastRec = rec;
+    save(M.id, res); Snd.play(res.goal ? 'win' : 'lose');
+    setTimeout(() => { $('endBody').innerHTML = endHTML(S, M, res); openScreen('end'); bindEnd(M); }, G.fast ? 0 : 1300);
+  }
+  function endHTML(S, M, r) {
+    const atkMode = M.kind === 'atk';
+    const evs = G.mission.evs.filter(e => e.kind === 'attack' && e.pi === (atkMode ? 0 : 1));
+    const items = evs.map(e => ({ round: e.round, html: `<b>${CARD[e.card].name}</b> no ${DEVICES[e.dev].name}${atkMode ? ' do alvo' : ''} → ${e.blocked ? `<span class="${atkMode ? 'bad' : 'ok'}">travado por ${CARD[e.by].name}${e.byDev !== e.dev ? ` (no ${DEVICES[e.byDev].name})` : ''}</span>` : `<span class="${atkMode ? 'ok' : 'bad'}">passou: −${e.dmg + (e.spill || 0)}${e.compromised ? ', PC comprometido' : ''}${e.down.length ? ', ' + e.down.map(d => DEVICES[d].name).join(' e ') + ' em baixo' : ''}</span>`}`, tone: e.blocked !== atkMode ? 'good' : 'bad' }));
+    if (!atkMode) for (const i of G.mission.imp) items.push({ round: i.round, html: `<b>${CARD[i.card].name}</b> → <span class="ok">impedido: o atacante não tinha por onde entrar</span>`, tone: 'good' });
+    items.sort((a, b) => a.round - b.round);
+    const st = [[r.goal, 'Objetivo', M.goal.text], [r.clean && r.goal, 'Sem erros', r.clean ? 'Nenhuma jogada recusada.' : `${G.mission.errs} ${G.mission.errs === 1 ? 'jogada recusada' : 'jogadas recusadas'} pelo jogo.`], [r.extra && r.goal, 'Extra', M.extra.text]];
+    const nx = MISSIONS[M.n];
+    return `<div class="mres ${r.goal ? 'ok' : 'ko'}"><div class="mbig">${st.map(([on]) => `<i class="${on ? 'on' : ''}">★</i>`).join('')}</div>
+      <div><small class="mtag">Missão ${M.n} · ${M.tema}</small><h2>${r.goal ? (r.stars === 3 ? 'Missão perfeita!' : 'Missão cumprida!') : r.lost ? 'O servidor caiu' : 'Missão falhada'}</h2><p class="lead">${M.title}${r.goal ? '' : ' — tenta outra vez: a mão é sempre a mesma.'}</p></div></div>
+    <div class="mstars">${st.map(([on, t, d], i) => `<div class="${on ? 'on' : ''}"><i>★</i><b>${t}</b><span>${i === 1 || on ? d : r.goal ? 'Falhou: ' + d : d}</span></div>`).join('')}</div>
+    <h3>${atkMode ? 'Os teus ataques' : 'O que o atacante tentou'}</h3><ul class="tl">${items.map(i => `<li class="${i.tone}"><span>Ronda ${i.round}</span><div>${i.html}</div></li>`).join('') || '<li><span>—</span>Nenhum ataque.</li>'}</ul>
+    <div class="mlearn"><h3>Porque resulta</h3><p>${M.learn}</p><p class="small"><b>Na vida real:</b> ${M.real}</p>${r.goal ? '' : `<p class="mhint"><b>Dica:</b> ${M.hint}</p>`}</div>
+    <div class="acts"><button class="btn ${r.stars === 3 ? '' : 'pri'}" id="mAgain">Tentar outra vez</button>${nx ? `<button class="btn ${r.stars === 3 ? 'pri' : ''}" id="mNext">Missão ${nx.n}: ${nx.title}</button>` : ''}<button class="btn" id="mList">Todas as missões</button><button class="btn" id="mMenu">Menu</button></div>`;
+  }
+  function bindEnd(M) {
+    $('mAgain').onclick = () => startGame(G.last);
+    if ($('mNext')) $('mNext').onclick = () => { toMenu(); brief(MISSIONS[M.n].id); };
+    $('mList').onclick = () => { toMenu(); open(); };
+    $('mMenu').onclick = toMenu;
+  }
+  return { open, brief, begin, track, bar, runScript, finish, total, prog };
 })();
 
 // ---------------- arranque ----------------

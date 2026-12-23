@@ -14,7 +14,8 @@ Jogo de cartas educativo sobre **segurança de redes**, para o browser. Cada jog
 ## O que tem
 
 - Demonstração automática na primeira abertura, que pode ser vista de novo no menu.
-- 21 cartas: 10 defesas, 10 ataques e 1 ação.
+- 22 cartas: 10 defesas, 11 ataques e 1 ação. As cartas arrastam-se até ao equipamento.
+- **Desafios:** oito missões curtas, com mão fixa e até 3 estrelas cada.
 - Dois formatos de duelo: **Normal** (8 rondas, cerca de 15 minutos) e **Aula** (5 rondas, cerca de 7 minutos, para torneios numa aula).
 - Três modos de jogo:
   - contra o computador, em três níveis;
@@ -36,6 +37,14 @@ O painel mostra:
 - as defesas-chave de cada aluno, da primeira para a segunda metade dos seus duelos;
 - os erros de conceito e um foco sugerido para a aula seguinte.
 
+## Resultados
+
+- **Desafio da turma:** uma meta comum (por exemplo, 60 estrelas), com barra de progresso.
+- **Relatório da aula:** para imprimir, guardar em PDF ou em HTML. Abre com os nomes ocultos.
+- **Pódio:** para projetar na sala, com os três primeiros e os prémios.
+
+Este repositório é público: não coloquem aqui ficheiros com dados de alunos.
+
 Tudo pode ser exportado em CSV para o Excel. Nada é enviado para a Internet. Usem alcunhas ou números de aluno.
 
 ## Ficheiros
@@ -44,6 +53,7 @@ Tudo pode ser exportado em CSV para o Excel. Nada é enviado para a Internet. Us
 |---|---|
 | `index.html` | O jogo completo num só ficheiro (com o three.js r187 incluído) |
 | `Manual-Duelo-de-Firewalls.pdf` | Regras, catálogo de cartas, matriz ataque × defesa, guia do professor e documentação técnica |
+| `Kit-de-apoio.pdf` | Guias rápidos do aluno e do professor, fichas das missões, soluções, folha de estrelas, matriz e cartas para recortar |
 | `captura.jpg` | Captura do tabuleiro |
 
 ## Alterar as cartas
