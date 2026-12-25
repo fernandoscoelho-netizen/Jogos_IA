@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ilha dos Blocos: jogo 3D com 20 desafios de HTML, CSS, Flexbox e JavaScript para reconstruir uma ilha.">
+<title>Ilha dos Blocos</title>
+<meta name="claude:search" content="Jogo educativo em português com 20 desafios sobre HTML, CSS, Flexbox e JavaScript inicial. Começa com uma história animada; depois o jogador responde, ordena, caça erros e completa código numa janela translúcida, e cada resposta certa monta uma construção numa ilha 3D realista que se pode explorar a pé. Tem duas tentativas por desafio, explicação para cada erro, som e um relatório para o professor. Também se pode chamar quiz de programação ou jogo de aventura.">
+<link rel="stylesheet" href="lib/bootstrap.min.css">
+<link rel="preload" href="lib/recursive.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<style>
+/* Recursive: uma só fonte variável. MONO leva a letra de texto a código, CASL torna-a mais solta. */
+@font-face{font-family:Recursive;src:url(lib/recursive.woff2) format("woff2");font-weight:300 1000;font-display:swap}
+@property --mono{syntax:"<number>";inherits:true;initial-value:0}@property --casl{syntax:"<number>";inherits:true;initial-value:0}
+body{letter-spacing:-.014em}code,.ed,.lin,.rotulo,.escolhas .btn,.falta,pre{letter-spacing:0}
+*,::before,::after{font-variation-settings:"MONO" var(--mono),"CASL" var(--casl),"CRSV" .5}
+:root{--casl:.15}code,.ed,.lin,.rotulo,.escolhas .btn,.falta,.falta input,.list-group code,kbd,pre{--mono:1;--casl:0}
+.legenda p,#rTxt{--casl:.45}h1,h2,.modal-title,.titulo p{--casl:1}
+/* Os títulos nascem como código e assentam em letra de cartaz */
+@keyframes codigo{from{--mono:1;--casl:0;font-weight:320;opacity:.35}}.titulo p,.modal.show #iT,.hud h1{animation:codigo 1.5s .25s cubic-bezier(.3,.7,.2,1) both}.enun{text-wrap:pretty}#painel h2.novo{animation:codigo .8s cubic-bezier(.3,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){.titulo p,.modal.show #iT,.hud h1,#painel h2.novo{animation:none}}
+@media(max-width:480px){.hud{column-gap:.4rem!important}.hud .btn{--bs-btn-padding-x:.6rem;font-size:.92rem}.conta .progress{display:none}}
+/* Vidro fumado sobre a ilha. A tinta do vidro é escura o suficiente para o texto se ler
+   mesmo com céu branco por trás (contraste mínimo 4,5:1). */
+:root,[data-bs-theme=dark]{color-scheme:dark;--vidro:rgba(12,24,31,.76);--vidro2:rgba(12,24,31,.88);--desf:blur(16px) saturate(1.3);--fio:rgba(255,255,255,.17);--tinta:#f4f8f9;--tinta2:#c6d1d7;--ceu:#9fd8f0;--certo:#8fe0b0;--erro:#ffb39d;--bs-primary:#9fd8f0;--bs-primary-rgb:159,216,240;--bs-body-font-family:Recursive,system-ui,-apple-system,"Segoe UI",sans-serif;--bs-font-monospace:Recursive,ui-monospace,Consolas,monospace;--bs-body-color:var(--tinta);--bs-body-color-rgb:244,248,249;--bs-body-bg:#12242d;--bs-secondary-color:var(--tinta2);--bs-tertiary-bg:rgba(255,255,255,.07);--bs-border-color:var(--fio);--bs-border-radius:.6rem;--bs-focus-ring-color:rgba(159,216,240,.45);--ph:0px}
+.solido{--vidro:#13242d;--vidro2:#13242d;--desf:none}.semdesf{--vidro:rgba(12,24,31,.88);--desf:none}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--vidro:#13242d;--vidro2:#13242d;--desf:none}}
+.vidro,.desafio,.barra,.radio,.btn-vidro,.dropdown-menu,.modal-content{background:var(--vidro);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);border:1px solid var(--fio);color:var(--tinta)}
+.text-secondary{color:var(--tinta2)!important}
+html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;line-height:1.5}
+[hidden]{display:none!important}h1,h2,h3{letter-spacing:-.02em}
+.btn{--bs-btn-font-weight:600;--bs-btn-border-radius:.6rem;min-height:44px}.btn-sm{min-height:36px}
+.btn-primary{--bs-btn-bg:#f6fafb;--bs-btn-color:#10222b;--bs-btn-border-color:#f6fafb;--bs-btn-hover-bg:#fff;--bs-btn-hover-color:#10222b;--bs-btn-hover-border-color:#fff;--bs-btn-active-bg:#d8e6ec;--bs-btn-active-color:#10222b;--bs-btn-active-border-color:#d8e6ec;--bs-btn-disabled-bg:rgba(255,255,255,.16);--bs-btn-disabled-color:#c6d1d7;--bs-btn-disabled-border-color:transparent;--bs-btn-disabled-opacity:1}
+.btn-outline-primary{--bs-btn-color:var(--tinta);--bs-btn-border-color:rgba(255,255,255,.34);--bs-btn-hover-bg:rgba(255,255,255,.14);--bs-btn-hover-color:#fff;--bs-btn-hover-border-color:#fff;--bs-btn-active-bg:var(--ceu);--bs-btn-active-color:#10222b;--bs-btn-active-border-color:var(--ceu)}
+.btn-escolhido{--bs-btn-bg:var(--ceu);--bs-btn-color:#0d2029;--bs-btn-border-color:var(--ceu);--bs-btn-hover-bg:#b9e4f6;--bs-btn-hover-color:#0d2029;--bs-btn-hover-border-color:#b9e4f6;--bs-btn-disabled-bg:var(--ceu);--bs-btn-disabled-color:#0d2029;--bs-btn-disabled-border-color:var(--ceu)}
+.btn-vidro{--bs-btn-color:#fff;--bs-btn-border-color:var(--fio);--bs-btn-hover-color:#fff;--bs-btn-hover-border-color:rgba(255,255,255,.5);--bs-btn-active-color:#fff;--bs-btn-active-border-color:#fff}.btn-vidro:hover,.btn-vidro.show{background:var(--vidro2)}
+.form-check-input:checked{background-color:#4aa3c7;border-color:#4aa3c7}.form-control,.form-select{background-color:rgba(0,0,0,.34);border-color:rgba(255,255,255,.34)}.form-control:focus,.form-select:focus,.form-check-input:focus{background-color:rgba(0,0,0,.5);border-color:var(--ceu);box-shadow:0 0 0 .2rem var(--bs-focus-ring-color)}
+.form-select option{background:#13242d;color:#fff}.dropdown-menu{background:var(--vidro2);--bs-dropdown-link-active-bg:var(--ceu);--bs-dropdown-link-active-color:#0d2029;--bs-dropdown-link-hover-bg:rgba(255,255,255,.12);--bs-dropdown-item-padding-y:.55rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#mundo{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#8fb0c9,#e3d6c2 58%,#2b5f7c 58%,#123a52)}
+#mundo canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}#mundo canvas:active{cursor:grabbing}
+#mundo.parada{background:url(tex/reserva.jpg) 40% 60%/cover}
+.etiq{position:absolute;left:0;top:0;z-index:3;background:var(--vidro2);border:1px solid var(--fio);color:#fff;border-radius:.5rem;padding:.3rem .75rem;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #0004}.etiq::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(12,24,31,.88)}
+.rotulo{position:absolute;left:0;top:0;z-index:6;background:var(--vidro2);border:1px solid var(--fio);color:#fff;border-radius:.6rem;padding:.6rem 1rem;font:500 clamp(14px,1.5vw,19px)/1.4 var(--bs-font-monospace);white-space:nowrap;box-shadow:0 10px 34px #0006;pointer-events:none;animation:surge .7s .5s both}.rotulo::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:34px;background:#fff}
+.carga{position:absolute;inset:auto 0 12%;z-index:2;color:#fff;text-align:center;font-weight:600;text-shadow:0 1px 6px #0008}.carga .progress{width:min(300px,70%);height:8px;margin:.6rem auto 0;--bs-progress-bg:#ffffff55;--bs-progress-bar-bg:#fff}
+.hud{position:fixed;z-index:5;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem .9rem 2.6rem;background:linear-gradient(#0a141c8c,#0a141c00);pointer-events:none;transition:opacity .5s}.hud>*{pointer-events:auto}
+.hud h1{font-size:clamp(1.25rem,2.2vw,1.95rem);font-weight:900;color:#fff;margin:0 auto 0 0;text-shadow:0 1px 8px #0007;pointer-events:none}
+.conta{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009}.conta .progress{width:clamp(44px,8vw,120px);height:8px;--bs-progress-bg:#ffffff4d;--bs-progress-bar-bg:#fff}
+@media(max-width:560px){.hud h1{width:100%}.conta{margin-right:auto}}
+@keyframes surge{from{opacity:0;translate:0 12px}}
+</style>
+<div id="mundo">
+  <div class="etiq" id="etiq" hidden></div><div class="rotulo" id="rotulo" hidden></div>
+  <div class="carga" id="carga" role="status">A carregar a ilha<div class="progress"><div class="progress-bar" id="cargaB" style="width:0"></div></div></div>
+</div>
+<header class="hud" id="hud">
+  <h1>Ilha dos Blocos</h1>
+  <div class="conta" id="contaB"><span id="conta">0 de 20</span><div class="progress" aria-hidden="true"><div class="progress-bar" id="fio" style="width:0"></div></div></div>
+  <button class="btn btn-vidro" type="button" id="bSom" aria-pressed="false">Ligar som</button>
+  <div class="dropdown" id="dCam" hidden><button class="btn btn-vidro dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Câmara</button><ul class="dropdown-menu dropdown-menu-end shadow" id="cams"></ul></div>
+  <div class="dropdown" id="dMenu" hidden><button class="btn btn-vidro dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Menu</button><ul class="dropdown-menu dropdown-menu-end shadow">
+    <li><button class="dropdown-item" type="button" id="verRel">Relatório</button></li><li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#mDef">Som e imagem</button></li><li><button class="dropdown-item" type="button" id="verHist">Ver a história</button></li><li><hr class="dropdown-divider"></li><li><button class="dropdown-item " type="button" data-bs-toggle="modal" data-bs-target="#mRec">Novo jogo</button></li></ul></div>
+</header>
+
+<style>
+.radio{display:flex;gap:.8rem;align-items:flex-start;position:fixed;z-index:6;left:.9rem;top:4.6rem;width:min(440px,calc(100vw - 1.8rem));border-radius:.8rem;box-shadow:0 10px 30px #0005;padding:.75rem 1rem;animation:surge .4s both}.radio img{border-radius:.6rem;flex:none}.radio svg path{animation:onda 1s infinite alternate ease-in-out;transform-origin:center}@keyframes onda{from{transform:scaleY(.35)}}
+.base{position:fixed;z-index:4;left:.9rem;bottom:calc(var(--ph) + .9rem);display:flex;flex-wrap:wrap;gap:.5rem;transition:bottom .35s;pointer-events:none}.base>*{pointer-events:auto}
+#pede{animation:surge .3s both}
+.joy{position:fixed;z-index:5;right:1.4rem;bottom:1.6rem;width:124px;height:124px;border-radius:50%;background:#101c2380;border:1px solid #ffffff66;touch-action:none}.joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#fffdf8}@media(hover:hover) and (pointer:fine){.joy{display:none!important}}
+.bandas::before,.bandas::after{content:"";position:fixed;z-index:4;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}.bandas::before{top:0}.bandas::after{bottom:0}
+.titulo{position:fixed;z-index:5;left:1.6rem;top:5.4rem;color:#fff;text-shadow:0 2px 18px #000b;pointer-events:none;animation:surge 1s .15s both}.titulo p{font-size:clamp(2rem,5.6vw,5rem);font-weight:950;letter-spacing:-.03em;line-height:1.05;margin:0}.titulo small{display:block;font-size:clamp(1rem,1.6vw,1.3rem);margin-top:.5rem;font-weight:500}
+/* Cenas filmadas: faixas negras, legenda em baixo, resto da interface fora */
+.legenda{position:fixed;z-index:6;inset:auto 0 0;min-height:15vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1.5rem;align-items:center;padding:.9rem clamp(1rem,4vw,3.5rem) 1.1rem;color:#fff}.legenda p{margin:0;font-size:clamp(1.05rem,1.9vw,1.5rem);line-height:1.4;font-weight:500;max-width:46ch;text-wrap:pretty;animation:surge .6s .25s both}.legenda .passos{display:flex;gap:5px;grid-column:1/-1}.passos i{flex:1;height:4px;border-radius:2px;background:#ffffff40}.passos i.f{background:#fff}.legenda .btns{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.cine .hud,.cine .base,.cine .desafio,.cine .barra,.cine .radio{opacity:0;pointer-events:none;visibility:hidden}.cine .hud>*{pointer-events:none}.cine .bandas::before{height:9vh}.cine .bandas::after{height:max(15vh,var(--leg,0px))}
+@media(max-width:620px){.legenda{grid-template-columns:minmax(0,1fr)}.legenda .btns{justify-content:flex-start}}
+</style>
+<div class="radio" id="radio" role="status" hidden><img src="pessoas/retrato_g.jpg" alt="" width="64" height="64"><div class="flex-fill"><div class="d-flex align-items-center gap-2 mb-1"><strong>Graça, faroleira</strong><svg class="me-auto" width="22" height="14" viewBox="0 0 22 14" aria-hidden="true" style="color:var(--ceu)"><path d="M1 5v4M5 2v10M9 4v6M13 1v12M17 4v6M21 6v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><button type="button" class="btn-close" id="rFecha" aria-label="Fechar mensagem"></button></div><p class="mb-0" id="rTxt"></p></div></div>
+<div class="base"><button type="button" class="btn btn-primary btn-lg shadow" id="pede" hidden></button><button type="button" class="btn btn-vidro" id="bExp" hidden>Explorar a pé</button></div>
+<div class="joy" id="joy" hidden aria-label="Comando para andar"><i></i></div>
+<div class="bandas" aria-hidden="true"></div>
+<div class="titulo" id="tit" hidden><p id="titA"></p><small id="titB"></small></div>
+<div class="legenda" id="legenda" hidden><p id="legT" role="status"></p><div class="btns"><button type="button" class="btn btn-outline-light" id="legS">Seguinte</button><button type="button" class="btn btn-link text-white" id="legF">Saltar</button></div><div class="passos" id="legP" aria-hidden="true"></div></div>
+
+<style>
+/* Janela do desafio: cabeçalho e rodapé fixos, só o meio desliza */
+.desafio{position:fixed;z-index:4;left:50%;bottom:.6rem;translate:-50% 0;width:min(860px,calc(100vw - 1.2rem));max-height:min(60dvh,600px);border-radius:1.1rem;box-shadow:0 18px 60px #0006;overflow:hidden;display:flex;flex-direction:column;transition:translate .45s cubic-bezier(.3,.8,.2,1),opacity .3s,visibility .45s}
+@media(min-width:1100px){.desafio{left:auto;right:1rem;bottom:1rem;translate:0 0;width:clamp(440px,36vw,540px);max-height:calc(100dvh - 5.9rem)}}
+.so .desafio{translate:-50% 60px;opacity:0;visibility:hidden}@media(min-width:1100px){.so .desafio{translate:0 60px}}
+.zonas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:.2rem;padding:.45rem .5rem;border-bottom:1px solid var(--fio);flex:none}
+.z{border:0;background:none;border-radius:.6rem;padding:.3rem .3rem .4rem;color:var(--tinta);font-weight:600;font-size:.93rem;line-height:1.2;min-height:44px}.z:hover{background:rgba(255,255,255,.1)}.z[aria-current=true]{background:rgba(255,255,255,.17);font-weight:700}
+.pts{display:flex;gap:3px;justify-content:center;margin-top:.35rem}.pts i{width:14%;max-width:15px;min-width:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}.pts i.f{background:var(--certo)}.pts i.r{background:var(--erro)}.pts i.a{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+/* Barra de jogo: o que fica quando a janela está fechada */
+.barra{position:fixed;z-index:4;left:50%;bottom:.9rem;translate:-50% 0;display:flex;align-items:center;gap:.9rem;border-radius:1rem;padding:.5rem .55rem .5rem 1.1rem;box-shadow:0 10px 34px #0005;max-width:calc(100vw - 1.2rem);animation:surge .35s both}.barra .pts{width:92px;margin:0;justify-content:flex-start}.barra .pts i{width:15px}.barra strong{display:block;line-height:1.2;font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.barra small{color:var(--tinta2);display:block;white-space:nowrap;margin-bottom:.25rem}
+@media(min-width:1100px){.barra{left:auto;right:1rem;translate:0 0}}
+/* Depois de acertar, a janela encolhe para se ver a obra */
+.ganhou .so-duvida{display:none}.ganhou .meio:not(.tem){display:none}
+.meio{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:1rem 1.15rem 1.1rem;container-type:inline-size}
+.meio h2{font-size:1.5rem;font-weight:900;margin:0}.enun{font-size:1.07rem;margin:.3rem 0 0;max-width:60ch}.meio p code,.pe p code{color:#ffd9a8;background:rgba(0,0,0,.34);border-radius:.3rem;padding:.08em .35em;font-size:.92em}
+.duas{display:grid;gap:1rem;margin-top:.9rem}@container(min-width:600px){.duas.d{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1.3rem}}
+.rot{font-weight:700;font-size:.95rem;margin:0 0 .4rem}.duas>div>.rot:not(:first-child){margin-top:.9rem}
+.pe{flex:none;border-top:1px solid var(--fio);padding:.7rem 1.1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}.pe>div{flex:1 1 220px;min-width:0}.pe p{margin:0}.pe .btn{flex:none;margin-left:auto}
+.pe.sim{background:rgba(24,98,62,.72);border-color:rgba(143,224,176,.5)}.pe.nao{background:rgba(120,42,24,.72);border-color:rgba(255,179,157,.5)}.pe h3{font-size:1.15rem;font-weight:800;margin:0 0 .1rem;color:#c9f5d9;display:flex;gap:.5rem;align-items:center}.pe.nao h3{color:#ffd3c5}
+.pe.sim,.pe.nao{animation:entra .35s both}@keyframes entra{from{translate:0 14px;opacity:0}}.pe path{stroke-dasharray:40;animation:risca .5s .15s both}@keyframes risca{from{stroke-dashoffset:40}}
+/* Código */
+.ed{background:rgba(0,0,0,.36);border:1px solid var(--fio);border-radius:.6rem;padding:.6rem 0;overflow-x:auto;font:.95rem/1.62 var(--bs-font-monospace)}.ed div{display:grid;grid-template-columns:2.4rem minmax(max-content,1fr);padding-right:1rem;white-space:pre}.ed s,.lin s{text-decoration:none;color:#b4c1c8;text-align:right;padding-right:.8rem;user-select:none}
+.t{color:#9fd8f0}.a{color:#ffd9a8}.v{color:#ffc3ac}.p{color:#9fd8f0}.n{color:#e6c6f7}.k{color:#e6c6f7;font-weight:600}.f{color:#b5ecc8;font-weight:600}.x{color:#c6d1d7}
+.list-group{--bs-list-group-bg:rgba(255,255,255,.07);--bs-list-group-color:var(--tinta);--bs-list-group-border-color:rgba(255,255,255,.26);--bs-list-group-action-hover-bg:rgba(255,255,255,.15);--bs-list-group-action-hover-color:#fff;--bs-list-group-active-bg:rgba(120,200,232,.32);--bs-list-group-active-color:#fff;--bs-list-group-active-border-color:var(--ceu);--bs-list-group-item-padding-y:.65rem;gap:.4rem}.list-group-item{border-radius:.6rem!important;border-width:1.5px!important;display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:500}.list-group-item code{color:inherit;font-size:1rem;overflow-wrap:anywhere}
+.bola{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}[aria-pressed=true]>.bola{border:6px solid #fff}
+.op.sim,.vis.sim{border-color:var(--certo)!important;background:rgba(24,98,62,.6)!important;color:#fff}.op.nao,.vis.nao{border-color:var(--erro)!important;background:rgba(120,42,24,.6)!important;color:#fff}.op:disabled:not(.sim):not(.nao),.vis:disabled:not(.sim):not(.nao){opacity:.6}
+.vis{width:100%;height:100%;padding:0;overflow:hidden;border:1.5px solid rgba(255,255,255,.26);border-radius:.7rem;background:rgba(255,255,255,.07);text-align:left;font-weight:600;font-size:.95rem;color:inherit}.vis:hover:enabled{border-color:#fff}.vis[aria-pressed=true]{border-color:var(--ceu);box-shadow:0 0 0 2px var(--ceu);background:rgba(120,200,232,.25)}.vis>span{display:block;padding:.45rem .7rem .55rem;line-height:1.3}.vis .pag{border:0;border-radius:0}.vis .cais,.vis .lote{height:94px}.vis{display:flex;flex-direction:column}.vis .pag{width:100%}.vis .pag>small{display:none}#painel .duas>*{min-width:0}#painel .ed{max-width:100%}
+.linhas{border:1px solid var(--fio);border-radius:.6rem;overflow:hidden;background:rgba(0,0,0,.36)}.linhas>p{margin:0;padding:.8rem 1rem;color:var(--tinta2)}
+.lin{display:grid;grid-template-columns:2.2rem minmax(0,1fr);width:100%;min-height:42px;align-items:center;padding:.35rem .9rem .35rem 0;border:0;background:none;text-align:left;font:.95rem/1.5 var(--bs-font-monospace);white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}.lin:hover:enabled{background:rgba(255,255,255,.12)}.lin[aria-pressed=true]{background:rgba(120,200,232,.32)}.lin.sim{background:rgba(24,98,62,.75)}.lin.nao{background:rgba(120,42,24,.75)}
+.solta .lin{display:block;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.26);border-radius:.6rem;padding:.5rem .9rem;margin-bottom:.4rem}.solta .lin:hover:enabled{border-color:#fff;background:rgba(255,255,255,.17)}
+.liga{display:grid;gap:.35rem;margin-bottom:.7rem}.liga code{color:var(--ceu);font-size:.98rem;font-weight:600;overflow-wrap:anywhere}@container(min-width:440px){.liga{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:1rem}}
+.quatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}@container(min-width:600px){.quatro{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.escolhas{display:flex;flex-wrap:wrap;gap:.35rem}.escolhas .btn{font-family:var(--bs-font-monospace);font-weight:500;font-size:.92rem;padding:.4rem .75rem}.escolhas .btn:disabled{opacity:.75}
+.falta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;white-space:pre-wrap;padding:1rem}.falta input{width:11em;font-family:var(--bs-font-monospace)}
+.pag{background:#fff;color:#1d2b33;border:1px solid var(--fio);border-radius:.6rem;overflow:hidden}.pag>small{display:block;background:#ece6d8;color:#4b545a;font-size:.82rem;font-weight:500;padding:.25rem .7rem}
+.cais{height:112px;padding:6px;background:url(tex/mar_cima.jpg) 0 0/300px}.cais i{display:grid;place-items:center;width:28px;background:var(--bote,#c9a57c) center/100% 100% no-repeat;font:700 13px/1 Recursive,sans-serif;color:#fff}.cais i::before{content:attr(data-n);background:#101c23d9;border-radius:9px;min-width:18px;padding:3px 0;text-align:center}.cais i:nth-child(1){height:40px}.cais i:nth-child(2){height:53px;width:32px}.cais i:nth-child(3){height:46px;width:30px}
+.lote{height:112px;display:grid;place-items:center}.lote>div{display:flow-root;width:fit-content;outline:1px dashed #b06a1c;background:repeating-linear-gradient(45deg,#f6c08f 0 5px,#f9d3b0 5px 10px)}.lote b{display:block;background:#1b6b8c;color:#fff;border-color:#c2532f;line-height:1.35;font-weight:600}
+.modal{--bs-modal-border-radius:1.1rem;--bs-modal-header-border-color:var(--fio);--bs-modal-footer-border-color:var(--fio)}.modal-content{background:var(--vidro2)}.modal-backdrop{--bs-backdrop-opacity:.22}.modal-title{font-weight:900}.quem{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.quem label{display:flex;align-items:center;gap:.7rem;padding:.45rem .8rem .45rem .45rem;border:1.5px solid rgba(255,255,255,.26);border-radius:.8rem;background:rgba(255,255,255,.07);font-weight:600;cursor:pointer}.quem img{width:56px;height:56px;border-radius:.55rem;object-fit:cover}.quem input:checked+label{border-color:var(--ceu);box-shadow:0 0 0 2px var(--ceu);background:rgba(120,200,232,.25)}.quem input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
+.progress-stacked,.rel .progress{height:14px}
+</style>
+<section class="desafio" id="desafio" aria-label="Desafio" hidden>
+  <nav class="zonas" id="zonas" aria-label="Zonas da ilha"></nav>
+  <div class="meio" id="painel" tabindex="-1"></div>
+  <div class="pe" id="pe" aria-live="polite"></div>
+</section>
+<div class="barra" id="mini" hidden><div style="min-width:0"><small id="miniA"></small><strong id="miniB"></strong></div><div class="pts" id="miniP" aria-hidden="true"></div><button type="button" class="btn btn-primary" id="miniR">Responder</button></div>
+
+<div class="modal fade" id="mIni" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="iT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><form class="modal-content" id="fIni"><div class="modal-body p-4">
+  <h2 class="modal-title fs-2 mb-2" id="iT">A noite em que o farol se apagou</h2><p class="fs-5 mb-4">Um temporal desfez a ilha. Reconstrói-a com HTML, CSS, Flexbox e JavaScript.</p>
+  <label class="form-label fw-semibold" for="nome">O teu nome ou número</label><input class="form-control form-control-lg" id="nome" autocomplete="off" maxlength="60" aria-describedby="nA"><div class="form-text mb-3" id="nA">Aparece só no relatório que entregas ao professor.</div>
+  <fieldset class="mb-3"><legend class="form-label fw-semibold fs-6">A tua personagem</legend><div class="quem"><div><input class="visually-hidden" type="radio" name="fig" id="figM" value="m" checked><label for="figM"><img src="pessoas/retrato_m.jpg" alt="">Técnico</label></div><div><input class="visually-hidden" type="radio" name="fig" id="figF" value="f"><label for="figF"><img src="pessoas/retrato_f.jpg" alt="">Técnica</label></div></div></fieldset>
+  <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" role="switch" id="comSom" autocomplete="off"><label class="form-check-label" for="comSom">Jogar com som</label></div>
+  <div class="d-grid gap-2"><button class="btn btn-primary btn-lg" id="bIni">Ver a história e começar</button><button class="btn btn-outline-primary" value="ja">Ir já para os desafios</button></div>
+  <div class="accordion accordion-flush mt-3" id="acc"><div class="accordion-item bg-transparent"><h3 class="accordion-header"><button class="accordion-button collapsed bg-transparent shadow-none px-0 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#como">Como se joga</button></h3><div class="accordion-collapse collapse" id="como"><div class="accordion-body px-0 pt-0"><ul class="mb-0 ps-3"><li>São 20 desafios em quatro zonas, sorteados em cada jogo. Podes começar por qualquer uma.</li><li>Tens duas tentativas. A segunda traz uma versão diferente.</li><li>Quando erras, o jogo explica porquê.</li><li>Não há temporizador, vidas nem classificação.</li></ul></div></div></div></div>
+</div></form></div></div>
+
+<div class="modal fade" id="mRel" tabindex="-1" aria-labelledby="rT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content rel"><div class="modal-header"><h2 class="modal-title fs-4" id="rT">Relatório</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body" id="relC"></div><div class="modal-footer"><button type="button" class="btn btn-outline-primary" id="copia">Copiar resultado</button><button type="button" class="btn btn-outline-primary" id="outro">Jogar outra vez</button><button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="cont">Continuar</button></div></div></div></div>
+
+<div class="modal fade" id="mDef" tabindex="-1" aria-labelledby="dT"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-4" id="dT">Som e imagem</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body">
+  <label class="form-label fw-semibold" for="vAmb">Mar, vento e aves</label><input type="range" class="form-range" id="vAmb" min="0" max="1" step=".05"><label class="form-label fw-semibold" for="vMus">Música</label><input type="range" class="form-range" id="vMus" min="0" max="1" step=".05"><label class="form-label fw-semibold" for="vEfe">Obras e avisos</label><input type="range" class="form-range" id="vEfe" min="0" max="1" step=".05">
+  <label class="form-label fw-semibold" for="qual">Qualidade da imagem</label><select class="form-select" id="qual"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa, para computadores lentos</option></select>
+  <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" role="switch" id="opaco"><label class="form-check-label" for="opaco">Janelas opacas, sem transparência</label></div>
+  <p class="form-text mt-3 mb-0">As respostas ficam só neste navegador. Materiais livres: ambientCG e Poly Haven (CC0); EZ-Tree, three.js e Bootstrap (MIT).</p>
+</div></div></div></div>
+
+<div class="modal fade" id="mRec" tabindex="-1" aria-labelledby="cT"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-body p-4"><h2 class="modal-title fs-4 mb-2" id="cT">Começar um novo jogo?</h2><p>Saem 20 desafios novos. O resultado deste jogo fica no relatório.</p><div class="d-grid gap-2"><button type="button" class="btn btn-primary" id="limpa" data-bs-dismiss="modal">Novo jogo</button><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button></div></div></div></div></div>
+
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script type="module">
+import{criaSom}from'./som.js';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');
+
+/* ---------- Cores do código, como num editor ---------- */
+const REG={html:[[/<!DOCTYPE[^>]*>/y,'x'],[/<\/?[\w-]+/y,'t'],[/\/?>/y,'t'],[/"[^"]*"/y,'v'],[/[\w-]+(?==)/y,'a']],
+css:[[/"[^"]*"|'[^']*'/y,'v'],[/[.#]?[\w-]+(?=[^:;{}]*\{)/y,'f'],[/[\w-]+(?=\s*[:=]\s)/y,'p'],[/\d+(px|fr|%|em)?/y,'n'],[/[a-z][\w-]*/y,'v'],[/[{}:;]/y,'x']],
+js:[[/'[^']*'|"[^"]*"/y,'v'],[/\b(const|let|function|if|else|return)\b/y,'k'],[/\d+/y,'n'],[/[A-Za-z_]\w*(?=\()/y,'f'],[/[A-Za-z_]\w*/y,'a'],[/[{}();.=>]+/y,'x']]};
+function pinta(s,l){let i=0,o='';while(i<s.length){let h;for(const[r,c]of REG[l]){r.lastIndex=i;const m=r.exec(s);if(m){h=`<span class="${c}">${esc(m[0])}</span>`;i+=m[0].length;break}}o+=h||esc(s[i++])}return o}
+const ling=(s,z)=>/^\s*</.test(s)?'html':z<3?'css':'js';
+const editor=(s,z)=>{const l=ling(s,z);return `<div class="ed">${s.split('\n').map((x,i)=>`<div><s>${i+1}</s><span>${pinta(x,l)}</span></div>`).join('')}</div>`};
+/* Pré-visualização numa página, com CSS verdadeiro */
+const mini=(tipo,css)=>`<div class="pag"><small>${tipo==='cais'?'ilha.pt/porto':'ilha.pt/aldeia'}</small>${tipo==='cais'?`<div class="cais" style="${css}"><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i></div>`:`<div class="lote"><div><b style="${css}">Casa</b></div></div>`}</div>`;
+
+/* ---------- Tipos de desafio ----------
+   op  escolher (a 1.ª opção é a certa)     vis prever com imagem (a 1.ª é a certa)
+   ord ordenar linhas                        err caçar a linha errada
+   par ligar causa e efeito                  afi afinar valores para igualar um modelo
+   com completar uma palavra                 v   versões: a 2.ª tentativa usa outra        */
+const CAIXA={
+ padding:['padding:22px','Mais espaço dentro da casa','Isso é o `padding`: o espaço entre o conteúdo e a borda, pintado com a cor da casa.'],
+ margin:['margin:22px','Mais espaço à volta da casa','Isso é a `margin`: o espaço fora da borda, que afasta a casa dos vizinhos.'],
+ border:['border-style:solid;border-width:14px','Um muro grosso à volta','Isso é a `border`: a linha que contorna o elemento.'],
+ letra:['font-size:34px','Letras maiores','Isso seria `font-size`, que muda o tamanho do texto.']};
+const caixa=(p,cod)=>({q:'Como fica a casa com esta regra?',tipo:'lote',css:`.casa {\n  ${cod}\n}`,ops:[p,...Object.keys(CAIXA).filter(k=>k!==p)].map(k=>CAIXA[k])});
+const F='display:flex;';
+const JUST={
+ center:[F+'justify-content:center','Juntos, ao centro','`center` junta os barcos no meio do eixo principal.'],
+ 'space-between':[F+'justify-content:space-between','Afastados, um em cada ponta','`space-between` encosta o primeiro e o último às pontas e reparte o espaço que sobra.'],
+ 'flex-end':[F+'justify-content:flex-end','Juntos, no fim da linha','`flex-end` encosta os barcos ao fim do eixo principal.'],
+ col:[F+'flex-direction:column','Uns por baixo dos outros','O Flexbox arruma em linha por defeito. Para empilhar era preciso `flex-direction: column`.']};
+const just=p=>({q:'O cais visto de cima: como ficam os três barcos?',tipo:'cais',css:`.cais {\n  display: flex;\n  justify-content: ${p};\n}`,ops:[p,...Object.keys(JUST).filter(k=>k!==p)].map(k=>JUST[k])});
+const ALIN={
+ 'flex-start':[F+'align-items:flex-start','À esquerda, encostados ao topo','`flex-start` encosta os barcos ao início do eixo transversal, em cima.'],
+ center:[F+'align-items:center','À esquerda, a meia altura','`center` põe os barcos a meio do eixo transversal, na vertical.'],
+ 'flex-end':[F+'align-items:flex-end','À esquerda, encostados ao fundo','`flex-end` encosta os barcos ao fim do eixo transversal, em baixo.'],
+ jc:[F+'justify-content:center;align-items:flex-start','Ao centro da largura, em cima','Mover na horizontal é trabalho do `justify-content`. O `align-items` atua no outro eixo.']};
+const alin=p=>({q:'Os barcos têm alturas diferentes. Onde ficam?',tipo:'cais',css:`.cais {\n  display: flex;\n  align-items: ${p};\n}`,ops:[p,...Object.keys(ALIN).filter(k=>k!==p)].map(k=>ALIN[k])});
+const afCais=(d,j,a)=>({q:'Escolhe os valores que arrumam os barcos como no modelo.',tipo:'cais',base:'display:flex;',seletor:'.cais',
+  ctl:[['flex-direction',['row','column'],'`flex-direction` escolhe a direção: `row` é em linha, `column` é uns por baixo dos outros.'],
+  ['justify-content',['flex-start','center','space-between'],'`justify-content` distribui os barcos no eixo principal, ou seja, na direção em que estão arrumados.'],
+  ['align-items',['flex-start','center','flex-end'],'`align-items` alinha no eixo que cruza o principal.']],alvo:[d,j,a]});
+const afCasa=(p,b,r)=>({q:'Escolhe os valores que deixam a casa igual ao modelo.',tipo:'lote',base:'border-style:solid;',seletor:'.casa',extra:'  border-style: solid;\n',
+  ctl:[['padding',['0','14px','34px'],'`padding` é o espaço entre a palavra «Casa» e o muro.'],
+  ['border-width',['2px','12px'],'`border-width` é a grossura do muro.'],
+  ['border-radius',['0','24px'],'`border-radius` arredonda os cantos. Com `0` ficam direitos.']],alvo:[p,b,r]});
+
+const ZONAS=[['Praia','HTML'],['Aldeia','CSS'],['Porto','Flexbox'],['Farol','JavaScript']];
+/* ---------- Banco de perguntas ----------
+   Cada zona tem temas. Um tema tem versões escritas (v) ou é gerado com valores sorteados (g). */
+const ASPETO={raio:['padding:14px 20px;border-radius:26px','Cantos arredondados','Isso é `border-radius`: arredonda os cantos.','border-radius: 26px;'],
+ sombra:['padding:14px 20px;box-shadow:9px 9px 0 #0007','Sombra para baixo e para a direita','Isso é `box-shadow`: projeta uma sombra.','box-shadow: 9px 9px 0 gray;'],
+ direita:['padding:14px 6px;width:112px;text-align:right','Texto encostado à direita','Isso é `text-align: right`: move só o texto, não a caixa.','text-align: right;'],
+ opaca:['padding:14px 20px;opacity:.35','Mais transparente','Isso seria `opacity`, que torna tudo mais transparente.']};
+const aspeto=p=>({q:'Que mudança provoca esta regra?',tipo:'lote',css:`.casa {\n  ${ASPETO[p][3]}\n}`,ops:[p,...Object.keys(ASPETO).filter(k=>k!==p)].map(k=>ASPETO[k])});
+const DIREC={row:[F+'flex-direction:row','Em linha: 1, 2, 3','Isso é `row`, a direção por defeito.'],'row-reverse':[F+'flex-direction:row-reverse','Em linha, a contar da direita','`row-reverse` começa no fim da linha: o 1 fica à direita.'],
+ column:[F+'flex-direction:column','Em coluna, com o 1 em cima','`column` arruma uns por baixo dos outros.'],'column-reverse':[F+'flex-direction:column-reverse','Em coluna, com o 1 em baixo','`column-reverse` começa a contar de baixo.']};
+const direc=p=>({q:'Repara nos números dos barcos. Como ficam?',tipo:'cais',css:`.cais {\n  display: flex;\n  flex-direction: ${p};\n}`,ops:[p,...Object.keys(DIREC).filter(k=>k!==p)].map(k=>DIREC[k])});
+const EJ={center:'juntos ao centro','space-between':'nas pontas e ao meio','flex-end':'encostados à direita','flex-start':'encostados à esquerda'},EA={center:'a meia altura','flex-end':'em baixo','flex-start':'em cima'};
+function eixos(j,a){const j2=j==='flex-end'?'center':'flex-end',a2=a==='center'?'flex-end':'center',op=(x,y)=>{const n=EJ[x]+', '+EA[y];return[F+`justify-content:${x};align-items:${y}`,n[0].toUpperCase()+n.slice(1),x===j&&y===a?`\`justify-content: ${j}\` trata da horizontal e \`align-items: ${a}\` da vertical.`:x!==j?`Na horizontal manda \`justify-content: ${j}\`: ficam ${EJ[j]}.`:`Na vertical manda \`align-items: ${a}\`: ficam ${EA[a]}.`]};
+  return{q:'Junta as duas propriedades. Onde ficam os barcos?',tipo:'cais',css:`.cais {\n  display: flex;\n  justify-content: ${j};\n  align-items: ${a};\n}`,ops:[op(j,a),op(j,a2),op(j2,a),op(j2,'flex-start')]}}
+/* r(lista) sorteia um valor */
+const N=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+function contas(r){const k=r([0,1,2,3,4]),b=r(N(2,4)),a=(x=>x===2*b?x+1:x)(r(N(5,12))),nome=r(['barcos','caixas','luzes','redes']);const erro=['Dá erro','O código está bem escrito: `let` permite guardar um valor novo.'];
+  if(k===0)return{q:`Que valor fica em \`${nome}\`?`,css:`let ${nome} = ${a};\n${nome} = ${nome} - ${b};`,ops:[[`${a-b}`,`${a} menos ${b} dá ${a-b}, que substitui o valor antigo.`],[`${a}`,'A segunda linha guarda um valor novo na variável.'],[`${a+b}`,'O sinal é de subtrair, não de somar.'],erro]};
+  if(k===1)return{q:'Que valor fica em `total`?',css:`let ${nome} = ${a};\nlet total = ${nome} * ${b};`,ops:[[`${a*b}`,`O \`*\` multiplica: ${a} vezes ${b}.`],[`${a+b}`,'O `*` multiplica. Para somar usa-se `+`.'],[`${a}${b}`,'Isso era juntar texto. Aqui são números.'],erro]};
+  if(k===2)return{q:'Que valor fica em `total`?',css:`let ${nome} = '${a}';\nlet total = ${nome} + ${b};`,ops:[[`'${a}${b}'`,`\`'${a}'\` é texto, por isso o \`+\` junta em vez de somar.`],[`${a+b}`,'Seria assim sem as plicas. Entre plicas é texto.'],[`${a}`,`O \`+ ${b}\` também conta.`],['Dá erro','O JavaScript não se queixa: converte o número em texto e junta.']]};
+  if(k===3)return{q:`Que valor fica em \`${nome}\`?`,css:`let ${nome} = ${a};\n${nome} = ${nome} + ${b};\n${nome} = ${nome} * 2;`,ops:[[`${(a+b)*2}`,`Uma linha de cada vez: ${a} + ${b} = ${a+b}, e depois vezes 2.`],[`${a+b*2}`,'A soma já foi feita na segunda linha, antes de multiplicar.'],[`${a+b}`,'Falta a última linha, que multiplica por 2.'],[`${a*2}`,'Falta a segunda linha, que soma.']]};
+  return{q:'Que valor fica em `total`?',css:`const preco = ${b};\nconst quantos = ${a};\nconst total = preco * quantos;`,ops:[[`${a*b}`,`${b} vezes ${a} dá ${a*b}.`],[`${a+b}`,'O `*` multiplica. Para somar usa-se `+`.'],['Dá erro','`const` só impede trocar o valor. Aqui cada uma recebe um valor uma vez.'],[`${a*b*10}`,'Confirma a conta: basta multiplicar os dois valores.']]}}
+function condicao(r){const L=r(N(5,20)),op=r(['>','>=','<','<=','===']),x=L+r([-1,0,0,1]),v={'>':x>L,'>=':x>=L,'<':x<L,'<=':x<=L,'===':x===L}[op],D={'>':'maior do que','>=':'maior ou igual a','<':'menor do que','<=':'menor ou igual a','===':'igual a'}[op],A='Ligar o farol',B='Esperar',c=v?A:B,e=v?B:A;
+  return{q:'Que aviso aparece?',css:`let barcos = ${x};\nif (barcos ${op} ${L}) {\n  aviso.textContent = '${A}';\n} else {\n  aviso.textContent = '${B}';\n}`,ops:[[c,`${x} ${v?'é':'não é'} ${D} ${L}, por isso corre ${v?'o bloco do `if`':'o bloco do `else`'}.`],[e,`${x} ${v?'é':'não é'} ${D} ${L}. Confirma o operador \`${op}\`.`],['Os dois','Só corre um dos blocos: o do `if` ou o do `else`.'],['Nenhum','Com `else`, corre sempre um dos dois blocos.']]}}
+const OBRAS=['Placa', 'Cabana', 'Quadro', 'Palmeira', 'Bandeira', 'Casa', 'Poço', 'Loja', 'Horta', 'Moinho', 'Veleiro', 'Caixotes', 'Grua', 'Traineira', 'Candeeiro', 'Bateria', 'Painel solar', 'Casa do faroleiro', 'Antena', 'Farol'];
+const BANCO=[
+/* HTML */ [
+{t:'op',tema:'Elementos HTML',v:[
+ {q:'A página da praia precisa do título principal. Que elemento usas?',ops:[['<h1>','`h1` é o título principal que se vê na página.'],['<title>','`title` dá o nome ao separador do navegador, mas não aparece na página.'],['<header>','`header` agrupa a zona do topo. O título é um `h1` lá dentro.'],['<p>','`p` é um parágrafo de texto, sem a importância de um título.']]},
+ {q:'Queres mostrar uma lista de materiais em que a ordem não importa. Que elemento usas?',ops:[['<ul>','`ul` é uma lista sem ordem, com pontos.'],['<ol>','`ol` numera os itens, por isso serve quando a ordem conta.'],['<li>','`li` é cada item. Falta a lista que os contém.'],['<p>','`p` é um parágrafo. Não diz ao navegador que se trata de uma lista.']]},
+ {q:'Queres escrever um texto corrido sobre a praia. Que elemento usas?',ops:[['<p>','`p` é o elemento para um parágrafo de texto.'],['<br>','`br` só muda de linha. Não guarda texto.'],['<h1>','`h1` é o título principal, não o texto corrido.'],['<li>','`li` é um item e só faz sentido dentro de uma lista.']]}]},
+{t:'ord',tema:'Estrutura e encaixe',v:[
+ {q:'Monta uma secção: o título primeiro e o texto depois.',l:['<section class="cabana">','<h2>Cabana</h2>','<p>Feita de madeira.</p>','</section>'],e:'A secção abre primeiro e fecha no fim, com o título e o texto encaixados lá dentro.'},
+ {q:'Monta a lista de ferramentas: primeiro o título, depois uma lista com um item.',l:['<h2>Ferramentas</h2>','<ul>','<li>Martelo</li>','</ul>'],e:'O `li` fica sempre dentro do `ul`, entre a abertura e o fecho.'},
+ {q:'Monta a base de uma página HTML.',l:['<!DOCTYPE html>','<html lang="pt">','<head><title>Praia</title></head>','<body><h1>Praia</h1></body>','</html>'],e:'O DOCTYPE vem primeiro. Depois, o `html` contém o `head` e, a seguir, o `body`.'}]},
+{t:'par',tema:'HTML semântico',jus:1,v:[
+ {q:'Esta é a página da praia. Liga cada elemento à sua função.',p:[['<header>','Topo, com o nome do site'],['<nav>','Ligações para as outras páginas'],['<main>','Conteúdo principal'],['<footer>','Contactos e autoria, no fim']]},
+ {q:'Página do clube de surf. Liga cada elemento ao que deve conter.',p:[['<header>','Logótipo e título do clube'],['<nav>','Menu: Início, Aulas, Contactos'],['<main>','Horário e descrição das aulas'],['<footer>','Morada e ano, ao fundo']]},
+ {q:'Liga cada elemento ao que acrescenta à página.',p:[['<h2>','Um subtítulo'],['<ul>','Uma lista sem ordem'],['<a>','Uma ligação'],['<img>','Uma imagem']]}]},
+{t:'err',tema:'Erros de HTML',v:[
+ {q:'A lista não fecha bem. Que linha tem o erro?',l:['<section>','  <h2>Palmeiras</h2>','  <ul>','    <li>Palmeira alta</li>','  </ol>','</section>'],x:4,e:'A lista abriu com `<ul>`, por isso tem de fechar com `</ul>`.'},
+ {q:'O texto todo ficou com letra de título. Que linha tem o erro?',l:['<main>','  <h1>Praia','  <p>Água limpa.</p>','</main>'],x:1,e:'Falta fechar o título: `<h1>Praia</h1>`.'},
+ {q:'Quem usa um leitor de ecrã não sabe o que está na imagem. Que linha tens de corrigir?',l:['<h2>Vista da praia</h2>','<img src="praia.jpg">','<a href="mapa.html">Ver o mapa</a>'],x:1,e:'Falta o atributo `alt`, que descreve a imagem a quem não a vê.'}]},
+{t:'com',tema:'Atributos HTML',v:[
+ {q:'Completa o atributo que indica para onde vai a ligação.',a:'<a ',z:'="mapa.html">Ver o mapa</a>',s:['href'],m:{src:'`src` indica o ficheiro de uma imagem. As ligações usam outro atributo.',link:'`link` é um elemento do `head`, não um atributo.',url:'O nome faz sentido, mas esse atributo não existe.'},e:'`href` guarda o endereço de destino da ligação.'},
+ {q:'Completa o atributo que descreve a imagem a quem não a vê.',a:'<img src="ilha.jpg" ',z:'="Ilha vista do mar">',s:['alt'],m:{title:'`title` mostra uma dica ao passar o rato, mas não substitui a descrição.',src:'`src` já lá está e indica o ficheiro.'},e:'`alt` é o texto alternativo da imagem.'},
+ {q:'Completa o atributo que indica o ficheiro da imagem.',a:'<img ',z:'="barco.jpg" alt="Barco à vela">',s:['src'],m:{href:'`href` é para ligações. As imagens usam outro atributo.',alt:'`alt` já lá está e descreve a imagem.'},e:'`src` indica onde está o ficheiro da imagem.'}]},
+{t:'op',tema:'Imagens e ligações',v:[
+ {q:'Que linha mostra uma imagem da forma certa?',ops:[['<img src="farol.jpg" alt="Farol aceso">','`src` indica o ficheiro e `alt` descreve a imagem.'],['<img href="farol.jpg">','`href` é das ligações. As imagens usam `src`.'],['<image src="farol.jpg">','O elemento chama-se `img`.'],['<img>farol.jpg</img>','`img` não tem conteúdo nem fecho. O ficheiro vai no `src`.']]},
+ {q:'Que linha cria uma ligação para outra página?',ops:[['<a href="aldeia.html">Aldeia</a>','`a` cria a ligação e `href` guarda o destino.'],['<a src="aldeia.html">Aldeia</a>','`src` é das imagens. As ligações usam `href`.'],['<link href="aldeia.html">Aldeia</link>','`link` liga folhas de estilo, dentro do `head`.'],['<a>aldeia.html</a>','Sem `href`, a ligação não leva a lado nenhum.']]},
+ {q:'Que linha abre o mapa num separador novo?',ops:[['<a href="mapa.html" target="_blank">Mapa</a>','`target="_blank"` abre o destino num separador novo.'],['<a href="mapa.html" tab="new">Mapa</a>','O atributo `tab` não existe.'],['<a target="mapa.html">Mapa</a>','O destino vai no `href`. O `target` diz onde abrir.'],['<a href="mapa.html">Mapa novo</a>','O texto da ligação não muda o sítio onde ela abre.']]}]},
+{t:'op',tema:'Formulários',v:[
+ {q:'Que campo verifica se foi escrito um endereço de email?',ops:[['<input type="email">','O navegador confirma o formato do endereço.'],['<input type="text">','Esse campo aceita qualquer texto.'],['<email>','Esse elemento não existe.'],['<input name="email">','`name` dá um nome ao campo, mas não verifica o que lá está.']]},
+ {q:'Que par liga corretamente a etiqueta ao campo?',ops:[['<label for="nome"> e <input id="nome">','O `for` tem de ser igual ao `id` do campo.'],['<label for="nome"> e <input name="nome">','O `for` procura um `id`, não um `name`.'],['<label id="nome"> e <input id="nome">','Um `id` não se pode repetir na página.'],['<p>Nome</p> e <input>','Ficam perto um do outro, mas não estão ligados.']]},
+ {q:'Que botão envia o formulário?',ops:[['<button type="submit">Enviar</button>','`submit` envia o formulário.'],['<button type="button">Enviar</button>','`button` não faz nada sozinho. Precisa de JavaScript.'],['<button type="reset">Enviar</button>','`reset` limpa os campos.'],['<a href="#">Enviar</a>','Uma ligação não envia formulários.']]}]},
+{t:'ord',tema:'Listas, tabelas e formulários',v:[
+ {q:'Monta uma lista numerada: primeiro liga-se a bateria, depois acende-se o farol.',l:['<ol>','<li>Ligar a bateria</li>','<li>Acender o farol</li>','</ol>'],e:'O `ol` numera os `li` pela ordem em que aparecem.'},
+ {q:'Monta uma tabela com uma linha de cabeçalho.',l:['<table>','<tr>','<th>Barco</th>','</tr>','</table>'],e:'A tabela contém linhas (`tr`) e as linhas contêm células (`th` ou `td`).'},
+ {q:'Monta um formulário: etiqueta, campo e botão.',l:['<form>','<label for="nome">Nome</label>','<input id="nome">','<button>Enviar</button>','</form>'],e:'O `form` envolve tudo, e a etiqueta vem antes do campo.'}]},
+{t:'err',tema:'Encaixe e fechos',v:[
+ {q:'O resto da página ficou a negrito. Que linha tem o erro?',l:['<h2>Marés</h2>','<p>A maré está <strong>alta.</p>','<p>Amanhã há sol.</p>'],x:1,e:'Falta fechar o negrito: `<strong>alta.</strong>`.'},
+ {q:'Há dois elementos cruzados. Em que linha?',l:['<h2>Aviso</h2>','<p>Vento <em>forte</p></em>','<p>Mar calmo amanhã.</p>'],x:1,e:'O último a abrir é o primeiro a fechar: `<em>forte</em></p>`.'},
+ {q:'A ligação engoliu o texto seguinte. Que linha tem o erro?',l:['<h1>Aldeia</h1>','<a href="porto.html>Porto</a>','<p>Bem-vindos.</p>'],x:1,e:'Faltam as aspas a fechar: `href="porto.html"`.'}]},
+{t:'par',tema:'A página por dentro',jus:1,v:[
+ {q:'Liga cada elemento à sua função.',p:[['<title>','Nome no separador do navegador'],['<meta charset="utf-8">','Mostra bem os acentos'],['<link rel="stylesheet">','Liga a folha de estilos'],['<body>','Tudo o que se vê na página']]},
+ {q:'Liga cada elemento ao efeito que tem no texto.',p:[['<strong>','Texto muito importante'],['<em>','Palavra com ênfase'],['<br>','Mudança de linha'],['<hr>','Separação entre temas']]},
+ {q:'Liga cada elemento à parte da tabela.',p:[['<table>','A tabela inteira'],['<tr>','Uma linha'],['<th>','Uma célula de cabeçalho'],['<td>','Uma célula de dados']]}]},
+{t:'com',tema:'Escrever elementos',v:[
+ {q:'Completa a abertura do título principal.',a:'<',z:'>Praia</h1>',s:['h1'],m:{'/h1':'A barra só se usa no fecho.',title:'`title` vai no `head`. O fecho mostra qual é o elemento.'},e:'A abertura e o fecho têm o mesmo nome: `h1`.'},
+ {q:'Completa o elemento que é cada item da lista.',a:'<ul><',z:'>Rede</li></ul>',s:['li'],m:{ul:'`ul` é a lista inteira.',item:'O nome é mais curto, em inglês: «list item».'},e:'`li` é um item da lista.'},
+ {q:'Completa o atributo que indica a língua da página.',a:'<html ',z:'="pt">',s:['lang'],m:{language:'Quase: usa-se a forma abreviada.',pt:'`pt` é o valor. Falta o nome do atributo.'},e:'`lang` ajuda os leitores de ecrã a pronunciar bem o texto.'}]},
+{t:'op',tema:'Caminhos de ficheiros',v:[
+ {q:'O ficheiro `farol.jpg` está na pasta `imagens`, ao lado da página. Que caminho usas?',ops:[['imagens/farol.jpg','Entra na pasta e escolhe o ficheiro.'],['farol.jpg','Assim procura a imagem ao lado da página, fora da pasta.'],['C:/imagens/farol.jpg','Esse caminho só existe no teu computador.'],['imagens.farol.jpg','Entre a pasta e o ficheiro usa-se uma barra.']]},
+ {q:'Estás numa página dentro da pasta `paginas`. Como voltas a `index.html`, na pasta acima?',ops:[['../index.html','Os dois pontos sobem uma pasta.'],['./index.html','Um só ponto é a pasta onde já estás.'],['index.html','Assim procura dentro da pasta `paginas`.'],['paginas/index.html','Assim procurava outra pasta `paginas` lá dentro.']]},
+ {q:'Que nome de ficheiro é o mais seguro para a Web?',ops:[['mapa-da-ilha.html','Minúsculas, sem espaços nem acentos.'],['Mapa da Ilha.html','Os espaços e as maiúsculas dão problemas nos endereços.'],['mapa-da-povoação.html','Os acentos e a cedilha podem falhar em alguns servidores.'],['mapa-da-ilha','Falta a extensão `.html`.']]}]}],
+/* CSS */ [
+{t:'vis',tema:'Modelo de caixa',v:[caixa('padding','padding: 22px;'),caixa('margin','margin: 22px;'),caixa('border','border: 14px solid;')]},
+{t:'op',tema:'Seletores CSS',v:[
+ {q:'Que seletor pinta este elemento?',css:'<div class="poco">Poço</div>',ops:[['.poco','O ponto seleciona uma classe.'],['#poco','O cardinal seleciona um `id`, e aqui há uma classe.'],['poco','Sem símbolo, o CSS procura um elemento `<poco>`, que não existe.'],['<poco>','Os sinais `<` e `>` são de HTML. Não se usam nos seletores.']]},
+ {q:'Que seletor pinta este elemento?',css:'<div id="poco">Poço</div>',ops:[['#poco','O cardinal seleciona um `id`.'],['.poco','O ponto seleciona uma classe, e aqui há um `id`.'],['poco','Sem símbolo, o CSS procura um elemento `<poco>`, que não existe.'],['id.poco','Isso procuraria um elemento `<id>` com a classe `poco`.']]},
+ {q:'Que seletor muda todos os parágrafos da página?',css:'<p>A água é fresca.</p>\n<p>O balde é novo.</p>',ops:[['p','O nome do elemento, sem símbolos, seleciona todos os que existem.'],['.p','O ponto procura a classe `p`, que nenhum deles tem.'],['#p','O cardinal procura o `id` `p`, que nenhum deles tem.'],['<p>','Os sinais `<` e `>` são de HTML. Não se usam nos seletores.']]}]},
+{t:'afi',tema:'Caixa: espaço e borda',jus:1,g:r=>afCasa(r(['0','14px','34px']),r(['2px','12px']),r(['0','24px']))},
+{t:'err',tema:'Erros de CSS',v:[
+ {q:'Uma das regras é ignorada. Que linha tem o erro?',l:['.horta {','  background-color: green;','  padding = 12px;','  border: 2px solid brown;','}'],x:2,e:'Em CSS usa-se `:` entre a propriedade e o valor: `padding: 12px;`.'},
+ {q:'O espaço interior não aparece. Que linha tem o erro?',l:['.horta {','  color: white;','  padding: 12;','  margin: 8px;','}'],x:2,e:'Falta a unidade: `padding: 12px;`. Sem ela, o navegador ignora a linha.'},
+ {q:'O HTML é `<div class="horta">`, mas nada muda. Que linha tem o erro?',l:['horta {','  background-color: green;','  padding: 12px;','}'],x:0,e:'`horta` é uma classe, por isso o seletor precisa de ponto: `.horta`.'}]},
+{t:'com',tema:'Propriedades CSS',v:[
+ {q:'Completa a propriedade que pinta o fundo.',a:'.telhado { ',z:': coral; }',s:['background-color','background'],m:{color:'`color` muda a cor do texto, não a do fundo.'},e:'`background-color` define a cor de fundo.'},
+ {q:'Completa a propriedade que põe o texto do letreiro branco.',a:'.letreiro { ',z:': white; }',s:['color'],m:{'background-color':'Essa pinta o fundo, não o texto.',background:'Essa pinta o fundo, não o texto.','font-color':'Parece lógico, mas essa propriedade não existe.','text-color':'Parece lógico, mas essa propriedade não existe.'},e:'`color` define a cor do texto.'},
+ {q:'Completa a propriedade que arredonda os cantos da janela.',a:'.janela { ',z:': 8px; }',s:['border-radius'],m:{radius:'Falta a primeira parte: diz respeito à borda.',border:'`border` desenha a linha à volta, mas não arredonda.'},e:'`border-radius` arredonda os cantos.'}]},
+{t:'op',tema:'Texto e cores',v:[
+ {q:'Que linha centra o texto?',ops:[['text-align: center;','`text-align` alinha o texto na horizontal.'],['align-text: center;','As palavras estão trocadas.'],['text-center: true;','Essa propriedade não existe.'],['text-align: middle;','O valor certo é `center`.']]},
+ {q:'Que valor é a cor branca?',ops:[['#ffffff','Vermelho, verde e azul no máximo dão branco.'],['#000000','Tudo a zero dá preto.'],['#ff0000','Só vermelho no máximo dá vermelho.'],['rgb(0, 0, 0)','Tudo a zero dá preto.']]},
+ {q:'Que linha põe o texto a negrito?',ops:[['font-weight: bold;','`font-weight` é a espessura da letra.'],['font-style: bold;','`font-style` trata do itálico.'],['text-weight: bold;','A propriedade começa por `font`.'],['font-bold: true;','Essa propriedade não existe.']]}]},
+{t:'op',tema:'Que regra ganha',v:[
+ {q:'De que cor fica o parágrafo?',css:'p { color: blue; }\np { color: red; }',ops:[['Vermelho','Com seletores iguais, ganha a última regra.'],['Azul','Ganhava se fosse a última.'],['Roxo','As cores não se misturam: ganha uma regra.'],['Preto','Essa era a cor se não houvesse regras.']]},
+ {q:'De que cor fica `<p class="aviso">`?',css:'.aviso { color: orange; }\np { color: gray; }',ops:[['Laranja','Uma classe pesa mais do que o nome do elemento.'],['Cinzento','A ordem só decide quando os seletores têm a mesma força.'],['Metade de cada','As cores não se misturam: ganha uma regra.'],['Preto','Há duas regras que se aplicam a este parágrafo.']]},
+ {q:'De que cor fica `<div id="farol" class="torre">`?',css:'#farol { color: red; }\n.torre { color: blue; }',ops:[['Vermelho','Um `id` pesa mais do que uma classe.'],['Azul','A classe vem depois, mas pesa menos do que o `id`.'],['Roxo','As cores não se misturam: ganha uma regra.'],['Preto','Há duas regras que se aplicam a este elemento.']]}]},
+{t:'par',tema:'Para que serve cada propriedade',v:[
+ {q:'Liga cada propriedade ao que ela muda.',p:[['color','Cor do texto'],['background-color','Cor do fundo'],['border','Linha à volta'],['width','Largura']]},
+ {q:'Liga cada propriedade ao que ela muda.',p:[['margin','Espaço fora da borda'],['padding','Espaço dentro da borda'],['border-radius','Cantos arredondados'],['box-shadow','Sombra']]},
+ {q:'Liga cada propriedade ao que ela muda no texto.',p:[['font-size','Tamanho da letra'],['font-family','Tipo de letra'],['line-height','Espaço entre linhas'],['text-align','Alinhamento']]}]},
+{t:'err',tema:'Pontuação do CSS',v:[
+ {q:'A altura da porta é ignorada. Que linha a estraga?',l:['.porta {','  color: white;','  width: 80px','  height: 160px;','}'],x:2,e:'Falta o ponto e vírgula: `width: 80px;`. Sem ele, a linha seguinte também se perde.'},
+ {q:'Nenhuma destas regras funciona. Que linha tem o erro?',l:['.janela','  border: 2px solid white;','  width: 60px;','}'],x:0,e:'Falta abrir a chaveta: `.janela {`.'},
+ {q:'O fundo não muda de cor. Que linha tem o erro?',l:['.telhado {','  backgroundcolor: coral;','  padding: 8px;','}'],x:1,e:'Falta o hífen: `background-color`.'}]},
+{t:'ord',tema:'Montar uma regra',jus:1,v:[
+ {q:'Monta a regra da casa: primeiro o fundo, depois o espaço interior.',l:['.casa {','background-color: white;','padding: 16px;','}'],e:'O seletor abre a chaveta, as propriedades ficam lá dentro e a chaveta fecha no fim.'},
+ {q:'Monta a regra da porta, que tem um `id`: primeiro a largura, depois a altura.',l:['#porta {','width: 80px;','height: 160px;','}'],e:'O cardinal seleciona o `id` e as propriedades ficam entre chavetas.'},
+ {q:'Monta a regra das ligações quando o rato passa: primeiro a cor, depois o sublinhado.',l:['a:hover {','color: orange;','text-decoration: underline;','}'],e:'`:hover` aplica a regra só enquanto o rato está por cima.'}]},
+{t:'com',tema:'Valores e estados',v:[
+ {q:'Completa a unidade: a casa ocupa metade da largura de quem a contém.',a:'.casa { width: 50',z:'; }',s:['%'],m:{px:'`50px` é uma medida fixa.',vw:'`vw` mede a janela inteira, não o elemento que a contém.'},e:'A percentagem é relativa ao elemento que a contém.'},
+ {q:'Completa o tipo de borda: uma linha contínua.',a:'.casa { border: 2px ',z:' black; }',s:['solid'],m:{dashed:'`dashed` é tracejada.',dotted:'`dotted` é a pontos.',line:'O valor tem outro nome: «sólida», em inglês.'},e:'`solid` desenha uma linha contínua.'},
+ {q:'Completa o estado: a cor muda quando o rato passa por cima.',a:'a:',z:' { color: orange; }',s:['hover'],m:{active:'`active` é enquanto se carrega no botão do rato.',focus:'`focus` é quando se chega com o teclado.',over:'Falta a primeira letra.'},e:'`:hover` é o estado com o rato por cima.'}]},
+{t:'vis',tema:'Aspeto da caixa',v:['raio','sombra','direita'].map(p=>aspeto(p))}],
+/* Flexbox */ [
+{t:'vis',tema:'justify-content',v:[just('center'),just('space-between'),just('flex-end')]},
+{t:'vis',tema:'align-items',v:[alin('center'),alin('flex-end'),alin('flex-start')]},
+{t:'afi',tema:'Eixos do Flexbox',jus:1,g:r=>afCais(r(['row','row','column']),r(['flex-start','center','space-between']),r(['flex-start','center','flex-end']))},
+{t:'err',tema:'Erros de Flexbox',v:[
+ {q:'Os barcos continuam colados uns aos outros. Que linha tem o erro?',l:['.cais {','  display: flex;','  gap: 12;','  align-items: center;','}'],x:2,e:'Falta a unidade: `gap: 12px;`.'},
+ {q:'Os barcos deviam estar juntos ao centro, mas ficam à esquerda. Que linha tem o erro?',l:['.cais {','  display: flex;','  justify-content: middle;','  gap: 12px;','}'],x:2,e:'`middle` não é um valor de `justify-content`. O certo é `center`.'},
+ {q:'Os `.barco` estão dentro de `.cais`, mas não ficam lado a lado. Que linha tem o erro?',l:['.barco {','  display: flex;','  justify-content: space-between;','  gap: 12px;','}'],x:0,e:'O `display: flex` aplica-se ao contentor, `.cais`, e arruma os filhos diretos.'}]},
+{t:'com',tema:'Propriedades do Flexbox',v:[
+ {q:'Completa o valor que liga o Flexbox no cais.',a:'.cais { display: ',z:'; }',s:['flex','inline-flex'],m:{flexbox:'Flexbox é o nome da técnica. O valor escreve-se de forma mais curta.',grid:'`grid` cria uma grelha. Aqui pede-se Flexbox.',block:'`block` empilha os elementos.'},e:'`display: flex` transforma o cais num contentor flexível.'},
+ {q:'Completa a propriedade que cria espaço entre os barcos, sem o acrescentar nas pontas.',a:'.cais { display: flex; ',z:': 16px; }',s:['gap','column-gap'],m:{margin:'`margin` cria espaço à volta do próprio cais.',padding:'`padding` cria espaço nas pontas, dentro do cais.'},e:'`gap` cria espaço só entre os elementos.'},
+ {q:'Completa o valor que arruma os barcos uns por baixo dos outros.',a:'.cais { display: flex; flex-direction: ',z:'; }',s:['column'],m:{row:'`row` é o valor por defeito e arruma em linha.',vertical:'A ideia está certa, mas o valor tem outro nome: coluna, em inglês.',columns:'Quase: escreve-se no singular.'},e:'`column` muda o eixo principal para a vertical.'}]},
+{t:'vis',tema:'Direção do Flexbox',v:['row-reverse','column','column-reverse'].map(p=>direc(p))},
+{t:'vis',tema:'Os dois eixos juntos',g:r=>eixos(r(['center','space-between','flex-end']),r(['center','flex-end']))},
+{t:'op',tema:'Contentor e filhos',v:[
+ {q:'Onde escreves `display: flex` para pôr os barcos lado a lado?',css:'<div class="cais">\n  <div class="barco"></div>\n  <div class="barco"></div>\n</div>',ops:[['.cais','O Flexbox liga-se no contentor e arruma os filhos diretos.'],['.barco','Nos barcos só arrumava o que está dentro de cada barco.'],['div','Assim aplicava-se a todos os `div`, barcos incluídos.'],['body','Os barcos não são filhos diretos do `body`.']]},
+ {q:'Se só escreveres `display: flex`, como ficam os elementos?',ops:[['Em linha','A direção por defeito é `row`.'],['Em coluna','Para isso é preciso `flex-direction: column`.'],['Em grelha','Para isso usa-se `display: grid`.'],['Escondidos','Para isso usa-se `display: none`.']]},
+ {q:'Com `flex-direction: column`, que propriedade os distribui na vertical?',ops:[['justify-content','Atua no eixo principal, que agora é o vertical.'],['align-items','Atua no outro eixo, que agora é o horizontal.'],['text-align','Só alinha texto.'],['flex-wrap','Decide se os elementos mudam de linha.']]}]},
+{t:'par',tema:'Vocabulário do Flexbox',jus:1,v:[
+ {q:'Liga cada propriedade à sua função.',p:[['display: flex','Liga o Flexbox no contentor'],['justify-content','Distribui no eixo principal'],['align-items','Alinha no eixo transversal'],['gap','Cria espaço entre os elementos']]},
+ {q:'Liga cada valor de `justify-content` ao resultado.',p:[['flex-start','Todos encostados ao início'],['flex-end','Todos encostados ao fim'],['center','Todos juntos ao meio'],['space-between','Primeiro e último nas pontas']]},
+ {q:'Liga cada declaração ao resultado.',p:[['flex-wrap: wrap','Passa para a linha seguinte quando não cabe'],['flex-direction: column','Uns por baixo dos outros'],['flex-grow: 1','Cresce para ocupar o espaço livre'],['order: -1','Passa para antes dos outros']]}]},
+{t:'ord',tema:'Montar o cais',v:[
+ {q:'Monta a regra: liga o Flexbox, centra os barcos e, por fim, separa-os.',l:['.cais {','display: flex;','justify-content: center;','gap: 16px;','}'],e:'Primeiro liga-se o Flexbox. Depois distribui-se e separa-se.'},
+ {q:'Monta a regra: liga o Flexbox, muda para coluna e alinha ao centro.',l:['.cais {','display: flex;','flex-direction: column;','align-items: center;','}'],e:'Em coluna, `align-items` passa a alinhar na horizontal.'},
+ {q:'Monta o HTML: o cais contém dois barcos, o veleiro primeiro.',l:['<div class="cais">','<div class="barco">Veleiro</div>','<div class="barco">Traineira</div>','</div>'],e:'O contentor abre primeiro e fecha no fim, com os filhos lá dentro.'}]},
+{t:'com',tema:'Valores do Flexbox',v:[
+ {q:'Completa o valor que encosta o primeiro e o último barco às pontas.',a:'.cais { display: flex; justify-content: ',z:'; }',s:['space-between'],m:{'space-around':'`space-around` deixa espaço também nas pontas.','space-evenly':'`space-evenly` deixa o mesmo espaço nas pontas.',between:'Falta a primeira parte do valor.'},e:'`space-between` reparte o espaço só entre os elementos.'},
+ {q:'Os barcos estão em linha. Completa a propriedade que os centra na vertical.',a:'.cais { display: flex; ',z:': center; }',s:['align-items'],m:{'justify-content':'Em linha, esse atua na horizontal.','align-item':'Falta um `s` no fim.','align-content':'Serve para quando há várias linhas de elementos.','vertical-align':'Não funciona nos filhos de um contentor flex.'},e:'`align-items` atua no eixo transversal, que aqui é o vertical.'},
+ {q:'Completa o valor que deixa os barcos passar para outra linha quando não cabem.',a:'.cais { display: flex; flex-wrap: ',z:'; }',s:['wrap'],m:{nowrap:'Esse é o valor por defeito: ficam todos na mesma linha.',yes:'O valor repete a segunda palavra da propriedade.'},e:'`wrap` permite mudar de linha.'}]},
+{t:'err',tema:'Flexbox que não funciona',v:[
+ {q:'O `justify-content` não tem efeito. Que linha tens de mudar?',l:['.cais {','  display: block;','  justify-content: center;','  gap: 12px;','}'],x:1,e:'`justify-content` só atua aqui com `display: flex`.'},
+ {q:'Os barcos não ficam em coluna. Que linha tem o erro?',l:['.cais {','  display: flex;','  flex-direction: vertical;','  gap: 12px;','}'],x:2,e:'O valor certo é `column`.'},
+ {q:'Os barcos não ficam alinhados ao centro. Que linha tem o erro?',l:['.cais {','  display: flex;','  align-item: center;','  gap: 8px;','}'],x:2,e:'Falta um `s`: `align-items`.'}]}],
+/* JavaScript */ [
+{t:'op',tema:'Variáveis',v:[
+ {q:'Que valor fica em `barcos`?',css:'let barcos = 3;\nbarcos = barcos + 2;',ops:[['5','O JavaScript soma 3 + 2 e guarda o resultado na mesma variável.'],['32','Isso só acontecia se o 3 fosse texto, entre plicas.'],['3','O `=` da segunda linha guarda um valor novo na variável.'],['Dá erro','`let` permite mudar o valor. O erro surgia com `const`.']]},
+ {q:'Que valor fica em `total`?',css:"let caixas = '3';\nlet total = caixas + 2;",ops:[["'32'","O `'3'` é texto, por isso o `+` junta os dois em vez de somar."],['5',"Seria 5 se `caixas` fosse número. Entre plicas é texto."],['3','O `+ 2` também conta para o resultado.'],['Dá erro','O JavaScript não se queixa: converte o 2 em texto e junta.']]},
+ {q:'O que acontece neste código?',css:'const luzes = 4;\nluzes = 5;',ops:[['Dá erro','Uma `const` não pode receber outro valor. Para isso usa-se `let`.'],['Fica 5','Seria assim com `let`. A `const` não deixa mudar.'],['Fica 4, sem avisar','O valor não muda, mas o navegador mostra um erro na consola.'],['Fica 9','O `=` guarda um valor. Não soma.']]}]},
+{t:'par',tema:'DOM e eventos',v:[
+ {q:'Liga cada instrução ao que ela faz.',p:[["querySelector('#farol')",'Encontra o farol na página'],["addEventListener('click', …)",'Espera por um clique'],["classList.toggle('aceso')",'Põe ou tira uma classe'],["textContent = 'Olá'",'Muda o texto']]},
+ {q:'Liga cada palavra à sua função.',p:[['let','Cria uma variável que pode mudar'],['const','Cria um valor que não se troca'],['if','Só avança se a condição for verdadeira'],['===','Compara dois valores']]},
+ {q:'Liga cada evento ou instrução ao momento certo.',p:[['click','O utilizador carrega num botão'],['input','O utilizador escreve numa caixa de texto'],['submit','O formulário é enviado'],['preventDefault()','Impede a página de recarregar']]}]},
+{t:'ord',tema:'Sequência do código',jus:1,v:[
+ {q:'Monta o código que acende o farol com um clique.',l:["const farol = document.querySelector('#farol');","farol.addEventListener('click', function () {","farol.classList.toggle('aceso');",'});'],e:'Primeiro encontra-se o farol, depois fica-se à espera do clique, e a ação vai dentro da função.'},
+ {q:'Monta o código que muda o texto da porta com um clique.',l:["const porta = document.querySelector('#porta');","porta.addEventListener('click', function () {","porta.textContent = 'Aberta';",'});'],e:'A variável tem de existir antes de ser usada, e a ação vai dentro da função.'},
+ {q:'Declara primeiro a função que acende o farol e chama-a no fim.',l:['function acender() {',"farol.classList.add('aceso');",'}','acender();'],e:'A função guarda as instruções entre chavetas. Só corre quando é chamada com `acender()`.'}]},
+{t:'err',tema:'Erros de JavaScript',v:[
+ {q:'O HTML é `<div id="farol">`. O clique não funciona. Que linha tem o erro?',l:["const farol = document.querySelector('farol');","farol.addEventListener('click', function () {","  farol.classList.toggle('aceso');",'});'],x:0,e:"Para procurar um `id` falta o cardinal: `querySelector('#farol')`."},
+ {q:'O aviso aparece sempre, mesmo com 4 barcos. Que linha tem o erro?',l:['let barcos = 4;','if (barcos = 10) {',"  aviso.textContent = 'Porto cheio';",'}'],x:1,e:'Um só `=` guarda o valor 10. Para comparar usa-se `===`.'},
+ {q:'O farol acende logo ao abrir a página, sem clique. Que linha tem o erro?',l:['function acender() {',"  farol.classList.add('aceso');",'}',"farol.addEventListener('click', acender());"],x:3,e:'Os parênteses chamam a função de imediato. Aqui passa-se só o nome: `acender`.'}]},
+{t:'com',tema:'Escrever JavaScript',js:1,v:[
+ {q:'Completa o método que acende e apaga o farol a cada clique.',a:'farol.classList.',z:"('aceso');",s:['toggle'],m:{add:'`add` acende, mas nunca apaga.',remove:'`remove` apaga, mas nunca acende.'},e:'`toggle` põe a classe se ela falta e tira-a se já lá está.'},
+ {q:'O aviso deve aparecer com 10 barcos ou mais. Completa o operador.',a:'if (barcos ',z:' 10) { avisar(); }',s:['>='],m:{'>':'Com `>`, o aviso não aparece quando há exatamente 10.','=>':'Os sinais estão trocados: o `=` vem depois.','===':'Assim só funciona com 10 certos.','=':'Um só `=` guarda um valor. Não compara.'},e:'`>=` significa maior ou igual.'},
+ {q:'Completa a propriedade que muda o texto do aviso.',a:'aviso.',z:" = 'Luz ligada';",s:['textContent','innerText','innerHTML'],m:{textcontent:'Falta uma maiúscula: em JavaScript, `textContent` e `textcontent` são diferentes.',text:'Está incompleto: falta a segunda parte do nome.',value:'`value` é para caixas de formulário.'},e:'`textContent` muda o texto de um elemento.'}]},
+{t:'op',tema:'Contas e texto',g:r=>contas(r)},
+{t:'op',tema:'Condições',g:r=>condicao(r)},
+{t:'par',tema:'Operadores e tipos',jus:1,v:[
+ {q:'Liga cada operador ao que ele quer dizer.',p:[['===','É igual a'],['!==','É diferente de'],['>=','É maior ou igual a'],['&&','As duas condições são verdadeiras']]},
+ {q:'Liga cada operador ao que ele faz.',p:[['||','Basta uma condição ser verdadeira'],['!','Troca verdadeiro por falso'],['+','Soma números ou junta texto'],['*','Multiplica']]},
+ {q:'Liga cada valor ao seu tipo.',p:[["'farol'",'Texto'],['20','Número'],['true','Verdadeiro ou falso'],["['sol', 'mar']",'Lista de valores']]}]},
+{t:'ord',tema:'Condições e funções',v:[
+ {q:'Mostra um aviso quando há mais de 10 barcos. A variável vem primeiro.',l:['let barcos = 12;','if (barcos > 10) {',"aviso.textContent = 'Porto cheio';",'}'],e:'A variável tem de existir antes de ser comparada, e a ação fica entre as chavetas do `if`.'},
+ {q:'Declara a função que soma e usa-a no fim.',l:['function soma(a, b) {','return a + b;','}','const total = soma(2, 3);'],e:'O `return` devolve o resultado a quem chamou a função.'},
+ {q:'Ao enviar o formulário, impede primeiro a página de recarregar e depois mostra o aviso.',l:["form.addEventListener('submit', function (evento) {",'evento.preventDefault();',"aviso.textContent = 'Enviado';",'});'],e:'`preventDefault()` vem logo no início, antes das outras ações.'}]},
+{t:'err',tema:'Gralhas de JavaScript',v:[
+ {q:'O aviso não aparece e a consola mostra um erro. Que linha o causa?',l:["let luz = 'acesa';","if (luz === 'acesa') {",'  aviso.textContent = Luz ligada;','}'],x:2,e:"O texto precisa de plicas: `'Luz ligada'`."},
+ {q:'O contador não funciona. Que linha tem o erro?',l:['let luzes = 0;',"botao.addEventListener('click', function () {",'  Luzes = Luzes + 1;','});'],x:2,e:'O JavaScript distingue maiúsculas: a variável é `luzes`.'},
+ {q:'O botão não reage ao clique. Que linha tem o erro?',l:["const botao = document.querySelector('#ligar');","botao.addEventListener('clique', function () {","  farol.classList.add('aceso');",'});'],x:1,e:'O nome do evento é em inglês: `click`.'}]},
+{t:'com',tema:'Palavras do JavaScript',js:1,v:[
+ {q:'Completa a palavra que cria uma variável que pode mudar.',a:'',z:' barcos = 3;',s:['let'],m:{const:'`const` não deixa trocar o valor.',var:'`var` funciona, mas hoje usa-se outra palavra.',Let:'Escreve-se em minúsculas.'},e:'`let` cria uma variável que pode receber outro valor.'},
+ {q:'Completa o método que encontra o botão na página.',a:'const botao = document.',z:"('#ligar');",s:['querySelector'],m:{queryselector:'Falta uma maiúscula no meio.',getElementById:'Esse método recebe o nome sem o cardinal.',querySelectorAll:'Esse devolve uma lista com todos.'},e:'`querySelector` devolve o primeiro elemento que corresponde ao seletor.'},
+ {q:'Completa o evento que espera por um clique.',a:"farol.addEventListener('",z:"', acender);",s:['click'],m:{clique:'O nome do evento é em inglês.',onclick:'Aqui o nome do evento não leva `on`.',Click:'Escreve-se em minúsculas.'},e:'`click` acontece quando o utilizador carrega no elemento.'}]},
+{t:'op',tema:'Encontrar e ler elementos',v:[
+ {q:'Que linha encontra `<p id="aviso">`?',ops:[["document.querySelector('#aviso')",'O cardinal procura um `id`.'],["document.querySelector('.aviso')",'O ponto procura uma classe.'],["document.querySelector('aviso')",'Sem símbolo, procura um elemento `<aviso>`.'],["document.getElementById('#aviso')",'`getElementById` recebe só o nome, sem cardinal.']]},
+ {q:'Como lês o que o utilizador escreveu numa caixa de texto?',ops:[['caixa.value','`value` guarda o conteúdo do campo.'],['caixa.textContent','Serve para o texto de elementos como `p` ou `h1`.'],['caixa.text','Essa propriedade não existe nas caixas de texto.'],['caixa.innerHTML','Uma caixa de texto não tem HTML lá dentro.']]},
+ {q:'O utilizador escreve 12 numa caixa de texto. De que tipo é `caixa.value`?',ops:[['Texto','É sempre texto. Para fazer contas usa-se `Number()`.'],['Número','Parece um número, mas chega como texto.'],['Verdadeiro ou falso','Esse tipo só tem dois valores: `true` e `false`.'],['Uma lista','É um só valor, em texto.']]}]}]];
+
+const VERBO={op:'Escolher',vis:'Prever',ord:'Ordenar',err:'Caçar o erro',par:'Ligar',afi:'Afinar',com:'Completar'},
+ PEDE={op:'Escolhe uma resposta.',vis:'Escolhe o resultado que esperas.',ord:'Põe todas as linhas na construção.',err:'Escolhe a linha com o erro.',par:'Preenche todas as ligações.',afi:'Escolhe um valor para cada propriedade.',com:'Escreve o que falta.'};
+
+/* ---------- Estado ---------- */
+const CH='ilha-blocos-1';
+const novo=()=>({nome:'',ini:false,sem:Math.floor(Math.random()*1e6),at:0,r:{},vista:'jogo',img:'auto',vol:{amb:.8,mus:.55,efe:.8,voz:true},ouvi:[]});
+let E=novo(),sel=null,fb=null,limpar=false,cena3d=null;
+const guardar=()=>{try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}};
+const R=i=>E.r[i]||(E.r[i]={n:0,e:null,rev:false,j:''});   // n falhas · e 1/2 tentativa certa, 0 a rever · rev revisto
+const feito=i=>!!E.r[i]&&E.r[i].e!=null;
+const pronto=i=>!!feito(i)&&(E.r[i].e>0||!!E.r[i].rev);
+// Baralhar sempre da mesma forma para o mesmo aluno e a mesma tentativa
+function baralha(n,i){let s=(E.sem*31+i*977+R(i).n*131+7)%2147483647;const a=[...Array(n).keys()];
+  for(let k=n-1;k>0;k--){s=s*48271%2147483647;const j=s%(k+1);[a[k],a[j]]=[a[j],a[k]]}
+  if(n>1&&a.every((x,k)=>x===k))a.push(a.shift());return a}
+
+/* ---------- Sorteio de cada jogo ----------
+   Cinco temas por zona, do mais simples ao que pede código. Os menos usados saem primeiro
+   e, dentro do tema, saem primeiro as versões que o aluno ainda não viu. */
+let D=[];
+const LUGAR=[['op','par'],['vis','op','par'],['afi','ord','vis'],['err','ord'],['com']],idT=q=>q.z+'.'+q.k,tema=q=>BANCO[q.z][q.k];
+const sorte=s=>{let x=(Math.abs(s)*48271+11)%2147483647;return()=>(x=x*48271%2147483647)/2147483647},tira=f=>l=>l[Math.floor(f()*l.length)];
+const marca=v=>{let h=7;for(const c of JSON.stringify(v))h=(h*31+c.charCodeAt(0))%2147483647;return h};
+function sorteia(e){const f=Math.random,mist=l=>l.map(x=>[f(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);e.usos??={};e.vistas??={};e.q=[];
+  BANCO.forEach((T,z)=>{const ja=new Set(),tipos={},vs=k=>e.vistas[z+'.'+k]||[],nova={};
+    // Há ainda alguma pergunta por ver neste tema? Nos temas gerados procura valores que não tenham saído
+    T.forEach((t,k)=>{if(!t.g)nova[k]=vs(k).length<t.v.length;else{nova[k]=0;for(let n=0;n<150&&!nova[k];n++){const s=1+Math.floor(f()*1e9);if(!vs(k).includes(marca(t.g(tira(sorte(s))))))nova[k]=s}}});
+    LUGAR.forEach(g=>{const com=g[0]==='com',L=T.map((_,k)=>k).filter(k=>!ja.has(k)&&(T[k].t==='com')===com),G=L.filter(k=>g.includes(T[k].t)),l=mist([G.filter(k=>nova[k]),L.filter(k=>nova[k]),G,L].find(x=>x.length));
+      l.sort((a,b)=>(e.usos[z+'.'+a]||0)-(e.usos[z+'.'+b]||0)||(tipos[T[a].t]||0)-(tipos[T[b].t]||0));const k=l[0],id=z+'.'+k;ja.add(k);tipos[T[k].t]=(tipos[T[k].t]||0)+1;e.usos[id]=(e.usos[id]||0)+1;
+      const q={z,k};if(T[k].g)q.s=nova[k]||Math.floor(f()*1e9);else{const n=T[k].v.map((_,i)=>i);let v=vs(k);if(v.length>=n.length)v=e.vistas[id]=v.slice(-1);q.o=[...mist(n.filter(i=>!v.includes(i))),...v]}e.q.push(q)})})}
+const refaz=()=>D=E.q.map((q,i)=>({...tema(q),n:OBRAS[i]}));
+function versao(i){const q=E.q[i],T=tema(q),n=R(i).n;if(!T.g)return T.v[q.o[n%q.o.length]];
+  let v,a='';for(let j=0;j<=n;j++){let k=0;do v=T.g(tira(sorte(q.s+j*7919+k++*104729)));while(JSON.stringify(v)===a&&k<30);a=JSON.stringify(v)}return v}
+function regista(i){const q=E.q[i],id=idT(q),x=q.o?q.o[R(i).n%q.o.length]:marca(versao(i)),v=E.vistas[id]??=[];if(!v.includes(x))v.push(x)}
+/* Novo jogo: guarda o resultado anterior e a memória do que já saiu */
+function novoJogo(){const a={...E},feitos=Object.values(a.r).filter(r=>r.e!=null).length,antes=[...(a.antes||[])];if(feitos)antes.push([a.n||1,...[1,2,0].map(k=>Object.values(a.r).filter(r=>r.e===k).length)]);
+  E={...novo(),nome:a.nome,img:a.img,vol:a.vol,opaco:a.opaco,fig:a.fig,usos:a.usos||{},vistas:a.vistas||{},antes:antes.slice(-20),n:(a.n||1)+(feitos?1:0)};sorteia(E);refaz()}
+
+const modal=id=>bootstrap.Modal.getOrCreateInstance($(id)),corpoD=document.body,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let espera=false,tV=0,explora=false,perto=-1,cam='auto',S=null;
+
+function ilha(cai){
+  const f=D.map((_,i)=>pronto(i)),n=f.filter(Boolean).length;
+  cena3d?.atualiza({ini:E.ini,at:E.at,vista:'jogo',feitos:f,nome:D[E.at].n});if(cai>=0&&n===20)cena3d?.festa();
+  $('#conta').textContent=`${n} de 20`;$('#fio').style.width=n*5+'%';
+  for(const s of['#dMenu','#contaB'])$(s).hidden=!E.ini;$('#dCam').hidden=!E.ini||!cena3d||explora;$('#bExp').hidden=!E.ini||!cena3d;$('#bExp').textContent=explora?'Voltar ao modo guiado':'Explorar a pé';$('#desafio').hidden=!E.ini;
+  $('#cams').innerHTML=CAMS.map(([k,t])=>`<li><button type="button" class="dropdown-item ${k===cam?'active':''}" data-c="${k}">${t}</button></li>`).join('');
+  $('#zonas').innerHTML=ZONAS.map((z,q)=>`<button type="button" class="z" data-z="${q}" aria-current="${q===Math.floor(E.at/5)}" title="${z[0]}">${z[1]==='JavaScript'?'JS':z[1]}<span class="pts" role="img" aria-label="${[0,1,2,3,4].filter(j=>f[q*5+j]).length} de 5 feitos">${[0,1,2,3,4].map(j=>{const i=q*5+j;return `<i class="${f[i]?'f':feito(i)?'r':''} ${i===E.at?'a':''}"></i>`}).join('')}</span></button>`).join('')+'<button type="button" class="btn-close align-self-center p-2 m-1" id="fecha" aria-label="Ocultar o desafio"></button>';
+  $('#mini').hidden=!E.ini||explora||!corpoD.classList.contains('so')||corpoD.classList.contains('cine');const q=Math.floor(E.at/5);$('#miniA').textContent=ZONAS[q][1]+', '+VERBO[D[E.at].t].toLowerCase();$('#miniB').textContent=D[E.at].n;$('#miniP').innerHTML=[0,1,2,3,4].map(j=>{const i=q*5+j;return `<i class="${i===E.at?'a':f[i]?'f':feito(i)?'r':''}"></i>`}).join('');
+}
+
+/* ---------- Cartão do desafio ---------- */
+const P=$('#painel'),PE=$('#pe');
+function respostas(d,v,i){
+  const o=baralha((v.ops||v.l||v.p||[]).length,i),bl=fb?'disabled':'',z=Math.floor(i/5);
+  const marca=k=>!fb?'':k===0&&(fb.ok||fb.fim)?'sim':k===sel&&!fb.ok?'nao':'',L=x=>pinta(x,ling(x,z));
+  if(d.t==='op')return `<div class="list-group">${o.map(k=>`<button type="button" class="list-group-item list-group-item-action op ${sel===k&&!fb?'active':''} ${marca(k)}" data-k="${k}" aria-pressed="${sel===k}" ${bl}><span class="bola"></span><code>${esc(v.ops[k][0])}</code></button>`).join('')}</div>`;
+  if(d.t==='vis')return `<div class="quatro">${o.map(k=>`<div><button type="button" class="vis ${marca(k)}" data-k="${k}" aria-pressed="${sel===k}" ${bl}>${mini(v.tipo,v.ops[k][0])}<span>${esc(v.ops[k][1])}</span></button></div>`).join('')}</div>`;
+  if(d.t==='err'){const l=ling(v.l.join(''),z);return `<div class="linhas">${v.l.map((x,k)=>`<button type="button" class="lin ${fb&&k===v.x&&(fb.ok||fb.fim)?'sim':fb&&k===sel&&!fb.ok?'nao':''}" data-k="${k}" aria-pressed="${sel===k}" ${bl}><s>${k+1}</s><span>${pinta(x,l)}</span></button>`).join('')}</div>`}
+  if(d.t==='ord'){sel=sel||[];const solt=o.filter(k=>!sel.includes(k));
+    return `<div class="duas d mt-0"><div><p class="rot">Linhas soltas</p><div class="solta">${solt.map(k=>`<button type="button" class="lin" data-poe="${k}" ${bl}>${L(v.l[k])}</button>`).join('')||'<p class="text-secondary mb-0">Já estão todas na construção.</p>'}</div></div><div><p class="rot">A tua construção</p><div class="linhas">${sel.map((k,n)=>`<button type="button" class="lin" data-tira="${k}" ${bl}><s>${n+1}</s><span>${L(v.l[k])}</span></button>`).join('')||'<p>Carrega nas linhas soltas, pela ordem certa.</p>'}</div>${sel.length&&!fb?'<p class="form-text mb-0">Carrega numa linha para a tirar.</p>':''}</div></div>`}
+  if(d.t==='par'){sel=sel||{};return v.p.map((p,k)=>`<div class="liga"><label for="s${k}"><code>${esc(p[0])}</code></label><select class="form-select ${fb?(sel[k]===String(k)?'is-valid':'is-invalid'):''}" id="s${k}" data-s="${k}" ${bl}><option value="">Escolhe…</option>${o.map(q=>`<option value="${q}" ${sel[k]===String(q)?'selected':''}>${esc(v.p[q][1])}</option>`).join('')}</select></div>`).join('')}
+  if(d.t==='afi'){sel=sel||{};return v.ctl.map((c,k)=>`<div class="mb-3" role="group" aria-label="${c[0]}"><p class="rot font-monospace" style="color:var(--ceu)">${c[0]}</p><div class="escolhas">${c[1].map(x=>`<button type="button" class="btn ${sel[k]===x?'btn-escolhido':'btn-outline-primary'}" data-a="${k}" data-x="${x}" aria-pressed="${sel[k]===x}" ${bl}>${x}</button>`).join('')}</div></div>`).join('')}
+  return `<div class="ed falta"><span>${L(v.a)}</span><input class="form-control ${fb?(fb.ok?'is-valid':'is-invalid'):''}" id="falta" aria-label="Código em falta" placeholder="escreve aqui" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(sel||'')}" ${bl}><span>${pinta(v.z,/^<img|^<a/.test(v.a)?'html':z<3?'css':'js')}</span></div>`;
+}
+const completo=(d,v)=>d.t==='ord'?sel&&sel.length===v.l.length:d.t==='par'?v.p.every((_,k)=>sel&&sel[k]):d.t==='afi'?v.ctl.every((_,k)=>sel&&sel[k]):d.t==='com'?!!(sel||'').trim():sel!=null;
+
+/* Devolve {ok, porque, certo}: explicação do erro e resposta certa */
+function corrige(d,v){
+  if(d.t==='op'||d.t==='vis'){const w=d.t==='vis'?2:1,c=v.ops[0];return{ok:sel===0,porque:v.ops[sel][w],certo:d.t==='vis'?`Certo era: «${c[1].toLowerCase()}». ${c[2]}`:`Certo era: \`${c[0]}\`. ${c[1]}`}}
+  if(d.t==='err')return{ok:sel===v.x,porque:sel===v.x?v.e:'Essa linha está correta. O problema está noutra.',certo:`O erro está na linha ${v.x+1}. ${v.e}`};
+  if(d.t==='ord'){const m=sel.findIndex((k,p)=>k!==p);return{ok:m<0,porque:m<0?v.e:`Até à linha ${m} está bem, mas a linha ${m+1} ainda não é essa.`.replace('Até à linha 0 está bem, mas a linha 1 ainda não é essa.','A primeira linha ainda não é essa.'),certo:v.e,cod:v.l.join('\n')}}
+  if(d.t==='par'){const m=v.p.filter((_,k)=>sel[k]!==String(k)),n=v.p.length-m.length;return{ok:!m.length,porque:m.length?`Acertaste em ${n} de ${v.p.length}. Revê: ${m.map(p=>`\`${p[0]}\``).join(', ')}.`:'Todas as ligações estão certas.',certo:m.map(p=>`\`${p[0]}\`: ${p[1].toLowerCase()}`).join('; ')+'.'}}
+  if(d.t==='afi'){const m=v.ctl.filter((_,k)=>sel[k]!==v.alvo[k]);return{ok:!m.length,porque:m.length?m.map(c=>c[2]).join(' '):'A tua versão ficou igual ao modelo.',certo:'Os valores do modelo:',cod:v.ctl.map((c,k)=>`${c[0]}: ${v.alvo[k]};`).join('\n')}}
+  const u=sel.trim().replace(/[:;]$/,'').trim(),x=d.js?u:u.toLowerCase(),ok=v.s.includes(x);
+  return{ok,porque:ok?v.e:v.m[x]||'Não é essa palavra. Lê outra vez o que o código tem de fazer.',certo:`Certo era: \`${v.s[0]}\`. ${v.e}`};
+}
+const css=(v,vals)=>v.base+v.ctl.map((c,k)=>`${c[0]}:${vals[k]}`).join(';');
+
+function mostra(){
+  if(!E.ini)return;
+  regista(E.at);const i=E.at,d=D[i],v=versao(i),r=R(i),q=Math.floor(i/5),rever=r.e===0&&!r.rev;
+  const cod=v.css||(d.t==='afi'?`${v.seletor} {\n${v.tipo==='cais'?'  display: flex;\n':v.extra}${v.ctl.map((c,k)=>`  ${c[0]}: ${sel&&sel[k]||'…'};`).join('\n')}\n}`:'');
+  const tent=rever||fb&&fb.rever?'Revisão':(fb?fb.tent:r.n+1)===1?'1.ª tentativa':'2.ª tentativa';
+  const comp=fb&&!fb.ok&&(d.t==='afi'||d.t==='vis');
+  let topo2='';if(fb){
+    if(comp)topo2+=`<div class="row row-cols-2 g-2 mt-2"><div class="col"><p class="rot">A tua resposta</p>${mini(v.tipo,d.t==='afi'?css(v,v.ctl.map((_,k)=>sel[k])):v.ops[sel][0])}</div><div class="col"><p class="rot">${d.t==='afi'?'Modelo':'Resultado real'}</p>${mini(v.tipo,d.t==='afi'?css(v,v.alvo):v.ops[0][0])}</div></div>`;
+    if(fb.fim)topo2+=`<div class="vidro rounded-3 p-3 mt-3"><p class="mb-0">${txt(fb.certo)}</p>${fb.cod?`<div class="mt-2">${editor(fb.cod,q)}</div>`:''}</div>`;
+    if((fb.ok||fb.fim)&&d.jus)topo2+=`<label class="form-label fw-semibold mt-3" for="jus">Porque é que funciona? Explica por palavras tuas (opcional)</label><textarea class="form-control" id="jus" rows="2" maxlength="400">${esc(r.j)}</textarea>`}
+  const esq=(cod?editor(cod,q):'')+(d.t==='afi'?`<p class="rot">Modelo a igualar</p>${mini(v.tipo,css(v,v.alvo))}`:''),dir=respostas(d,v,i);
+  P.innerHTML=`<div class="so-duvida"><div class="d-flex align-items-center gap-2 flex-wrap"><h2 class="${fb?'':'novo'}">${esc(d.n)}</h2><span class="badge rounded-pill" style="background:rgba(255,255,255,.18)">${VERBO[d.t]}</span><span class="text-secondary ms-auto">Desafio ${i%5+1} de 5</span></div><p class="enun">${txt(v.q)}</p>`+(fb&&!fb.ok&&comp?topo2:'')+(comp&&d.t==='afi'?'':`<div class="duas ${esq&&d.t!=='vis'?'d':''}">${esq?`<div>${esq}</div>`:''}<div>${dir}</div></div>`)+'</div>'+(fb&&!(comp&&!fb.ok)?topo2:'');
+  $('#desafio').classList.toggle('ganhou',!!fb?.ok);P.classList.toggle('tem',!!(fb?.ok&&d.jus));
+  if(!fb){PE.className='pe';PE.innerHTML=`<div><p class="fw-semibold">${tent}</p><p class="text-secondary" id="dizer">${completo(d,v)?'Quando estiveres pronto, verifica.':PEDE[d.t]}</p></div><button type="button" class="btn btn-primary btn-lg" id="ver" ${completo(d,v)?'':'disabled'}>Verificar</button>`}
+  else{PE.className='pe '+(fb.ok?'sim':'nao');PE.innerHTML=`<div class="fb"><h3><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${fb.ok?'M4 10.5l4 4 8-9':'M5 5l10 10M15 5L5 15'}"/></svg>${fb.ok?(i===19?'Certo. O farol está de pé':'Certo. A construção está em curso'):fb.fim?'Fica para rever':'Ainda não'}</h3><p>${txt(fb.porque)}</p></div><button type="button" class="btn ${fb.ok?'btn-primary':'btn-primary'} btn-lg" id="seg">${fb.ok||fb.fim?(falta().length?'Seguinte':'Ver relatório'):'Tentar outra versão'}</button>`}
+}
+const falta=()=>D.map((_,i)=>i).filter(i=>!feito(i));
+function verifica(){
+  const i=E.at,d=D[i],v=versao(i),r=R(i);if(fb||!completo(d,v))return;
+  const c=corrige(d,v),rever=r.e===0,tent=r.n+1;
+  // A versão mostrada não pode mudar enquanto a explicação está no ecrã: r.n só sobe ao continuar
+  fb={...c,tent,rever,fim:!c.ok&&(rever||tent>=2)};
+  if(c.ok){if(rever)r.rev=true;else r.e=tent}else if(!rever&&tent>=2)r.e=0;
+  r.p=!c.ok;                                   // falha por contabilizar (sobrevive a recarregar)
+  if(!c.ok)S?.efeito('errado');guardar();ilha(c.ok?i:-1);mostra();$('#seg').focus({preventScroll:true});P.scrollTo({top:0});
+}
+function acerta(i){const r=E.r[i];if(r&&r.p){r.n++;r.p=false}}
+function ir(i){acerta(E.at);if(i!==E.at)acerta(i);E.at=i;E.vista='jogo';sel=null;fb=null;guardar();ilha();mostra();P.scrollTo({top:0});P.focus({preventScroll:true});if(cena3d)radio('z'+Math.floor(i/5),900)}
+function seguir(){
+  if(!fb.ok&&!fb.fim)return ir(E.at);
+  const f=falta();if(!f.length)return relatorio();
+  const de=E.at;ir(f.find(i=>i>de)??f[0]);
+  // A janela dá lugar à barra enquanto o técnico caminha; abre-se quando ele chega
+  if(explora)painel(false);else if(cena3d&&!calmo&&cena3d.caminha()){painel(false);clearTimeout(tV);espera=true;tV=setTimeout(()=>evento('chegou'),9000)}
+}
+function abre(i){if(!E.ini)return;if(pronto(i))return;ir(i);painel(true)}
+
+/* ---------- Relatório ---------- */
+const EST=r=>!r||r.e==null?'Por fazer':r.e===1?'À primeira':r.e===2?'À segunda':r.rev?'Revisto':'A rever',CORE={'À primeira':'text-bg-success','À segunda':'text-bg-warning','Revisto':'text-bg-info','A rever':'text-bg-danger','Por fazer':'border'};
+const soma=f=>D.filter((_,i)=>E.r[i]&&f(E.r[i],i)).length;
+function relatorio(){
+  acerta(E.at);if(fb){sel=null;fb=null;mostra()}guardar();
+  const a=soma(r=>r.e===1),b=soma(r=>r.e===2),c=soma(r=>r.e===0),f=20-a-b-c;
+  $('#rT').textContent=f?`Faltam ${f} ${f===1?'desafio':'desafios'}`:c?'Ilha percorrida, com pontos a rever':'Ilha completa';
+  $('#relC').innerHTML=`<p class="sub fs-5">${E.nome?`${esc(E.nome)}: `:''}${a} à primeira, ${b} à segunda e ${c} a precisar de revisão.${E.n>1?` Jogo n.º ${E.n}.`:''}</p>${ZONAS.map((z,k)=>{const q=e=>[0,1,2,3,4].filter(j=>E.r[k*5+j]&&E.r[k*5+j].e===e).length;return `<div class="row align-items-center g-2 mb-2"><div class="col-4 col-sm-3 fw-semibold">${z[1]}</div><div class="col"><div class="progress-stacked"><div class="progress" style="width:${q(1)*20}%"><div class="progress-bar bg-success"></div></div><div class="progress" style="width:${q(2)*20}%"><div class="progress-bar bg-warning"></div></div><div class="progress" style="width:${q(0)*20}%"><div class="progress-bar bg-danger"></div></div></div></div><div class="col-auto fw-bold">${q(1)+q(2)}/5</div></div>`}).join('')}
+  <div class="mt-4">${D.map((d,i)=>{const r=E.r[i],s=EST(r);return `<div class="d-flex align-items-baseline gap-3 py-2 border-top"><span class="text-secondary" style="width:1.6rem">${i+1}</span><div class="flex-grow-1">${esc(d.n)}: ${esc(d.tema)}${r&&r.j?`<div class="text-secondary fst-italic">${esc(r.j)}</div>`:''}</div>${s==='A rever'?`<button type="button" class="btn btn-sm btn-outline-primary" data-rev="${i}">Rever</button>`:`<span class="badge ${CORE[s]}">${s}</span>`}</div>`}).join('')}</div>${E.antes?.length?`<h3 class="fs-6 fw-bold mt-4">Jogos anteriores</h3>${E.antes.map(x=>`<div class="py-1">Jogo ${x[0]}: ${x[1]} à primeira, ${x[2]} à segunda, ${x[3]} a rever</div>`).join('')}`:''}<textarea class="form-control mt-3" id="texto" rows="6" readonly hidden aria-label="Resultado em texto"></textarea>`;
+  $('#cont').textContent=f?'Continuar':'Fechar';$('#outro').hidden=f>0;$('#copia').textContent='Copiar resultado';modal('#mRel').show();
+}
+const texto=()=>[`Ilha dos Blocos: ${E.nome||'sem nome'}`,`À primeira: ${soma(r=>r.e===1)} · À segunda: ${soma(r=>r.e===2)} · A rever: ${soma(r=>r.e===0)} · Total: 20`,'',...D.map((d,i)=>`${i+1}. [${ZONAS[Math.floor(i/5)][1]}] ${d.tema}: ${EST(E.r[i])}${E.r[i]&&E.r[i].j?`\n   Explicação: ${E.r[i].j}`:''}`)].join('\n');
+
+/* ---------- Eventos ---------- */
+$('#desafio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset,foca=q=>$(q)?.focus({preventScroll:true});
+  if(s.k!=null){sel=+s.k;mostra();foca(`#painel [data-k="${s.k}"]`)}
+  else if(s.a!=null){sel[s.a]=s.x;mostra();foca(`#painel [data-a="${s.a}"][data-x="${s.x}"]`)}
+  else if(s.poe!=null){sel.push(+s.poe);mostra();P.querySelector('[data-poe]')?foca('#painel [data-poe]'):foca('#ver')}
+  else if(s.tira!=null){sel=sel.filter(k=>k!==+s.tira);mostra();foca(`#painel [data-poe="${s.tira}"]`)}
+  else if(s.z!=null){const k=+s.z,m=[0,1,2,3,4].map(j=>k*5+j),i=m.find(x=>!feito(x))??m.find(x=>!pronto(x));i==null?relatorio():ir(i)}
+  else if(b.id==='ver')verifica();else if(b.id==='seg')seguir();else if(b.id==='fecha')painel(false)});
+P.addEventListener('change',e=>{const k=e.target.dataset.s;if(k==null)return;sel[k]=e.target.value;mostra();$('#s'+k).focus({preventScroll:true})});
+P.addEventListener('input',e=>{if(e.target.id==='falta'){sel=e.target.value;$('#ver').disabled=!sel.trim();$('#dizer').textContent=sel.trim()?'Quando estiveres pronto, verifica.':PEDE.com}else if(e.target.id==='jus'){R(E.at).j=e.target.value;guardar()}});
+P.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='falta'){e.preventDefault();verifica()}});
+$('#verRel').addEventListener('click',relatorio);
+$('#relC').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');if(b){modal('#mRel').hide();ir(+b.dataset.rev);painel(true)}});
+$('#copia').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(texto());e.target.textContent='Copiado'}catch(x){const t=$('#texto');t.hidden=false;t.value=texto();t.focus();t.select()}});
+function outroJogo(entra){S?.final(false);sel=fb=null;explora=false;cena3d?.explora(false);$('#joy').hidden=$('#pede').hidden=true;$('#radio').hidden=true;clearTimeout(tR);novoJogo();guardar();ilha();
+  if(entra){E.ouvi=['z0','z1','z2','z3'];comeca()}else{cena3d?.abertura();entrada()}}
+$('#limpa').addEventListener('click',()=>outroJogo(false));$('#outro').addEventListener('click',()=>{modal('#mRel').hide();outroJogo(true)});
+$('#nome').addEventListener('input',e=>E.nome=e.target.value);
+
+/* ---------- Início e história ---------- */
+let querHist=false,emHist=false;
+const poeFig=k=>{if((E.fig||'m')!==k){E.fig=k;guardar();cena3d?.figura(k)}};document.querySelectorAll('[name=fig]').forEach(x=>x.addEventListener('change',()=>poeFig(x.value)));
+const entrada=()=>{$('#nome').value=E.nome;$('#comSom').checked=!!S?.ligado;$(E.fig==='f'?'#figF':'#figM').checked=true;painel(true);modal('#mIni').show()};
+$('#fIni').addEventListener('submit',e=>{e.preventDefault();E.nome=$('#nome').value.trim();som($('#comSom').checked);modal('#mIni').hide();
+  if(e.submitter?.value==='ja'||calmo)comeca();else if(cena3d)historia(comeca);else if($('#carga').hidden)comeca();else querHist=true});
+function comeca(){E.ini=true;ir(E.at);painel(true)}
+function historia(f){emHist=true;$('#radio').hidden=true;clearTimeout(tR);cena3d.historia(()=>{emHist=false;f()})}
+$('#verHist').addEventListener('click',()=>{if(cena3d&&!calmo)historia(()=>{ilha();painel(!explora)})});
+function legenda(t,i,n){const l=$('#legenda');if(t==null){l.hidden=true;return}l.hidden=false;const p=$('#legT');p.textContent=t;p.style.animation='none';void p.offsetWidth;p.style.animation='';$('#legP').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');$('#legS').textContent=i===n-1?'Começar':'Seguinte';corpoD.style.setProperty('--leg',l.offsetHeight+'px');
+  if(i===0)cartao('Ilha dos Blocos','A noite em que o farol se apagou',5200);else $('#tit').hidden=true}
+$('#legS').addEventListener('click',()=>emHist?cena3d.seguinte():cena3d.salta());$('#legF').addEventListener('click',()=>cena3d.salta());
+
+/* ---------- Som, rádio e câmaras ---------- */
+function som(v){if(v&&!S){try{S=criaSom(E.vol)}catch(e){}}S?.liga(v);$('#bSom').setAttribute('aria-pressed',!!(v&&S));$('#bSom').textContent=v&&S?'Desligar som':'Ligar som'}
+$('#bSom').addEventListener('click',()=>som(!S?.ligado));
+for(const[id,k]of[['vAmb','amb'],['vMus','mus'],['vEfe','efe']])$('#'+id).addEventListener('input',e=>{E.vol[k]=+e.target.value;S?.volume(k,E.vol[k]);guardar()});
+$('#opaco').addEventListener('change',e=>{E.opaco=e.target.checked;document.documentElement.classList.toggle('solido',E.opaco);guardar()});
+$('#qual').addEventListener('change',e=>{E.img=e.target.value;guardar();cena3d?.qualidade(E.img)});
+document.addEventListener('click',e=>{if(e.target.closest('button,select'))S?.efeito('toque')});
+
+const FALAS={temporal:'Aqui Graça, no farol. O temporal levou tudo e os outros já estão no continente. Ficámos nós, tu e o drone.',
+ z0:'Começa pela praia. Sem placas ninguém se orienta: o HTML diz o que cada coisa é.',z1:'Agora a aldeia. Com CSS, as casas voltam a ter forma, cor e espaço.',z2:'O porto está num caos. Alinha o cais com Flexbox, ou os barcos não conseguem atracar.',z3:'Só falta a energia. Com JavaScript, o farol tem de reagir. Vai anoitecer.',
+ f0:'A praia está de pé. Já se vê da água onde é que se desembarca.',f1:'Até o moinho voltou a rodar. A aldeia já parece a nossa.',f2:'O cais está livre. Avisei a lancha: saem assim que virem a luz.',
+ fim:'O farol acendeu! A lancha já vem a caminho. Obrigada, trouxeste toda a gente para casa.'};
+let tR=0,tE=0,tC=0;
+function dizR(t,ms){const b=$('#radio'),p=$('#rTxt');clearTimeout(tR);clearInterval(tE);b.hidden=true;void b.offsetWidth;b.hidden=false;if(calmo)p.textContent=t;else{let i=0;p.textContent='';tE=setInterval(()=>{p.textContent=t.slice(0,i+=2);if(i>=t.length)clearInterval(tE)},34)}tR=setTimeout(()=>b.hidden=true,ms||4500+t.length*70)}
+function radio(k,esp=0){if(!FALAS[k]||E.ouvi.includes(k))return;E.ouvi.push(k);guardar();clearTimeout(tR);tR=setTimeout(()=>{S?.efeito('radio');cena3d?.fala(FALAS[k].length*.065);dizR(FALAS[k])},esp)}
+$('#rFecha').addEventListener('click',()=>{$('#radio').hidden=true;});
+function cartao(a,b,ms=4200){const c=$('#tit');clearTimeout(tC);c.hidden=true;void c.offsetWidth;$('#titA').textContent=a;$('#titB').textContent=b;c.hidden=false;tC=setTimeout(()=>c.hidden=true,ms)}
+let eraFinal=false;
+function cinema(v,tipo){const c=!!v&&(tipo==='historia'||tipo==='final');corpoD.classList.toggle('cine',c);
+  if(tipo==='final'){eraFinal=true;legenda(FALAS.fim,0,1);$('#legP').innerHTML='';$('#legS').hidden=true;cartao('A luz voltou','Os habitantes regressam à Ilha dos Blocos',9000)}
+  else if(!v){$('#legS').hidden=false;legenda(null);$('#tit').hidden=true;if(eraFinal){eraFinal=false;ilha();relatorio()}}
+  medePainel()}
+function evento(n,i){
+  if(n==='obra'){S?.efeito('obra',i);const z=Math.floor(i/5),f=[0,1,2,3,4].every(j=>pronto(z*5+j)),t=D.every((_,j)=>pronto(j));if(t){E.ouvi.push('fim');setTimeout(()=>S?.final(true),4200)}else if(f)radio('f'+z,3000)}
+  else if(n==='perto')chega(i);else if(n==='chegou'){if(espera){espera=false;clearTimeout(tV);if(!explora&&E.ini)painel(true)}}else if(n==='nivel')corpoD.classList.toggle('semdesf',i==='baixa');else if(n==='codigo')$('#rotulo').innerHTML=pinta(i,/^</.test(i)?'html':/^\./.test(i)?'css':'js');else S?.efeito(n,i)}
+const CAMS=[['auto','Automática'],['orbita','Órbita'],['drone','Do drone'],['chao','Do chão'],['mar','Do mar'],['aerea','Do ar'],['farol','Do farol']];
+function camara(k){cam=k;cena3d?.camara(k);ilha()}
+$('#cams').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)camara(b.dataset.c)});
+
+/* ---------- Mostrar e ocultar o cartão; a câmara desvia-se para a ilha não ficar tapada ---------- */
+function medePainel(){const d=$('#desafio'),fora=d.hidden||corpoD.classList.contains('so')||corpoD.classList.contains('cine');let l=0,b=0;if(!fora){if(innerWidth>=1100)l=d.offsetWidth+16;else b=d.offsetHeight+10}corpoD.style.setProperty('--ph',b+'px');cena3d?.painel(l,b)}
+new ResizeObserver(medePainel).observe($('#desafio'));addEventListener('resize',medePainel);
+function painel(v){espera=false;corpoD.classList.toggle('so',!v);ilha();medePainel()}
+$('#miniR').addEventListener('click',()=>painel(true));
+
+/* ---------- Explorar a pé: setas ou WASD, Shift para correr, E para abrir ---------- */
+const tec={};
+function explorar(v){if(!E.ini||!cena3d)return;explora=v;cam='auto';cena3d.explora(v);$('#joy').hidden=!v;$('#pede').hidden=true;perto=-1;painel(!v);if(v)dizR(matchMedia('(hover:hover)').matches?'Anda com as setas ou WASD e corre com Shift. Roda a câmara com o rato. Junto a uma obra, carrega em E.':'Anda com o comando redondo e roda a câmara com o dedo.',8000)}
+function chega(i){perto=i;const b=$('#pede');b.hidden=!(explora&&i>=0&&corpoD.classList.contains('so'));if(i>=0)b.textContent=`${feito(i)?'Rever':'Abrir desafio'}: ${D[i].n}`}
+function abreObra(){if(perto<0||!explora)return;const i=perto;$('#pede').hidden=true;ir(i);painel(true)}
+$('#pede').addEventListener('click',abreObra);$('#bExp').addEventListener('click',()=>explorar(!explora));
+const mexe=()=>{const p=explora&&corpoD.classList.contains('so');cena3d?.mover(p?(tec.d||tec.arrowright?1:0)-(tec.a||tec.arrowleft?1:0):0,p?(tec.w||tec.arrowup?1:0)-(tec.s||tec.arrowdown?1:0):0,!!tec.shift)};
+{const j=$('#joy'),b=j.firstElementChild;const m=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-62)/46,y=(e.clientY-r.top-62)/46;const l=Math.max(1,Math.hypot(x,y));x/=l;y/=l;b.style.transform=`translate(${x*37}px,${y*37}px)`;cena3d?.mover(x,-y,Math.hypot(x,y)>.96)};j.addEventListener('pointerdown',e=>{j.setPointerCapture(e.pointerId);m(e)});j.addEventListener('pointermove',e=>{if(j.hasPointerCapture(e.pointerId))m(e)});for(const n of['pointerup','pointercancel'])j.addEventListener(n,()=>{b.style.transform='';cena3d?.mover(0,0,false)})}
+document.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,.modal,.dropdown-menu')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(corpoD.classList.contains('cine')){if(k==='escape')cena3d?.salta();return}
+  if(explora&&corpoD.classList.contains('so')){if(/^(arrow|[wasd]$|shift)/.test(k)){tec[k]=true;mexe();if(k!=='shift')e.preventDefault();return}if(k==='e'){abreObra();return}}
+  if(!E.ini)return;if(k==='c'&&!explora)camara(CAMS[(CAMS.findIndex(q=>q[0]===cam)+1)%CAMS.length][0]);if(k==='escape')painel(corpoD.classList.contains('so'))});
+document.addEventListener('keyup',e=>{delete tec[e.key.toLowerCase()];mexe()});addEventListener('blur',()=>{for(const k in tec)delete tec[k];mexe()});
+
+/* ---------- Arranque: retoma o que estava guardado ---------- */
+function arranca(x){
+  let g=x&&x.E;if(!g){try{g=JSON.parse(localStorage.getItem(CH))}catch(e){}}
+  if(g&&g.r)E={...novo(),...g};E.vista='jogo';
+  if(!E.q||E.q.length!==20||E.q.some(q=>!BANCO[q.z]?.[q.k])){if(Object.keys(E.r).length){E.usos={};E.vistas={};E.q=OBRAS.map((_,i)=>{const z=Math.floor(i/5),k=i%5,a=(E.sem+i*7)%3;E.usos[z+'.'+k]=1;return BANCO[z][k].g?{z,k,s:E.sem+i}:{z,k,o:[a,(a+1)%3,(a+2)%3]}})}else sorteia(E)}refaz();E.vol={amb:.8,mus:.55,efe:.8,...E.vol};E.ouvi=E.ouvi||[];
+  $('#vAmb').value=E.vol.amb;$('#vMus').value=E.vol.mus;$('#vEfe').value=E.vol.efe;$('#qual').value=E.img||'auto';$('#opaco').checked=!!E.opaco;document.documentElement.classList.toggle('solido',!!E.opaco);
+  Object.keys(E.r).forEach(acerta);ilha();mostra();if(!E.ini)entrada();
+}
+window.claude?.hot?.snapshot?.(()=>({E}));
+window.claude?.hot?.ready?window.claude.hot.ready(arranca):arranca(window.claude?.hot?.data);
+window.__jogo={get D(){return D},BANCO,regista,corrige:(d,v,s)=>{const a=sel;sel=s;const c=corrige(d,v);sel=a;return c},novoJogo,estado:()=>E,versao,cena:()=>cena3d};
+
+/* ---------- Mundo 3D ----------
+   Sem WebGL fica uma fotografia da ilha e o jogo funciona na mesma. */
+try{
+  const{criaMundo}=await import('./mundo.js'),figIni=E.fig||'m';
+  const m=await criaMundo($('#mundo'),{figura:E.fig||'m',aoTocar:i=>{if(!explora)abre(i)},etiqueta:$('#etiq'),rotulo:$('#rotulo'),legenda,cinema,evento,aoPasso:q=>S?.passo(q),progresso:p=>$('#cargaB').style.width=Math.round(p*100)+'%'});
+  if(E.img&&E.img!=='auto')m.qualidade(E.img);
+  cena3d=m;if((E.fig||'m')!==figIni)m.figura(E.fig||'m');ilha();medePainel();m.vai();if(!E.ini)m.abertura();$('#carga').hidden=true;
+  m.passo(.4);document.documentElement.style.setProperty('--bote',`url(${m.bote()})`);if(querHist)historia(comeca);
+}catch(e){console.error(e);cena3d=null;$('#mundo canvas')?.remove();$('#mundo').classList.add('parada');$('#carga').hidden=true;$('#etiq').hidden=true;if(querHist)comeca();ilha()}
+</script>
+</body>
+</html>
