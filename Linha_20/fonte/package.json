@@ -1,0 +1,10 @@
+{
+  "name": "linha-20",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "construir": "node build.mjs",
+    "test": "node testes/regras.mjs && node testes/versoes.mjs && node testes/notas.mjs && node testes/fluxo.mjs"
+  },
+  "devDependencies": { "esbuild": "*", "playwright": "*", "three": "0.188.0" }
+}

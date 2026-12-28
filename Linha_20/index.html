@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Linha 20: São João no Porto</title>
+<meta name="description" content="Jogo educativo em 3D: recupera os 20 painéis do guia da festa de São João, no Porto, com HTML, CSS e JavaScript.">
+<meta name="theme-color" content="#0b1a26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1a26'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='18' text-anchor='middle' fill='%23ffb347'%3E20%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="lib/bootstrap.min.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="fase-abertura" data-bs-theme="dark">
+<a class="saltar" href="#principal">Saltar para o conteúdo</a>
+<div id="fundo" aria-hidden="true"></div>
+<canvas id="tela" aria-hidden="true"></canvas>
+<div id="marcas" aria-hidden="true"></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<main id="principal" tabindex="-1">
+  <!-- Abertura -->
+  <section id="abertura" aria-labelledby="titulo">
+    <form id="inicio" class="folha" novalidate>
+      <h1 id="titulo"><span class="linha">Linha <b>20</b></span><span class="sub">São João no Porto</span></h1>
+      <p class="lead">O guia da festa ficou em branco. Recupera os seus 20 painéis com HTML, CSS e JavaScript, de Massarelos à Ribeira.</p>
+      <div id="retoma" hidden></div>
+      <div id="novo">
+        <fieldset class="modos"><legend>Como queres jogar?</legend>
+          <label><input type="radio" name="modo" value="treino" checked><span><b>Treino livre</b><small>Sem nome e sem nota.</small></span></label>
+          <label><input type="radio" name="modo" value="avaliacao"><span><b>Avaliação</b><small>Com nome, nota em 20 e relatório em PDF.</small></span></label>
+        </fieldset>
+        <div id="campo-nome" hidden><label for="nome">Nome ou número</label><input id="nome" type="text" maxlength="80" autocomplete="off" aria-describedby="nome-erro"><p id="nome-erro" class="erro" role="alert"></p></div>
+        <fieldset class="quem"><legend>Quem vai em missão?</legend>
+          <label><input type="radio" name="quem" value="tecnica" checked><span><img alt="" data-ret="tecnica" width="64" height="64">Técnica</span></label>
+          <label><input type="radio" name="quem" value="tecnico"><span><img alt="" data-ret="tecnico" width="64" height="64">Técnico</span></label>
+        </fieldset>
+        <label class="troca"><input type="checkbox" id="som-ini" role="switch"><span>Som ligado</span></label>
+        <div class="acoes"><button class="bt bt-1" type="submit" data-hist="1">Ver a história e começar</button><button class="bt" type="submit" data-hist="0">Ir já para as missões</button></div>
+      </div>
+    </form>
+    <div id="carga" role="progressbar" aria-label="A preparar a cidade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><p><span id="carga-txt">A preparar a cidade</span> <span id="carga-n">0%</span></p><div><i></i></div></div>
+  </section>
+
+  <!-- Introdução -->
+  <section id="intro" hidden aria-label="Introdução">
+    <div class="legenda"><img alt="" data-ret="graca" width="72" height="72"><p id="legenda" aria-live="polite"></p></div>
+    <div class="intro-pe"><span id="cena-n"></span><span class="pontos" aria-hidden="true"></span><button class="bt" type="button" id="intro-saltar">Saltar</button><button class="bt bt-1" type="button" id="intro-seg">Seguinte</button></div>
+  </section>
+
+  <!-- Jogo -->
+  <section id="jogo" hidden aria-label="Jogo">
+    <header id="topo">
+      <p class="marca">Linha <b>20</b></p>
+      <dl class="conta"><div><dt>Respostas</dt><dd id="c-resp">0/20</dd></div><div><dt>Painéis ativos</dt><dd id="c-pain">0/20</dd></div></dl>
+      <nav aria-label="Opções do jogo">
+        <button class="bt bt-t" type="button" id="b-missoes">Missões</button>
+        <div class="dropdown"><button class="bt bt-t dropdown-toggle" type="button" id="b-camara" data-bs-toggle="dropdown" aria-expanded="false">Câmara</button><ul class="dropdown-menu dropdown-menu-end" id="m-camara"></ul></div>
+        <button class="bt bt-t" type="button" id="b-menu">Menu</button>
+      </nav>
+    </header>
+    <div id="ape" hidden>
+      <p id="ape-txt"></p>
+      <button class="bt bt-1" type="button" id="ape-abrir" hidden></button>
+      <button class="bt" type="button" id="ape-sair">Sair do passeio</button>
+      <div id="manete" aria-hidden="true"><i></i></div>
+    </div>
+    <div id="viagem" hidden><p></p><button class="bt bt-1" type="button">Chegar já</button></div>
+    <aside id="lado" class="folha" hidden aria-labelledby="lado-t"></aside>
+    <nav id="zonas" aria-label="Zonas"></nav>
+  </section>
+</main>
+
+<div class="modal" id="janela" tabindex="-1" aria-labelledby="janela-t" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable modal-lg"><div class="modal-content"><div class="modal-header"><h2 class="modal-title" id="janela-t" tabindex="-1"></h2><button type="button" class="bt bt-x" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body" id="janela-c"></div></div></div></div>
+<noscript><p class="folha" style="margin:2rem">Este jogo precisa de JavaScript para funcionar.</p></noscript>
+<!--RECURSOS-->
+<script src="lib/bootstrap.bundle.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

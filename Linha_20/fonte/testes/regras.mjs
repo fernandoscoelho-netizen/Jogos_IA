@@ -1,0 +1,7 @@
+import * as E from '../estado.js';import {MISSOES} from '../banco.js';import * as J from '../jsmini.js';import assert from 'assert';
+const joga=(a,b,c)=>{const s=E.novaSessao({modo:'avaliacao',nome:'x'});for(let i=0;i<20;i++){const m=s.m[i];if(i<a)E.responde(s,i,0,true);else if(i<a+b){const v=E.atual(s,i);E.responde(s,i,0,false);assert.notEqual(v,E.atual(s,i));assert.equal(E.responde(s,i,0,true),null);E.responde(s,i,1,true)}else{E.responde(s,i,0,false);E.responde(s,i,1,false)}}return s};
+for(const[a,b,c,n]of[[20,0,0,20],[0,20,0,5],[0,0,20,0],[15,3,2,15.75],[19,0,1,19]]){const s=joga(a,b,c);assert.equal(E.nota(s),n);assert.equal(E.subtotais(s).reduce((x,y)=>x+y),n);assert.equal(E.respostas(s),20);assert.equal(E.paineis(s),a+b);const f=s.fim;if(c){for(let i=0;i<20;i++)if(s.m[i].res===0){E.responde(s,i,2,false);E.responde(s,i,3,true)}assert.equal(E.nota(s),n);assert.equal(s.fim,f);assert.equal(E.paineis(s),20)}assert(s.festa);console.log(n,'ok')}
+assert.throws(()=>E.novaSessao({modo:'avaliacao',nome:'  '}));
+// menos vistas primeiro e posição da resposta
+const pos=[0,0,0,0];for(let k=0;k<2000;k++){const s=E.novaSessao({modo:'treino'});[0,5,10,11,17].forEach(i=>{const id=E.atual(s,i),v=E.versao(i,id);pos[s.m[i].ord[id].findIndex(j=>v.op[j].ok)]++})}console.log('posição da certa',pos);
+let vis={};for(const id of MISSOES[4].v.slice(0,3))vis[id.id]=2;const q=E.sorteia(4,vis,Math.random).slice(0,2);assert(q.every(x=>!vis[x]));

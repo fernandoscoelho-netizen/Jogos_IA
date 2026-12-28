@@ -1,0 +1,14 @@
+/* Empacota o jogo: node build.mjs  (precisa de: npm i three bootstrap jspdf esbuild)
+   Resultado: jogo.js e recursos-*.js para abrir index.html diretamente, e Linha20-autonoma.html num só ficheiro. */
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const MOD = process.env.MODULOS || process.cwd(), req = createRequire(path.join(MOD, 'x.js')), esbuild = req('esbuild'); const F = path.dirname(fileURLToPath(import.meta.url)), S = path.dirname(F), R = path.join(S, 'recursos'), dev = process.argv.includes('--dev');
+const b = await esbuild.build({ entryPoints: [path.join(F, dev ? 'dev.js' : 'principal.js')], bundle: true, minify: !dev, format: 'iife', target: 'es2021', write: false, nodePaths: [path.join(MOD, 'node_modules')], legalComments: 'none', loader: { '.webp': 'dataurl' }, charset: 'utf8' });
+const saida = dev ? process.env.SAIDA : S; fs.mkdirSync(saida, { recursive: true }); fs.writeFileSync(path.join(saida, 'jogo.js'), b.outputFiles[0].text);
+const T = { webp: 'image/webp' }, le = d => fs.readdirSync(path.join(R, d), { withFileTypes: true }).filter(f => f.isFile() && /\.(json|webp)$/.test(f.name)).map(f => (d ? d + '/' : '') + f.name), pac = (n, L) => { const o = L.map(f => { const k = f.replace(/\.\w+$/, '').replace(/^tex\//, ''), x = f.split('.').pop(), d = fs.readFileSync(path.join(R, f)); return JSON.stringify(k) + ':' + (x === 'json' ? JSON.stringify(d.toString()) : JSON.stringify(`data:${T[x]};base64,` + d.toString('base64'))) }); const s = `Object.assign(window.L20R??={},{${o.join(',')}});`; fs.writeFileSync(path.join(saida, `recursos-${n}.js`), s); return s };
+const pes = le('pessoas'), m = pes.length >> 1, P = [pac('cidade', le('')), pac('texturas', le('tex')), pac('pessoas1', pes.slice(0, m)), pac('pessoas2', pes.slice(m))];
+console.log('jogo.js', (b.outputFiles[0].text.length / 1024 | 0) + ' KB', 'recursos', P.map(s => (s.length / 1048576).toFixed(1) + ' MB').join(' '));
+if (!dev) {
+  const seg = s => s.replace(/<\/(script)/gi, '<\\/$1'); let h = fs.readFileSync(path.join(S, 'index.html'), 'utf8');
+  h = h.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => `<style>${fs.readFileSync(path.join(S, f), 'utf8').replace(/url\((lib\/[^)]+\.woff2)\)/g, (_, u) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(S, u)).toString('base64')})`)}</style>`).replace(/<script src="([^"]+)"[^>]*><\/script>/g, (_, f) => `<script>${seg(fs.readFileSync(path.join(S, f), 'utf8'))}</script>`).replace('</body>', () => '').replace('</html>', () => '');
+  h = h.replace('<!--RECURSOS-->', () => `<script>window.L20AUTONOMO=1</script>` + P.map(s => `<script>${seg(s)}</script>`).join('\n')) + '</body></html>'; fs.writeFileSync(path.join(S, 'Linha20-autonoma.html'), h); console.log('autónoma', (h.length / 1048576).toFixed(1) + ' MB');
+}
