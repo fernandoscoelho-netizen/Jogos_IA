@@ -182,27 +182,25 @@ function fazerOrbita() {
   const tr = mat(null, { color: '#a4a8a6', roughness: .45, metalness: .6 }), v = [], X0 = px(88), X1 = px(892), h = 1.2, qd = [[h, h], [h, -h], [-h, -h], [-h, h]];
   qd.forEach(([y, z], i) => { v.push([V(X0, y, z), V(X1, y, z), .24]); const [y2, z2] = qd[(i + 1) % 4]; for (let x = X0; x < X1 - 1; x += 2.41) { v.push([V(x, y, z), V(x + 2.41, y2, z2), .11]); v.push([V(x, y, z), V(x, y2, z2), .15]); } });
   const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), tr, v.length), mt = new T.Matrix4(), qt = new T.Quaternion(); v.forEach(([a, b, e], i) => { const d = b.clone().sub(a), l = d.length(); qt.setFromUnitVectors(V(0, 1, 0), d.normalize()); mt.compose(a.clone().add(b).multiplyScalar(.5), qt, V(e, l, e)); im.setMatrixAt(i, mt); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; est.add(im);
-  const ouro = mat(null, { color: '#a9834a', roughness: .3, metalness: .85 }); for (const x of [282, 402, 572, 712, 440, 610]) malha(est, new T.BoxGeometry(2.6, 1.3, 1.6), ouro, px(x), 1.9, .2);
+  const pecas = Pecas(T, mat); pecas.equipamento(est, [[282, 'bateria'], [340, 'tanques'], [395, 'ouro'], [572, 'prata'], [610, 'bateria'], [712, 'ouro']].map(([x, t]) => [px(x), t]));
   // Asas solares: dobram e desdobram a partir da treliça
-  [120, 200, 780, 860].forEach((x, i) => { const p = novo('asa' + (i + 1), V(px(x), 0, 0)); p.r = 15; p.asa = []; const mc = mat(p, { map: celulas(), roughness: .28, metalness: .55, side: T.DoubleSide }), ms = mat(p, { color: '#b9bcba', roughness: .4, metalness: .7 }); malha(p.g, new T.CylinderGeometry(1.7, 1.7, 2.2, 28), ms).rotation.z = Math.PI / 2;
-    for (const d of [1, -1]) { const a = new T.Group(); a.position.y = d * 2.2; a.scale.y = 1; p.g.add(a); p.asa.push(a); for (const k of [-1, 1]) malha(a, new T.BoxGeometry(3, 20.4, .07), mc, k * 1.95, d * 10.4, 0); malha(a, new T.CylinderGeometry(.17, .17, 20.6, 10), ms, 0, d * 10.3, 0); for (const y of [.1, 20.7]) malha(a, new T.BoxGeometry(7.2, .3, .35), ms, 0, d * y, 0); } });
+  [120, 200, 780, 860].forEach((x, i) => { const p = novo('asa' + (i + 1), V(px(x), 0, 0)); p.r = 15; pecas.asa(p); });
   // Radiadores
-  [316, 356, 628, 668].forEach((x, i) => { const p = novo('rad' + (i + 1), V(px(x), -1.5, 0)); p.r = 9; const m = mat(p, { color: '#dcdeda', roughness: .3, metalness: .25 }), l = mat(p, { color: '#7d8382', roughness: .5, metalness: .5 }), a = new T.Group(); p.g.add(a); p.asa = [a]; for (let k = 0; k < 6; k++) { malha(a, new T.BoxGeometry(3.7, 1.95, .14), m, 0, -1.2 - k * 2.05, 0); malha(a, new T.BoxGeometry(3.9, .1, .22), l, 0, -.2 - k * 2.05, 0); } });
+  [316, 356, 628, 668].forEach((x, i) => { const p = novo('rad' + (i + 1), V(px(x), -1.5, 0)); p.r = 9; pecas.radiador(p); });
   // Módulos pressurizados
   const modulo = (id, x, y, r, comp, eixo, z = 2.6) => {
     const p = novo(id, V(px(x), py(y), z)); p.r = Math.max(4.6, comp * .75); const m = mat(p, { map: pele.clone(), roughness: .5, metalness: .22 }); m.map.wrapS = m.map.wrapT = T.RepeatWrapping; m.map.repeat.set(2, Math.max(.5, comp / 9)); m.map.offset.set(ac(), ac()); m.map.needsUpdate = true;
     const an = mat(p, { color: '#8d9291', roughness: .35, metalness: .75 }), cor = new T.Group(); if (eixo === 'x') cor.rotation.z = Math.PI / 2; p.g.add(cor);
     malha(cor, new T.CylinderGeometry(r, r, comp - r * .7, 48), m); for (const d of [1, -1]) { malha(cor, new T.CylinderGeometry(d > 0 ? r * .62 : r, d > 0 ? r : r * .62, r * .36, 48), m, 0, d * (comp / 2 - r * .18), 0); malha(cor, new T.CylinderGeometry(r * .5, r * .5, .5, 32), an, 0, d * comp / 2, 0); malha(cor, new T.TorusGeometry(r * 1.01, .09, 8, 56), an, 0, d * (comp / 2 - r * .42), 0).rotation.x = Math.PI / 2; }
-    for (const a of [.5, -.5, 2.1]) malha(cor, new T.BoxGeometry(.07, comp * .62, .07), an, Math.sin(a) * (r + .22), 0, Math.cos(a) * (r + .22));
-    malha(cor, new T.BoxGeometry(.8, .9, .5), an, r * .72, comp * .16, r * .72);
+    pecas.modulo(p, cor, r, comp);
     for (let i = 0; i < Math.max(2, Math.round(comp / 2)); i++) { const jm = new T.MeshStandardMaterial({ color: '#0b0d0f', emissive: '#ffd28a', emissiveIntensity: 2.4, roughness: .2 }); p.jan.push(jm); const y0 = (i + .5) / Math.max(2, Math.round(comp / 2)) * comp * .62 - comp * .31; const o = malha(cor, new T.CylinderGeometry(.24, .24, .12, 20), jm, 0, y0, r + .02); o.rotation.x = Math.PI / 2; const aro = malha(cor, new T.TorusGeometry(.29, .06, 8, 24), an, 0, y0, r + .05); aro.castShadow = false; }
     return p; };
   modulo('comando', 490, 248, 3, 8.6, 'y'); modulo('no', 490, 312, 2.6, 7, 'y'); modulo('habitacao', 490, 379, 3.2, 9.2, 'y'); modulo('camaradear', 490, 183, 2.4, 7.4, 'y'); modulo('doca', 490, 137, 1.7, 4.4, 'y'); modulo('servico', 490, 436, 1.8, 4.8, 'y');
   modulo('laboratorio', 433, 316, 2.3, 8.4, 'x', 2.6); modulo('culturas', 551, 316, 2.3, 9, 'x', 2.6); modulo('logistica', 440, 380, 1.9, 6.6, 'x', 2.6);
   { const p = novo('observatorio', V(px(490), py(470), 2.6)); p.r = 4.6; const m = mat(p, { color: '#c8cbc7', roughness: .45, metalness: .4 }), vd = new T.MeshStandardMaterial({ color: '#101a22', emissive: '#ffd28a', emissiveIntensity: 1.5, roughness: .08, metalness: .3 }); p.jan.push(vd); malha(p.g, new T.CylinderGeometry(1.5, 2.1, 1.8, 6), m); malha(p.g, new T.CylinderGeometry(1.95, 1.3, .7, 6), vd, 0, -1.2, 0); malha(p.g, new T.CylinderGeometry(1.35, 1.35, .15, 6), m, 0, -1.6, 0); }
-  { const p = partes.servico, m = mat(p, { map: celulas(), roughness: .3, metalness: .5 }); for (const d of [-1, 1]) malha(p.g, new T.BoxGeometry(7, 2.1, .08), m, d * 6, 0, 0); malha(p.g, new T.CylinderGeometry(.1, .1, 10, 8), p.mats[1]).rotation.z = Math.PI / 2; }
+  pecas.painelPequeno(partes.servico);
   // Braço robótico
-  { const p = novo('braco', V(px(430), 1.4, 1.2)); p.r = 9; const m = mat(p, { color: '#e4e5e0', roughness: .4, metalness: .2 }), j = mat(p, { color: '#4a5052', roughness: .4, metalness: .7 }); const seg = (pai, l) => { malha(pai, new T.SphereGeometry(.62, 24, 16), j); malha(pai, new T.CylinderGeometry(.3, .3, l, 20), m, 0, l / 2, 0); const n = new T.Group(); n.position.y = l; pai.add(n); return n; }; const a = new T.Group(); p.g.add(a); const b = seg(a, 7.5), c = seg(b, 7), d = seg(c, 1.6); malha(d, new T.BoxGeometry(.9, .5, .9), j); for (const k of [-1, 1]) malha(d, new T.BoxGeometry(.14, 1.1, .4), j, k * .4, .7, 0); anim.braco = [a, b, c]; p.c.set(px(385), 6, 2); }
+  { const p = novo('braco', V(px(430), 1.4, 1.2)); p.r = 9; anim.braco = pecas.braco(p); p.c.set(px(385), 6, 2); }
   // Antena
   { const p = novo('antena', V(px(648), 1.2, 0)); p.r = 8; const m = mat(p, { color: '#e2e4e0', roughness: .45, metalness: .15, side: T.DoubleSide }), j = mat(p, { color: '#6a7071', roughness: .4, metalness: .7 }); malha(p.g, new T.CylinderGeometry(.35, .5, 4.6, 20), j, 0, 2.3, 0); const c = new T.Group(); c.position.y = 4.8; p.g.add(c); const pr = []; for (let i = 0; i <= 16; i++) { const r = i / 16 * 4.2; pr.push(new T.Vector2(r, r * r * .085)); } malha(c, new T.LatheGeometry(pr, 48), m, 0, .3, 0); for (let i = 0; i < 3; i++) { const a = i * 2.094, o = malha(c, new T.CylinderGeometry(.05, .05, 4.4, 6), j, Math.cos(a) * 1.7, 2.2, Math.sin(a) * 1.7); o.rotation.set(-Math.sin(a) * .87, 0, Math.cos(a) * .87); } malha(c, new T.CylinderGeometry(.35, .2, .8, 16), j, 0, 3.5, 0); anim.prato = c; p.c.set(px(648), 6.5, 0); }
   // Luzes de navegação, cápsula e drone de inspeção
@@ -215,7 +213,7 @@ function fazerOrbita() {
   const clarao = brilho('#ffb27a', 1, 0), lfa = new T.PointLight('#ff9a50', 0, 16, 1); est.add(clarao, lfa);
   const f = foguetao(); f.g.visible = false; s.add(f.g); const halo = brilho('#ffd0a0', 1, 0); s.add(halo);
   const gas = new Fumo(220, s); gas.u.amb.value.setRGB(.25, .3, .38); gas.u.luz.value.setRGB(1.2, 1.1, 1); gas.u.dir.value.set(.6, .5, .6).normalize(); gas.u.perto.value = 1;
-  const mats = new Set(); s.traverse(o => { if (o.material && o.material.isMeshStandardMaterial) mats.add(o.material); });
+  const mats = new Set(); s.traverse(o => { const m = o.material; if (m && m.isMeshStandardMaterial) { if (TC && m.map === TC) m.setValues(pecas.celulas); mats.add(m); } });
   return { s, est, terra, sol, hem, lua, ench, mats, partes, anim, nav, nave, drone, fai, fp: Array.from({ length: nf }, () => ({ v: V(), p: V(), i: 9, vida: 1 })), clarao, lfa, f, halo, gas, desl: V() };
 }
 
@@ -231,7 +229,7 @@ function animarEstacao(t, dt) {
     p.jan.forEach(m => m.emissiveIntensity = 2.6 * Math.max(p.e * pisca, falha));
     if (p.asa) { const e = p.e < .5 ? 2 * p.e * p.e : 1 - Math.pow(-2 * p.e + 2, 2) / 2; p.asa.forEach(a => a.scale.y = mix(id[0] === 'a' ? .24 : .3, 1, e)); if (id[0] === 'a') p.g.rotation.y = .42 + Math.sin(t * .07) * .22 * p.e; }
   }
-  const b = partes.braco.e; anim.braco[0].rotation.z = mix(-.15, .75 + Math.sin(t * .31) * .22, b); anim.braco[1].rotation.z = mix(1.9, .95 + Math.sin(t * .23 + 1) * .3, b); anim.braco[2].rotation.z = mix(1.2, .5 + Math.sin(t * .4) * .5, b); anim.braco[0].rotation.y = Math.sin(t * .17) * .35 * b;
+  const b = partes.braco.e; anim.braco[0].rotation.z = mix(-.15, .55 + Math.sin(t * .31) * .2, b); anim.braco[1].rotation.z = mix(1.9, .8 + Math.sin(t * .23 + 1) * .2, b); anim.braco[2].rotation.z = mix(1.2, .45 + Math.sin(t * .4) * .35, b); anim.braco[0].rotation.y = Math.sin(t * .17) * .35 * b;
   const a = partes.antena.e; anim.prato.rotation.set(mix(1.5, .5 + Math.sin(t * .19) * .12, a), mix(-1, t * .06, 1) * 0 + Math.sin(t * .13) * .5 * a, mix(1.1, -.45, a));
   O.nav.forEach((n, i) => { const f = (t * (i < 2 ? .8 : .55) + i * .23) % 1; n.material.opacity = f < .1 ? 1 : .1; });
   // Drone à volta do sistema avariado
