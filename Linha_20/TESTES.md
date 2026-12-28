@@ -23,6 +23,7 @@ Feitos em 28 de dezembro de 2026, no Chromium, com os ficheiros abertos diretame
 | PDF com «João», «Conceição», «ação», «avaliação» e texto longo | Aberto: 20 linhas, quatro subtotais, três páginas, sem cortes |
 | Versão num só ficheiro | Abre e joga |
 | Pedidos externos | Nenhum |
+| Página publicada no GitHub Pages | Abre sem erros, com a cidade em 3D |
 
 ## Peso da imagem
 
@@ -38,6 +39,6 @@ O jogo baixa sozinho a resolução quando a imagem fica lenta. O Menu mostra as 
 
 - **Fluidez.** O objetivo são 60 imagens por segundo, mas os testes correram num computador sem placa gráfica. Falta medir num computador e num telemóvel reais.
 - **Safari e iPhone físico, Firefox.** Não foram testados.
-- **Comparação com fotografias.** Não foi feita lado a lado: faltava acesso às fotografias.
+- **Comparação com fotografias.** Não foi feita lado a lado: a Wikimedia Commons recusou os pedidos por excesso de tráfego.
 - **Leitor de ecrã.** A estrutura e o foco foram verificados, mas não com um leitor real.
 - **Som.** Foi verificado que não dá erros, não foi avaliado de ouvido.
