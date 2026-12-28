@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ilha dos Blocos: jogo 3D com 20 desafios de HTML, CSS, Flexbox e JavaScript para reconstruir uma ilha.">
+<meta name="description" content="Ilha dos Blocos: jogo 3D com 20 desafios de HTML, CSS, Flexbox e JavaScript para reconstruir uma ilha, em versão livre ou em avaliação com relatório em PDF.">
 <title>Ilha dos Blocos</title>
-<meta name="claude:search" content="Jogo educativo em português com 20 desafios sobre HTML, CSS, Flexbox e JavaScript inicial. Começa com uma história animada; depois o jogador responde, ordena, caça erros e completa código numa janela translúcida, e cada resposta certa monta uma construção numa ilha 3D realista que se pode explorar a pé. Tem duas tentativas por desafio, explicação para cada erro, som e um relatório para o professor. Também se pode chamar quiz de programação ou jogo de aventura.">
+<meta name="claude:search" content="Jogo educativo em português com 20 desafios sobre HTML, CSS, Flexbox e JavaScript inicial. Começa com uma história animada; depois o jogador responde, ordena, caça erros e completa código numa janela translúcida, e cada resposta certa monta uma construção numa ilha 3D realista que se pode explorar a pé. Tem uma versão livre, para treinar, e uma versão de avaliação com nota em 20 e relatório em PDF. Dá duas tentativas por desafio e explica cada erro. Também se pode chamar quiz de programação ou jogo de aventura.">
 <link rel="stylesheet" href="lib/bootstrap.min.css">
 <link rel="preload" href="lib/recursive.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
@@ -20,7 +20,7 @@ body{letter-spacing:-.014em}code,.ed,.lin,.rotulo,.escolhas .btn,.falta,pre{lett
 /* Os títulos nascem como código e assentam em letra de cartaz */
 @keyframes codigo{from{--mono:1;--casl:0;font-weight:320;opacity:.35}}.titulo p,.modal.show #iT,.hud h1{animation:codigo 1.5s .25s cubic-bezier(.3,.7,.2,1) both}.enun{text-wrap:pretty}#painel h2.novo{animation:codigo .8s cubic-bezier(.3,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){.titulo p,.modal.show #iT,.hud h1,#painel h2.novo{animation:none}}
-@media(max-width:480px){.hud{column-gap:.4rem!important}.hud .btn{--bs-btn-padding-x:.6rem;font-size:.92rem}.conta .progress{display:none}}
+@media(max-width:560px){.radio{top:9.2rem!important}.conta{width:100%;grid-template-columns:auto auto auto auto!important;justify-content:start;column-gap:.45rem!important}.conta .progress{display:none}#contaR{margin-right:.7rem}#hud{row-gap:.45rem}}@media(max-width:480px){.conta{font-size:.9rem!important}.hud{column-gap:.4rem!important}.hud .btn{--bs-btn-padding-x:.6rem;font-size:.92rem}.conta .progress{display:none}}
 /* Vidro fumado sobre a ilha. A tinta do vidro é escura o suficiente para o texto se ler
    mesmo com céu branco por trás (contraste mínimo 4,5:1). */
 :root,[data-bs-theme=dark]{color-scheme:dark;--vidro:rgba(12,24,31,.76);--vidro2:rgba(12,24,31,.88);--desf:blur(16px) saturate(1.3);--fio:rgba(255,255,255,.17);--tinta:#f4f8f9;--tinta2:#c6d1d7;--ceu:#9fd8f0;--certo:#8fe0b0;--erro:#ffb39d;--bs-primary:#9fd8f0;--bs-primary-rgb:159,216,240;--bs-body-font-family:Recursive,system-ui,-apple-system,"Segoe UI",sans-serif;--bs-font-monospace:Recursive,ui-monospace,Consolas,monospace;--bs-body-color:var(--tinta);--bs-body-color-rgb:244,248,249;--bs-body-bg:#12242d;--bs-secondary-color:var(--tinta2);--bs-tertiary-bg:rgba(255,255,255,.07);--bs-border-color:var(--fio);--bs-border-radius:.6rem;--bs-focus-ring-color:rgba(159,216,240,.45);--ph:0px}
@@ -47,12 +47,12 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
 #mundo canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}#mundo canvas:active{cursor:grabbing}
 #mundo.parada{background:url(tex/reserva.jpg) 40% 60%/cover}
 .etiq{position:absolute;left:0;top:0;z-index:3;background:var(--vidro2);border:1px solid var(--fio);color:#fff;border-radius:.5rem;padding:.3rem .75rem;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px #0004}.etiq::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(12,24,31,.88)}
-.rotulo{position:absolute;left:0;top:0;z-index:6;background:var(--vidro2);border:1px solid var(--fio);color:#fff;border-radius:.6rem;padding:.6rem 1rem;font:500 clamp(14px,1.5vw,19px)/1.4 var(--bs-font-monospace);white-space:nowrap;box-shadow:0 10px 34px #0006;pointer-events:none;animation:surge .7s .5s both}.rotulo::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:34px;background:#fff}
+.rotulo{opacity:0;position:absolute;left:0;top:0;z-index:6;background:var(--vidro2);border:1px solid var(--fio);color:#fff;border-radius:.6rem;padding:.6rem 1rem;font:500 clamp(14px,1.5vw,19px)/1.4 var(--bs-font-monospace);white-space:nowrap;box-shadow:0 10px 34px #0006;pointer-events:none}.rotulo::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:34px;background:#fff}
 .carga{position:absolute;inset:auto 0 12%;z-index:2;color:#fff;text-align:center;font-weight:600;text-shadow:0 1px 6px #0008}.carga .progress{width:min(300px,70%);height:8px;margin:.6rem auto 0;--bs-progress-bg:#ffffff55;--bs-progress-bar-bg:#fff}
 .hud{position:fixed;z-index:5;inset:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.75rem .9rem 2.6rem;background:linear-gradient(#0a141c8c,#0a141c00);pointer-events:none;transition:opacity .5s}.hud>*{pointer-events:auto}
 .hud h1{font-size:clamp(1.25rem,2.2vw,1.95rem);font-weight:900;color:#fff;margin:0 auto 0 0;text-shadow:0 1px 8px #0007;pointer-events:none}
-.conta{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009}.conta .progress{width:clamp(44px,8vw,120px);height:8px;--bs-progress-bg:#ffffff4d;--bs-progress-bar-bg:#fff}
-@media(max-width:560px){.hud h1{width:100%}.conta{margin-right:auto}}
+.modo{display:inline-block;vertical-align:.25em;font-size:.95rem;font-weight:700;letter-spacing:0;background:var(--ceu);color:#0d2029;text-shadow:none;border-radius:.5rem;padding:.15rem .6rem;--casl:.15}.conta{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:.1rem .6rem;line-height:1.3;font-size:.95rem;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009}.conta .curto{display:none}.conta .progress{width:clamp(44px,7vw,100px);height:7px;--bs-progress-bg:#ffffff4d;--bs-progress-bar-bg:#fff}
+@media(max-width:1000px){.conta .longo{display:none}.conta .curto{display:inline}}@media(max-width:560px){.hud h1{width:100%}.conta{margin-right:auto}}
 @keyframes surge{from{opacity:0;translate:0 12px}}
 </style>
 <div id="mundo">
@@ -60,8 +60,8 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
   <div class="carga" id="carga" role="status">A carregar a ilha<div class="progress"><div class="progress-bar" id="cargaB" style="width:0"></div></div></div>
 </div>
 <header class="hud" id="hud">
-  <h1>Ilha dos Blocos</h1>
-  <div class="conta" id="contaB"><span id="conta">0 de 20</span><div class="progress" aria-hidden="true"><div class="progress-bar" id="fio" style="width:0"></div></div></div>
+  <h1>Ilha dos Blocos <span class="modo" id="modoB" hidden></span></h1>
+  <div class="conta" id="contaB"><span><span class="longo">Desafios respondidos</span><span class="curto">Respondidos</span></span><span id="contaR">0 de 20</span><div class="progress" aria-hidden="true"><div class="progress-bar" id="fioR" style="width:0"></div></div><span><span class="longo">Obras concluídas</span><span class="curto">Obras</span></span><span id="conta">0 de 20</span><div class="progress" aria-hidden="true"><div class="progress-bar" id="fio" style="width:0"></div></div></div>
   <button class="btn btn-vidro" type="button" id="bSom" aria-pressed="false">Ligar som</button>
   <div class="dropdown" id="dCam" hidden><button class="btn btn-vidro dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Câmara</button><ul class="dropdown-menu dropdown-menu-end shadow" id="cams"></ul></div>
   <div class="dropdown" id="dMenu" hidden><button class="btn btn-vidro dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Menu</button><ul class="dropdown-menu dropdown-menu-end shadow">
@@ -73,10 +73,10 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
 .base{position:fixed;z-index:4;left:.9rem;bottom:calc(var(--ph) + .9rem);display:flex;flex-wrap:wrap;gap:.5rem;transition:bottom .35s;pointer-events:none}.base>*{pointer-events:auto}
 #pede{animation:surge .3s both}
 .joy{position:fixed;z-index:5;right:1.4rem;bottom:1.6rem;width:124px;height:124px;border-radius:50%;background:#101c2380;border:1px solid #ffffff66;touch-action:none}.joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#fffdf8}@media(hover:hover) and (pointer:fine){.joy{display:none!important}}
-.bandas::before,.bandas::after{content:"";position:fixed;z-index:4;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.3,.7,.2,1)}.bandas::before{top:0}.bandas::after{bottom:0}
+.bandas::before,.bandas::after{content:"";position:fixed;z-index:4;left:0;right:0;height:0;background:rgb(0 0 0/.996);transition:height .7s cubic-bezier(.3,.7,.2,1)}.bandas::before{top:0}.bandas::after{bottom:0}
 .titulo{position:fixed;z-index:5;left:1.6rem;top:5.4rem;color:#fff;text-shadow:0 2px 18px #000b;pointer-events:none;animation:surge 1s .15s both}.titulo p{font-size:clamp(2rem,5.6vw,5rem);font-weight:950;letter-spacing:-.03em;line-height:1.05;margin:0}.titulo small{display:block;font-size:clamp(1rem,1.6vw,1.3rem);margin-top:.5rem;font-weight:500}
 /* Cenas filmadas: faixas negras, legenda em baixo, resto da interface fora */
-.legenda{position:fixed;z-index:6;inset:auto 0 0;min-height:15vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1.5rem;align-items:center;padding:.9rem clamp(1rem,4vw,3.5rem) 1.1rem;color:#fff}.legenda p{margin:0;font-size:clamp(1.05rem,1.9vw,1.5rem);line-height:1.4;font-weight:500;max-width:46ch;text-wrap:pretty;animation:surge .6s .25s both}.legenda .passos{display:flex;gap:5px;grid-column:1/-1}.passos i{flex:1;height:4px;border-radius:2px;background:#ffffff40}.passos i.f{background:#fff}.legenda .btns{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.legenda{position:fixed;z-index:6;inset:auto 0 0;min-height:15vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1.5rem;align-items:center;padding:.9rem clamp(1rem,4vw,3.5rem) 1.1rem;color:#fff}.legenda p{margin:0;font-size:clamp(1.05rem,1.9vw,1.5rem);line-height:1.4;font-weight:500;max-width:46ch;text-wrap:pretty;animation:surge .9s .35s both}.legenda .passos{display:flex;gap:5px;grid-column:1/-1}.passos i{flex:1;height:4px;border-radius:2px;background:#ffffff40}.passos i.f{background:#fff}.legenda .btns{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
 .cine .hud,.cine .base,.cine .desafio,.cine .barra,.cine .radio{opacity:0;pointer-events:none;visibility:hidden}.cine .hud>*{pointer-events:none}.cine .bandas::before{height:9vh}.cine .bandas::after{height:max(15vh,var(--leg,0px))}
 @media(max-width:620px){.legenda{grid-template-columns:minmax(0,1fr)}.legenda .btns{justify-content:flex-start}}
 </style>
@@ -122,10 +122,10 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
 .escolhas{display:flex;flex-wrap:wrap;gap:.35rem}.escolhas .btn{font-family:var(--bs-font-monospace);font-weight:500;font-size:.92rem;padding:.4rem .75rem}.escolhas .btn:disabled{opacity:.75}
 .falta{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;white-space:pre-wrap;padding:1rem}.falta input{width:11em;font-family:var(--bs-font-monospace)}
 .pag{background:#fff;color:#1d2b33;border:1px solid var(--fio);border-radius:.6rem;overflow:hidden}.pag>small{display:block;background:#ece6d8;color:#4b545a;font-size:.82rem;font-weight:500;padding:.25rem .7rem}
-.cais{height:112px;padding:6px;background:url(tex/mar_cima.jpg) 0 0/300px}.cais i{display:grid;place-items:center;width:28px;background:var(--bote,#c9a57c) center/100% 100% no-repeat;font:700 13px/1 Recursive,sans-serif;color:#fff}.cais i::before{content:attr(data-n);background:#101c23d9;border-radius:9px;min-width:18px;padding:3px 0;text-align:center}.cais i:nth-child(1){height:40px}.cais i:nth-child(2){height:53px;width:32px}.cais i:nth-child(3){height:46px;width:30px}
+.cais{height:112px;padding:6px;background:url(tex/mar_cima.jpg) 0 0/300px}.cais i{display:grid;place-items:center;width:28px;background:var(--bote,#c9a57c) center/100% 100% no-repeat;font:700 13px/1 Recursive,sans-serif;color:#fff}.cais i::before{content:attr(data-n);background:#101c23d9;border-radius:9px;min-width:18px;padding:3px 0;text-align:center}.cais.col i{flex-shrink:0}.pag>.cais.col{height:196px}.vis .pag>.cais.col{height:152px}.cais i:nth-child(1){height:40px}.cais i:nth-child(2){height:53px;width:32px}.cais i:nth-child(3){height:46px;width:30px}
 .lote{height:112px;display:grid;place-items:center}.lote>div{display:flow-root;width:fit-content;outline:1px dashed #b06a1c;background:repeating-linear-gradient(45deg,#f6c08f 0 5px,#f9d3b0 5px 10px)}.lote b{display:block;background:#1b6b8c;color:#fff;border-color:#c2532f;line-height:1.35;font-weight:600}
-.modal{--bs-modal-border-radius:1.1rem;--bs-modal-header-border-color:var(--fio);--bs-modal-footer-border-color:var(--fio)}.modal-content{background:var(--vidro2)}.modal-backdrop{--bs-backdrop-opacity:.22}.modal-title{font-weight:900}.quem{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.quem label{display:flex;align-items:center;gap:.7rem;padding:.45rem .8rem .45rem .45rem;border:1.5px solid rgba(255,255,255,.26);border-radius:.8rem;background:rgba(255,255,255,.07);font-weight:600;cursor:pointer}.quem img{width:56px;height:56px;border-radius:.55rem;object-fit:cover}.quem input:checked+label{border-color:var(--ceu);box-shadow:0 0 0 2px var(--ceu);background:rgba(120,200,232,.25)}.quem input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
-.progress-stacked,.rel .progress{height:14px}
+.modal{--bs-modal-border-radius:1.1rem;--bs-modal-header-border-color:var(--fio);--bs-modal-footer-border-color:var(--fio)}.modal-content{background:var(--vidro2)}.modal-backdrop{--bs-backdrop-opacity:.22}.modal-title{font-weight:900}.quem{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.quem label{display:flex;align-items:center;gap:.7rem;padding:.45rem .8rem .45rem .45rem;border:1.5px solid rgba(255,255,255,.26);border-radius:.8rem;background:rgba(255,255,255,.07);font-weight:600;cursor:pointer}.quem img{width:56px;height:56px;border-radius:.55rem;object-fit:cover}.quem label>span>small{display:block;font-weight:400;color:var(--tinta2);line-height:1.35}#quemModo label{height:100%;padding:.7rem .9rem;align-items:flex-start}.quem input:checked+label{border-color:var(--ceu);box-shadow:0 0 0 2px var(--ceu);background:rgba(120,200,232,.25)}.quem input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
+.progress-stacked,.rel .progress{height:14px}.notaG{display:flex;align-items:baseline;gap:.7rem;margin-bottom:.6rem}.notaG strong{font-size:3.4rem;line-height:1;font-weight:900;color:var(--ceu);font-variant-numeric:tabular-nums}.notaG span{font-size:1.1rem;font-weight:600}
 </style>
 <section class="desafio" id="desafio" aria-label="Desafio" hidden>
   <nav class="zonas" id="zonas" aria-label="Zonas da ilha"></nav>
@@ -134,29 +134,31 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
 </section>
 <div class="barra" id="mini" hidden><div style="min-width:0"><small id="miniA"></small><strong id="miniB"></strong></div><div class="pts" id="miniP" aria-hidden="true"></div><button type="button" class="btn btn-primary" id="miniR">Responder</button></div>
 
-<div class="modal fade" id="mIni" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="iT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><form class="modal-content" id="fIni"><div class="modal-body p-4">
-  <h2 class="modal-title fs-2 mb-2" id="iT">A noite em que o farol se apagou</h2><p class="fs-5 mb-4">Um temporal desfez a ilha. Reconstrói-a com HTML, CSS, Flexbox e JavaScript.</p>
-  <label class="form-label fw-semibold" for="nome">O teu nome ou número</label><input class="form-control form-control-lg" id="nome" autocomplete="off" maxlength="60" aria-describedby="nA"><div class="form-text mb-3" id="nA">Aparece só no relatório que entregas ao professor.</div>
+<div class="modal fade" id="mIni" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="iT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="--bs-modal-width:640px"><form class="modal-content" id="fIni"><div class="modal-body p-4">
+  <h2 class="modal-title fs-2 mb-2" id="iT">A noite em que o farol se apagou</h2><p class="mb-3">Um temporal desfez a ilha. Reconstrói-a com HTML, CSS, Flexbox e JavaScript.</p>
+  <fieldset class="mb-3" id="quemModo"><legend class="form-label fw-semibold fs-6">Versão</legend><div class="quem"><div><input class="visually-hidden" type="radio" name="modo" id="modoL" value="livre" checked><label for="modoL"><span>Livre<small>Para treinar, sem nota.</small></span></label></div><div><input class="visually-hidden" type="radio" name="modo" id="modoA" value="aval"><label for="modoA"><span>Avaliação<small>Nota até 20 e relatório em PDF.</small></span></label></div></div></fieldset>
+  <label class="form-label fw-semibold" for="nome">O teu nome ou número</label><input class="form-control form-control-lg" id="nome" autocomplete="off" maxlength="60" aria-describedby="nA"><div class="invalid-feedback" id="nE">Escreve o teu nome ou número para começar a avaliação.</div><div class="form-text mb-3" id="nA">Aparece só no relatório que entregas ao professor.</div>
   <fieldset class="mb-3"><legend class="form-label fw-semibold fs-6">A tua personagem</legend><div class="quem"><div><input class="visually-hidden" type="radio" name="fig" id="figM" value="m" checked><label for="figM"><img src="pessoas/retrato_m.jpg" alt="">Técnico</label></div><div><input class="visually-hidden" type="radio" name="fig" id="figF" value="f"><label for="figF"><img src="pessoas/retrato_f.jpg" alt="">Técnica</label></div></div></fieldset>
-  <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" role="switch" id="comSom" autocomplete="off"><label class="form-check-label" for="comSom">Jogar com som</label></div>
-  <div class="d-grid gap-2"><button class="btn btn-primary btn-lg" id="bIni">Ver a história e começar</button><button class="btn btn-outline-primary" value="ja">Ir já para os desafios</button></div>
-  <div class="accordion accordion-flush mt-3" id="acc"><div class="accordion-item bg-transparent"><h3 class="accordion-header"><button class="accordion-button collapsed bg-transparent shadow-none px-0 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#como">Como se joga</button></h3><div class="accordion-collapse collapse" id="como"><div class="accordion-body px-0 pt-0"><ul class="mb-0 ps-3"><li>São 20 desafios em quatro zonas, sorteados em cada jogo. Podes começar por qualquer uma.</li><li>Tens duas tentativas. A segunda traz uma versão diferente.</li><li>Quando erras, o jogo explica porquê.</li><li>Não há temporizador, vidas nem classificação.</li></ul></div></div></div></div>
+  <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="comSom" autocomplete="off"><label class="form-check-label" for="comSom">Jogar com som</label></div>
+  <div class="d-grid d-sm-flex gap-2"><button class="btn btn-primary btn-lg flex-fill" id="bIni">Ver a história e começar</button><button class="btn btn-outline-primary flex-fill" value="ja">Ir já para os desafios</button></div>
+  <div class="accordion accordion-flush mt-3" id="acc"><div class="accordion-item bg-transparent"><h3 class="accordion-header"><button class="accordion-button collapsed bg-transparent shadow-none px-0 fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#como">Como se joga</button></h3><div class="accordion-collapse collapse" id="como"><div class="accordion-body px-0 pt-0"><ul class="mb-0 ps-3"><li>São 20 desafios em quatro zonas, sorteados em cada jogo. Podes começar por qualquer uma.</li><li>Tens duas tentativas. A segunda traz uma versão diferente.</li><li>Na avaliação, acertar à primeira vale 1 ponto e à segunda vale 0,25. Falhar as duas vale 0.</li><li>Podes rever os desafios falhados para acabar a ilha. A revisão não altera a nota.</li><li>Quando erras, o jogo explica porquê.</li><li>Não há temporizador nem vidas.</li></ul></div></div></div></div>
 </div></form></div></div>
 
-<div class="modal fade" id="mRel" tabindex="-1" aria-labelledby="rT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content rel"><div class="modal-header"><h2 class="modal-title fs-4" id="rT">Relatório</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body" id="relC"></div><div class="modal-footer"><button type="button" class="btn btn-outline-primary" id="copia">Copiar resultado</button><button type="button" class="btn btn-outline-primary" id="outro">Jogar outra vez</button><button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="cont">Continuar</button></div></div></div></div>
+<div class="modal fade" id="mRel" tabindex="-1" aria-labelledby="rT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content rel"><div class="modal-header"><h2 class="modal-title fs-4" id="rT">Relatório</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body" id="relC"></div><div class="modal-footer"><p class="w-100 mb-1" id="pdfE" role="status" hidden></p><button type="button" class="btn btn-primary" id="pdf" hidden>Descarregar relatório em PDF</button><button type="button" class="btn btn-outline-primary" id="copia">Copiar resultado</button><button type="button" class="btn btn-outline-primary" id="outro">Jogar outra vez</button><button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="cont">Continuar</button></div></div></div></div>
 
 <div class="modal fade" id="mDef" tabindex="-1" aria-labelledby="dT"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-4" id="dT">Som e imagem</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div><div class="modal-body">
   <label class="form-label fw-semibold" for="vAmb">Mar, vento e aves</label><input type="range" class="form-range" id="vAmb" min="0" max="1" step=".05"><label class="form-label fw-semibold" for="vMus">Música</label><input type="range" class="form-range" id="vMus" min="0" max="1" step=".05"><label class="form-label fw-semibold" for="vEfe">Obras e avisos</label><input type="range" class="form-range" id="vEfe" min="0" max="1" step=".05">
   <label class="form-label fw-semibold" for="qual">Qualidade da imagem</label><select class="form-select" id="qual"><option value="auto">Automática</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa, para computadores lentos</option></select>
   <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" role="switch" id="opaco"><label class="form-check-label" for="opaco">Janelas opacas, sem transparência</label></div>
-  <p class="form-text mt-3 mb-0">As respostas ficam só neste navegador. Materiais livres: ambientCG e Poly Haven (CC0); EZ-Tree, three.js e Bootstrap (MIT).</p>
+  <p class="form-text mt-3 mb-0">As respostas ficam só neste navegador. Materiais livres: ambientCG e Poly Haven (CC0); EZ-Tree, three.js, Bootstrap e jsPDF (MIT).</p>
 </div></div></div></div>
 
-<div class="modal fade" id="mRec" tabindex="-1" aria-labelledby="cT"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-body p-4"><h2 class="modal-title fs-4 mb-2" id="cT">Começar um novo jogo?</h2><p>Saem 20 desafios novos. O resultado deste jogo fica no relatório.</p><div class="d-grid gap-2"><button type="button" class="btn btn-primary" id="limpa" data-bs-dismiss="modal">Novo jogo</button><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button></div></div></div></div></div>
+<div class="modal fade" id="mRec" tabindex="-1" aria-labelledby="cT"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-body p-4"><h2 class="modal-title fs-4 mb-2" id="cT">Começar um novo jogo?</h2><p>Saem 20 desafios novos e podes escolher a versão. O resultado deste jogo fica registado no relatório seguinte.</p><div class="d-grid gap-2"><button type="button" class="btn btn-primary" id="limpa" data-bs-dismiss="modal">Novo jogo</button><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button></div></div></div></div></div>
 
 <script src="lib/bootstrap.bundle.min.js"></script>
 <script type="module">
 import{criaSom}from'./som.js';
+import{relatorioPDF,entrega}from'./relatorio.js';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -169,7 +171,7 @@ function pinta(s,l){let i=0,o='';while(i<s.length){let h;for(const[r,c]of REG[l]
 const ling=(s,z)=>/^\s*</.test(s)?'html':z<3?'css':'js';
 const editor=(s,z)=>{const l=ling(s,z);return `<div class="ed">${s.split('\n').map((x,i)=>`<div><s>${i+1}</s><span>${pinta(x,l)}</span></div>`).join('')}</div>`};
 /* Pré-visualização numa página, com CSS verdadeiro */
-const mini=(tipo,css)=>`<div class="pag"><small>${tipo==='cais'?'ilha.pt/porto':'ilha.pt/aldeia'}</small>${tipo==='cais'?`<div class="cais" style="${css}"><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i></div>`:`<div class="lote"><div><b style="${css}">Casa</b></div></div>`}</div>`;
+const mini=(tipo,css)=>`<div class="pag"><small>${tipo==='cais'?'ilha.pt/porto':'ilha.pt/aldeia'}</small>${tipo==='cais'?`<div class="cais${/direction:column/.test(css)?' col':''}" style="${css}"><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i></div>`:`<div class="lote"><div><b style="${css}">Casa</b></div></div>`}</div>`;
 
 /* ---------- Tipos de desafio ----------
    op  escolher (a 1.ª opção é a certa)     vis prever com imagem (a 1.ª é a certa)
@@ -402,11 +404,15 @@ const VERBO={op:'Escolher',vis:'Prever',ord:'Ordenar',err:'Caçar o erro',par:'L
 
 /* ---------- Estado ---------- */
 const CH='ilha-blocos-1';
-const novo=()=>({nome:'',ini:false,sem:Math.floor(Math.random()*1e6),at:0,r:{},vista:'jogo',img:'auto',vol:{amb:.8,mus:.55,efe:.8,voz:true},ouvi:[]});
+const novo=()=>({nome:'',modo:'livre',nota:null,t0:0,ini:false,sem:Math.floor(Math.random()*1e6),at:0,r:{},vista:'jogo',img:'auto',vol:{amb:.8,mus:.55,efe:.8,voz:true},ouvi:[]});
 let E=novo(),sel=null,fb=null,limpar=false,cena3d=null;
 const guardar=()=>{try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}};
 const R=i=>E.r[i]||(E.r[i]={n:0,e:null,rev:false,j:''});   // n falhas · e 1/2 tentativa certa, 0 a rever · rev revisto
 const feito=i=>!!E.r[i]&&E.r[i].e!=null;
+const aval=()=>E.modo==='aval';
+/* Avaliação: 1 ponto à primeira, 0,25 à segunda (menos 0,75), 0 se falhar as duas. A revisão não conta. */
+const PONTOS={1:1,2:.25,0:0},pontos=i=>feito(i)?PONTOS[E.r[i].e]:0,num=x=>String(x).replace('.',','),nPts=x=>num(x)+(x===1?' ponto':' pontos');
+const notaDe=()=>D.reduce((s,_,i)=>s+pontos(i),0);
 const pronto=i=>!!feito(i)&&(E.r[i].e>0||!!E.r[i].rev);
 // Baralhar sempre da mesma forma para o mesmo aluno e a mesma tentativa
 function baralha(n,i){let s=(E.sem*31+i*977+R(i).n*131+7)%2147483647;const a=[...Array(n).keys()];
@@ -432,8 +438,8 @@ function versao(i){const q=E.q[i],T=tema(q),n=R(i).n;if(!T.g)return T.v[q.o[n%q.
   let v,a='';for(let j=0;j<=n;j++){let k=0;do v=T.g(tira(sorte(q.s+j*7919+k++*104729)));while(JSON.stringify(v)===a&&k<30);a=JSON.stringify(v)}return v}
 function regista(i){const q=E.q[i],id=idT(q),x=q.o?q.o[R(i).n%q.o.length]:marca(versao(i)),v=E.vistas[id]??=[];if(!v.includes(x))v.push(x)}
 /* Novo jogo: guarda o resultado anterior e a memória do que já saiu */
-function novoJogo(){const a={...E},feitos=Object.values(a.r).filter(r=>r.e!=null).length,antes=[...(a.antes||[])];if(feitos)antes.push([a.n||1,...[1,2,0].map(k=>Object.values(a.r).filter(r=>r.e===k).length)]);
-  E={...novo(),nome:a.nome,img:a.img,vol:a.vol,opaco:a.opaco,fig:a.fig,usos:a.usos||{},vistas:a.vistas||{},antes:antes.slice(-20),n:(a.n||1)+(feitos?1:0)};sorteia(E);refaz()}
+function novoJogo(){const a={...E},nota=notaDe(),feitos=Object.values(a.r).filter(r=>r.e!=null).length,antes=[...(a.antes||[])];if(feitos)antes.push([a.n||1,...[1,2,0].map(k=>Object.values(a.r).filter(r=>r.e===k).length),a.modo||'livre',nota]);
+  E={...novo(),nome:a.nome,modo:a.modo||'livre',img:a.img,vol:a.vol,opaco:a.opaco,fig:a.fig,usos:a.usos||{},vistas:a.vistas||{},antes:antes.slice(-20),n:(a.n||1)+(feitos?1:0)};sorteia(E);refaz()}
 
 const modal=id=>bootstrap.Modal.getOrCreateInstance($(id)),corpoD=document.body,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let espera=false,tV=0,explora=false,perto=-1,cam='auto',S=null;
@@ -441,7 +447,7 @@ let espera=false,tV=0,explora=false,perto=-1,cam='auto',S=null;
 function ilha(cai){
   const f=D.map((_,i)=>pronto(i)),n=f.filter(Boolean).length;
   cena3d?.atualiza({ini:E.ini,at:E.at,vista:'jogo',feitos:f,nome:D[E.at].n});if(cai>=0&&n===20)cena3d?.festa();
-  $('#conta').textContent=`${n} de 20`;$('#fio').style.width=n*5+'%';
+  const nR=D.filter((_,i)=>feito(i)).length;$('#contaR').textContent=`${nR} de 20`;$('#fioR').style.width=nR*5+'%';$('#conta').textContent=`${n} de 20`;$('#fio').style.width=n*5+'%';$('#modoB').hidden=!E.ini;$('#modoB').textContent=aval()?'Avaliação':'Livre';
   for(const s of['#dMenu','#contaB'])$(s).hidden=!E.ini;$('#dCam').hidden=!E.ini||!cena3d||explora;$('#bExp').hidden=!E.ini||!cena3d;$('#bExp').textContent=explora?'Voltar ao modo guiado':'Explorar a pé';$('#desafio').hidden=!E.ini;
   $('#cams').innerHTML=CAMS.map(([k,t])=>`<li><button type="button" class="dropdown-item ${k===cam?'active':''}" data-c="${k}">${t}</button></li>`).join('');
   $('#zonas').innerHTML=ZONAS.map((z,q)=>`<button type="button" class="z" data-z="${q}" aria-current="${q===Math.floor(E.at/5)}" title="${z[0]}">${z[1]==='JavaScript'?'JS':z[1]}<span class="pts" role="img" aria-label="${[0,1,2,3,4].filter(j=>f[q*5+j]).length} de 5 feitos">${[0,1,2,3,4].map(j=>{const i=q*5+j;return `<i class="${f[i]?'f':feito(i)?'r':''} ${i===E.at?'a':''}"></i>`}).join('')}</span></button>`).join('')+'<button type="button" class="btn-close align-self-center p-2 m-1" id="fecha" aria-label="Ocultar o desafio"></button>';
@@ -478,7 +484,7 @@ const css=(v,vals)=>v.base+v.ctl.map((c,k)=>`${c[0]}:${vals[k]}`).join(';');
 
 function mostra(){
   if(!E.ini)return;
-  regista(E.at);const i=E.at,d=D[i],v=versao(i),r=R(i),q=Math.floor(i/5),rever=r.e===0&&!r.rev;
+  regista(E.at);const i=E.at,d=D[i],v=versao(i),r=R(i),q=Math.floor(i/5),rever=r.e!=null;
   const cod=v.css||(d.t==='afi'?`${v.seletor} {\n${v.tipo==='cais'?'  display: flex;\n':v.extra}${v.ctl.map((c,k)=>`  ${c[0]}: ${sel&&sel[k]||'…'};`).join('\n')}\n}`:'');
   const tent=rever||fb&&fb.rever?'Revisão':(fb?fb.tent:r.n+1)===1?'1.ª tentativa':'2.ª tentativa';
   const comp=fb&&!fb.ok&&(d.t==='afi'||d.t==='vis');
@@ -490,15 +496,16 @@ function mostra(){
   P.innerHTML=`<div class="so-duvida"><div class="d-flex align-items-center gap-2 flex-wrap"><h2 class="${fb?'':'novo'}">${esc(d.n)}</h2><span class="badge rounded-pill" style="background:rgba(255,255,255,.18)">${VERBO[d.t]}</span><span class="text-secondary ms-auto">Desafio ${i%5+1} de 5</span></div><p class="enun">${txt(v.q)}</p>`+(fb&&!fb.ok&&comp?topo2:'')+(comp&&d.t==='afi'?'':`<div class="duas ${esq&&d.t!=='vis'?'d':''}">${esq?`<div>${esq}</div>`:''}<div>${dir}</div></div>`)+'</div>'+(fb&&!(comp&&!fb.ok)?topo2:'');
   $('#desafio').classList.toggle('ganhou',!!fb?.ok);P.classList.toggle('tem',!!(fb?.ok&&d.jus));
   if(!fb){PE.className='pe';PE.innerHTML=`<div><p class="fw-semibold">${tent}</p><p class="text-secondary" id="dizer">${completo(d,v)?'Quando estiveres pronto, verifica.':PEDE[d.t]}</p></div><button type="button" class="btn btn-primary btn-lg" id="ver" ${completo(d,v)?'':'disabled'}>Verificar</button>`}
-  else{PE.className='pe '+(fb.ok?'sim':'nao');PE.innerHTML=`<div class="fb"><h3><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${fb.ok?'M4 10.5l4 4 8-9':'M5 5l10 10M15 5L5 15'}"/></svg>${fb.ok?(i===19?'Certo. O farol está de pé':'Certo. A construção está em curso'):fb.fim?'Fica para rever':'Ainda não'}</h3><p>${txt(fb.porque)}</p></div><button type="button" class="btn ${fb.ok?'btn-primary':'btn-primary'} btn-lg" id="seg">${fb.ok||fb.fim?(falta().length?'Seguinte':'Ver relatório'):'Tentar outra versão'}</button>`}
+  else{PE.className='pe '+(fb.ok?'sim':'nao');PE.innerHTML=`<div class="fb"><h3><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${fb.ok?'M4 10.5l4 4 8-9':'M5 5l10 10M15 5L5 15'}"/></svg>${fb.ok?(i===19?'Certo. O farol está de pé':'Certo. A construção está em curso'):fb.fim?'Fica para rever':'Ainda não'}${aval()&&!fb.rever&&(fb.ok||fb.fim)?`<span class="badge" style="background:rgba(0,0,0,.35)">${nPts(pontos(i))}</span>`:''}</h3><p>${txt(fb.porque)}</p></div><button type="button" class="btn ${fb.ok?'btn-primary':'btn-primary'} btn-lg" id="seg">${fb.ok||fb.fim?(falta().length?'Seguinte':'Ver relatório'):'Tentar outra versão'}</button>`}
 }
 const falta=()=>D.map((_,i)=>i).filter(i=>!feito(i));
 function verifica(){
   const i=E.at,d=D[i],v=versao(i),r=R(i);if(fb||!completo(d,v))return;
-  const c=corrige(d,v),rever=r.e===0,tent=r.n+1;
+  const c=corrige(d,v),rever=r.e!=null,tent=r.n+1;   // já respondido: é revisão e o resultado não muda
   // A versão mostrada não pode mudar enquanto a explicação está no ecrã: r.n só sobe ao continuar
   fb={...c,tent,rever,fim:!c.ok&&(rever||tent>=2)};
   if(c.ok){if(rever)r.rev=true;else r.e=tent}else if(!rever&&tent>=2)r.e=0;
+  if(!falta().length&&!E.nota)E.nota={v:notaDe(),fim:Date.now()};
   r.p=!c.ok;                                   // falha por contabilizar (sobrevive a recarregar)
   if(!c.ok)S?.efeito('errado');guardar();ilha(c.ok?i:-1);mostra();$('#seg').focus({preventScroll:true});P.scrollTo({top:0});
 }
@@ -518,13 +525,18 @@ const EST=r=>!r||r.e==null?'Por fazer':r.e===1?'À primeira':r.e===2?'À segunda
 const soma=f=>D.filter((_,i)=>E.r[i]&&f(E.r[i],i)).length;
 function relatorio(){
   acerta(E.at);if(fb){sel=null;fb=null;mostra()}guardar();
-  const a=soma(r=>r.e===1),b=soma(r=>r.e===2),c=soma(r=>r.e===0),f=20-a-b-c;
-  $('#rT').textContent=f?`Faltam ${f} ${f===1?'desafio':'desafios'}`:c?'Ilha percorrida, com pontos a rever':'Ilha completa';
-  $('#relC').innerHTML=`<p class="sub fs-5">${E.nome?`${esc(E.nome)}: `:''}${a} à primeira, ${b} à segunda e ${c} a precisar de revisão.${E.n>1?` Jogo n.º ${E.n}.`:''}</p>${ZONAS.map((z,k)=>{const q=e=>[0,1,2,3,4].filter(j=>E.r[k*5+j]&&E.r[k*5+j].e===e).length;return `<div class="row align-items-center g-2 mb-2"><div class="col-4 col-sm-3 fw-semibold">${z[1]}</div><div class="col"><div class="progress-stacked"><div class="progress" style="width:${q(1)*20}%"><div class="progress-bar bg-success"></div></div><div class="progress" style="width:${q(2)*20}%"><div class="progress-bar bg-warning"></div></div><div class="progress" style="width:${q(0)*20}%"><div class="progress-bar bg-danger"></div></div></div></div><div class="col-auto fw-bold">${q(1)+q(2)}/5</div></div>`}).join('')}
-  <div class="mt-4">${D.map((d,i)=>{const r=E.r[i],s=EST(r);return `<div class="d-flex align-items-baseline gap-3 py-2 border-top"><span class="text-secondary" style="width:1.6rem">${i+1}</span><div class="flex-grow-1">${esc(d.n)}: ${esc(d.tema)}${r&&r.j?`<div class="text-secondary fst-italic">${esc(r.j)}</div>`:''}</div>${s==='A rever'?`<button type="button" class="btn btn-sm btn-outline-primary" data-rev="${i}">Rever</button>`:`<span class="badge ${CORE[s]}">${s}</span>`}</div>`}).join('')}</div>${E.antes?.length?`<h3 class="fs-6 fw-bold mt-4">Jogos anteriores</h3>${E.antes.map(x=>`<div class="py-1">Jogo ${x[0]}: ${x[1]} à primeira, ${x[2]} à segunda, ${x[3]} a rever</div>`).join('')}`:''}<textarea class="form-control mt-3" id="texto" rows="6" readonly hidden aria-label="Resultado em texto"></textarea>`;
-  $('#cont').textContent=f?'Continuar':'Fechar';$('#outro').hidden=f>0;$('#copia').textContent='Copiar resultado';modal('#mRel').show();
+  const a=soma(r=>r.e===1),b=soma(r=>r.e===2),c=soma(r=>r.e===0),cr=soma(r=>r.e===0&&!r.rev),f=20-a-b-c,av=aval();
+  $('#rT').textContent=f?(f===1?'Falta 1 desafio':`Faltam ${f} desafios`):cr?'Desafios respondidos, com obras por concluir':'Ilha completa';
+  $('#relC').innerHTML=`${av?`<div class="notaG"><strong>${num(notaDe())}</strong><span>${f?`pontos até agora, em ${20-f} respondidos`:'em 20 pontos. Nota fechada.'}</span></div>`:''}<p class="sub fs-5">${E.nome?`${esc(E.nome)}: `:''}${a} à primeira, ${b} à segunda e ${c} ${c===1?'falhado':'falhados'} nas duas tentativas.${E.n>1?` Jogo n.º ${E.n}.`:''}</p><p>Desafios respondidos: <strong>${20-f} de 20</strong>. Obras concluídas: <strong>${20-f-cr} de 20</strong>.${cr&&!f?` ${cr===1?'Revê o desafio assinalado':'Revê os desafios assinalados'} para acabar a ilha.${av?' A nota não muda.':''}`:''}</p>${ZONAS.map((z,k)=>{const q=e=>[0,1,2,3,4].filter(j=>E.r[k*5+j]&&E.r[k*5+j].e===e).length;return `<div class="row align-items-center g-2 mb-2"><div class="col-4 col-sm-3 fw-semibold">${z[1]}</div><div class="col"><div class="progress-stacked"><div class="progress" style="width:${q(1)*20}%"><div class="progress-bar bg-success"></div></div><div class="progress" style="width:${q(2)*20}%"><div class="progress-bar bg-warning"></div></div><div class="progress" style="width:${q(0)*20}%"><div class="progress-bar bg-danger"></div></div></div></div><div class="col-auto fw-bold">${q(1)+q(2)}/5</div></div>`}).join('')}
+  <div class="mt-4">${D.map((d,i)=>{const r=E.r[i],s=EST(r);return `<div class="d-flex align-items-baseline gap-3 py-2 border-top"><span class="text-secondary" style="width:1.6rem">${i+1}</span><div class="flex-grow-1">${esc(d.n)}: ${esc(d.tema)}${r&&r.j?`<div class="text-secondary fst-italic">${esc(r.j)}</div>`:''}</div>${av&&r&&r.e!=null?`<span class="text-secondary text-nowrap">${nPts(pontos(i))}</span>`:''}${s==='A rever'?`<button type="button" class="btn btn-sm btn-outline-primary" data-rev="${i}">Rever</button>`:`<span class="badge ${CORE[s]}">${s}</span>`}</div>`}).join('')}</div>${E.antes?.length?`<h3 class="fs-6 fw-bold mt-4">Jogos anteriores</h3>${E.antes.map(x=>`<div class="py-1">${antesTxt(x)}</div>`).join('')}`:''}<textarea class="form-control mt-3" id="texto" rows="6" readonly hidden aria-label="Resultado em texto"></textarea>`;
+  $('#cont').textContent=f?'Continuar':'Fechar';$('#outro').hidden=f>0;$('#pdf').hidden=!av||f>0;$('#pdf').disabled=false;$('#pdfE').hidden=true;$('#copia').className='btn btn-outline-primary';$('#cont').className='btn '+(av&&!f?'btn-outline-primary':'btn-primary');$('#copia').textContent='Copiar resultado';modal('#mRel').show();
 }
-const texto=()=>[`Ilha dos Blocos: ${E.nome||'sem nome'}`,`À primeira: ${soma(r=>r.e===1)} · À segunda: ${soma(r=>r.e===2)} · A rever: ${soma(r=>r.e===0)} · Total: 20`,'',...D.map((d,i)=>`${i+1}. [${ZONAS[Math.floor(i/5)][1]}] ${d.tema}: ${EST(E.r[i])}${E.r[i]&&E.r[i].j?`\n   Explicação: ${E.r[i].j}`:''}`)].join('\n');
+const antesTxt=x=>`${x[4]==='aval'?'Avaliação':'Livre'}, jogo ${x[0]}: ${x[1]} à primeira, ${x[2]} à segunda, ${x[3]} ${x[3]===1?'falhado':'falhados'}${x[4]==='aval'?`. ${num(x[5])} pontos em ${x[1]+x[2]+x[3]} respondidos`:''}`;
+/* Dados do relatório em PDF: só existe depois das 20 respostas */
+const dados=()=>({nome:E.nome,jogo:E.n||1,inicio:E.t0,fim:E.nota?.fim,nota:notaDe(),obras:D.filter((_,i)=>pronto(i)).length,
+  zonas:ZONAS.map((z,k)=>({nome:z[1],lugar:z[0],e:[0,1,2,3,4].map(j=>E.r[k*5+j]?.e),pts:[0,1,2,3,4].reduce((s,j)=>s+pontos(k*5+j),0)})),
+  linhas:D.map((d,i)=>({n:i+1,zona:ZONAS[Math.floor(i/5)][1],tema:d.tema,tipo:VERBO[d.t],e:E.r[i]?.e,rev:!!E.r[i]?.rev,pts:pontos(i),j:E.r[i]?.j||''})),antes:(E.antes||[]).map(antesTxt)});
+const texto=()=>[`Ilha dos Blocos: ${E.nome||'sem nome'}`,aval()?`Avaliação: ${num(notaDe())} pontos em 20`:'Versão livre, sem nota',`À primeira: ${soma(r=>r.e===1)} · À segunda: ${soma(r=>r.e===2)} · Falhados: ${soma(r=>r.e===0)} · Total: 20`,'',...D.map((d,i)=>`${i+1}. [${ZONAS[Math.floor(i/5)][1]}] ${d.tema}: ${EST(E.r[i])}${aval()?` (${nPts(pontos(i))})`:''}${E.r[i]&&E.r[i].j?`\n   Explicação: ${E.r[i].j}`:''}`)].join('\n');
 
 /* ---------- Eventos ---------- */
 $('#desafio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset,foca=q=>$(q)?.focus({preventScroll:true});
@@ -540,18 +552,23 @@ P.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='falta'){e.pr
 $('#verRel').addEventListener('click',relatorio);
 $('#relC').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');if(b){modal('#mRel').hide();ir(+b.dataset.rev);painel(true)}});
 $('#copia').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(texto());e.target.textContent='Copiado'}catch(x){const t=$('#texto');t.hidden=false;t.value=texto();t.focus();t.select()}});
+$('#pdf').addEventListener('click',async()=>{const b=$('#pdf'),a=$('#pdfE'),diz=t=>{a.hidden=false;a.textContent=t};b.disabled=true;diz('A preparar o PDF…');
+  try{const f=await relatorioPDF(dados()),r=await entrega(f);diz(r==='recusado'?'O PDF não foi guardado. Podes tentar outra vez.':r==='sem'?'Esta página não deixa guardar ficheiros. Usa «Copiar resultado» e entrega o texto ao professor.':'Relatório guardado: '+f.nome)}catch(e){console.error(e);diz('Não foi possível criar o PDF. Usa «Copiar resultado» e avisa o professor.')}b.disabled=false});
 function outroJogo(entra){S?.final(false);sel=fb=null;explora=false;cena3d?.explora(false);$('#joy').hidden=$('#pede').hidden=true;$('#radio').hidden=true;clearTimeout(tR);novoJogo();guardar();ilha();
-  if(entra){E.ouvi=['z0','z1','z2','z3'];comeca()}else{cena3d?.abertura();entrada()}}
+  if(entra){E.t0=Date.now();E.ouvi=['z0','z1','z2','z3'];comeca()}else{cena3d?.abertura();entrada()}}
 $('#limpa').addEventListener('click',()=>outroJogo(false));$('#outro').addEventListener('click',()=>{modal('#mRel').hide();outroJogo(true)});
-$('#nome').addEventListener('input',e=>E.nome=e.target.value);
+$('#nome').addEventListener('input',e=>{E.nome=e.target.value;e.target.classList.remove('is-invalid')});
+/* Um endereço que acabe em #avaliacao ou #livre abre logo essa versão, sem escolha */
+const fixo=()=>({'#avaliacao':'aval','#livre':'livre'})[location.hash]||'';
+document.querySelectorAll('[name=modo]').forEach(x=>x.addEventListener('change',()=>$('#nome').classList.remove('is-invalid')));
 
 /* ---------- Início e história ---------- */
 let querHist=false,emHist=false;
 const poeFig=k=>{if((E.fig||'m')!==k){E.fig=k;guardar();cena3d?.figura(k)}};document.querySelectorAll('[name=fig]').forEach(x=>x.addEventListener('change',()=>poeFig(x.value)));
-const entrada=()=>{$('#nome').value=E.nome;$('#comSom').checked=!!S?.ligado;$(E.fig==='f'?'#figF':'#figM').checked=true;painel(true);modal('#mIni').show()};
-$('#fIni').addEventListener('submit',e=>{e.preventDefault();E.nome=$('#nome').value.trim();som($('#comSom').checked);modal('#mIni').hide();
+const entrada=()=>{const m=fixo()||E.modo;$(m==='aval'?'#modoA':'#modoL').checked=true;$('#quemModo').hidden=!!fixo();$('#nome').value=E.nome;$('#comSom').checked=!!S?.ligado;$(E.fig==='f'?'#figF':'#figM').checked=true;painel(true);modal('#mIni').show()};
+$('#fIni').addEventListener('submit',e=>{e.preventDefault();const m=fixo()||document.querySelector('[name=modo]:checked').value;E.nome=$('#nome').value.trim();if(m==='aval'&&!E.nome){$('#nome').classList.add('is-invalid');$('#nome').focus();return}E.modo=m;som($('#comSom').checked);modal('#mIni').hide();
   if(e.submitter?.value==='ja'||calmo)comeca();else if(cena3d)historia(comeca);else if($('#carga').hidden)comeca();else querHist=true});
-function comeca(){E.ini=true;ir(E.at);painel(true)}
+function comeca(){E.ini=true;E.t0||=Date.now();ir(E.at);painel(true)}
 function historia(f){emHist=true;$('#radio').hidden=true;clearTimeout(tR);cena3d.historia(()=>{emHist=false;f()})}
 $('#verHist').addEventListener('click',()=>{if(cena3d&&!calmo)historia(()=>{ilha();painel(!explora)})});
 function legenda(t,i,n){const l=$('#legenda');if(t==null){l.hidden=true;return}l.hidden=false;const p=$('#legT');p.textContent=t;p.style.animation='none';void p.offsetWidth;p.style.animation='';$('#legP').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');$('#legS').textContent=i===n-1?'Começar':'Seguinte';corpoD.style.setProperty('--leg',l.offsetHeight+'px');
@@ -610,8 +627,8 @@ document.addEventListener('keyup',e=>{delete tec[e.key.toLowerCase()];mexe()});a
 /* ---------- Arranque: retoma o que estava guardado ---------- */
 function arranca(x){
   let g=x&&x.E;if(!g){try{g=JSON.parse(localStorage.getItem(CH))}catch(e){}}
-  if(g&&g.r)E={...novo(),...g};E.vista='jogo';
-  if(!E.q||E.q.length!==20||E.q.some(q=>!BANCO[q.z]?.[q.k])){if(Object.keys(E.r).length){E.usos={};E.vistas={};E.q=OBRAS.map((_,i)=>{const z=Math.floor(i/5),k=i%5,a=(E.sem+i*7)%3;E.usos[z+'.'+k]=1;return BANCO[z][k].g?{z,k,s:E.sem+i}:{z,k,o:[a,(a+1)%3,(a+2)%3]}})}else sorteia(E)}refaz();E.vol={amb:.8,mus:.55,efe:.8,...E.vol};E.ouvi=E.ouvi||[];
+  if(g&&g.r)E={...novo(),...g};E.vista='jogo';const quer=fixo()==='aval'&&E.ini&&E.modo!=='aval';
+  if(!E.q||E.q.length!==20||E.q.some(q=>!BANCO[q.z]?.[q.k])){if(Object.keys(E.r).length){E.usos={};E.vistas={};E.q=OBRAS.map((_,i)=>{const z=Math.floor(i/5),k=i%5,a=(E.sem+i*7)%3;E.usos[z+'.'+k]=1;return BANCO[z][k].g?{z,k,s:E.sem+i}:{z,k,o:[a,(a+1)%3,(a+2)%3]}})}else sorteia(E)}refaz();if(quer)novoJogo();E.vol={amb:.8,mus:.55,efe:.8,...E.vol};E.ouvi=E.ouvi||[];
   $('#vAmb').value=E.vol.amb;$('#vMus').value=E.vol.mus;$('#vEfe').value=E.vol.efe;$('#qual').value=E.img||'auto';$('#opaco').checked=!!E.opaco;document.documentElement.classList.toggle('solido',!!E.opaco);
   Object.keys(E.r).forEach(acerta);ilha();mostra();if(!E.ini)entrada();
 }
