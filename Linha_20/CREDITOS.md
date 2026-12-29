@@ -57,14 +57,12 @@ Todas do Wikimedia Commons. Serviram para observar e contar. Nenhuma está inclu
 | 87318-Porto (49052473947).jpg | xiquinhosilva from Cacau | CC BY 2.0 |
 | Alfandega (Porto).JPG | Manuel de Sousa | Public domain |
 | Alfandega 2 (Porto).JPG | Manuel de Sousa | CC BY 2.5 |
-| Alfândega Nova do Porto (2).JPG | Béria Lima de Rodríguez | CC BY-SA 3.0 |
 | Alfândega Nova do Porto - Portugal (33698447136).jpg | Vitor Oliveira from Torres Vedras, PORTUGAL | CC BY-SA 2.0 |
 | Alfândega Nova do Porto.JPG | Béria Lima de Rodríguez | CC BY-SA 3.0 |
-| Alfândega do Porto.jpg | Alfandega | CC BY-SA 4.0 |
 | Cais da Ribeira from Ponte Luís I - Porto.JPG | José Luiz | CC BY-SA 3.0 |
 | Cais da Ribeira in Porto (10).jpg | Krzysztof Golik | CC BY-SA 4.0 |
+| Cais da Ribeira in Porto (8).jpg | Krzysztof Golik | CC BY-SA 4.0 |
 | Cais da Ribeira in Porto (9).jpg | Krzysztof Golik | CC BY-SA 4.0 |
-| Cais da Ribeira, Oporto, Portugal, 2012-05-09, DD 06.JPG | Diego Delso | CC BY-SA 3.0 |
 | Cais da Ribeira, Oporto, Portugal, 2012-05-09, DD 21.JPG | Diego Delso | CC BY-SA 3.0 |
 | Cais da Ribeira, Oporto, Portugal, 2012-05-09, DD 25.JPG | Diego Delso | CC BY-SA 3.0 |
 | Cais da Ribeira, Oporto, Portugal, 2012-05-09, DD 28.JPG | Diego Delso | CC BY-SA 3.0 |
@@ -74,7 +72,6 @@ Todas do Wikimedia Commons. Serviram para observar e contar. Nenhuma está inclu
 | Fonte da Praça da Ribeira, Porto.jpg | Mentxuwiki | CC BY-SA 4.0 |
 | Former Massarelos Power Station building, now part of the Museu do Carro Eléctrico in Porto, Portugal. The historic power station supplied electricity for Porto's tramway system.jpg | Novoklimov | CC0 |
 | Instituto-Do-Vinho-Do-Porto--Portugal.JPG | KGGucwa | CC BY-SA 3.0 |
-| Mercado Ferreira Borges - Porto - Portugal (31580981781).jpg | Vitor Oliveira from Torres Vedras, PORTUGAL | CC BY-SA 2.0 |
 | Mercado Ferreira Borges in Porto.jpg | Krzysztof Golik | CC BY-SA 4.0 |
 | Miragaia, Porto (25247908509).jpg | Renata Martins | CC BY-SA 2.0 |
 | Monumento ao Infante Dom Henrique - Porto - Portugal (31580978041).jpg | Vitor Oliveira from Torres Vedras, PORTUGAL | CC BY-SA 2.0 |
@@ -82,18 +79,16 @@ Todas do Wikimedia Commons. Serviram para observar e contar. Nenhuma está inclu
 | Museu Carro Electrico (Porto).JPG | Manuel de Sousa | Public domain |
 | Museu Carro Electrico.JPG | Joseolgon | Public domain |
 | Museu do Carro Electrico.jpg | Andreas Nagel | CC BY 3.0 |
-| Oporto - Palácio da Bolsa no Porto - 20110425 112016.jpg | Barcex | CC BY-SA 3.0 |
 | Oporto Miragaia (52626237026).jpg | Jorge Franganillo | CC BY 2.0 |
 | Palacio da Bolsa, Porto, Portugal.JPG | User: (WT-shared) Shoestring at wts wikivoyage | CC BY-SA 4.0 |
-| Palacio da Bolsa, Porto.jpg | Hugo Cadavez from Viseu, Portugal | CC BY 2.0 |
 | Porto - Igreja da Ordem de São Francisco1536.jpg | João Carvalho | CC BY-SA 3.0 |
 | Porto Praça do Infante Dom Henrique (51334579028).jpg | Jorge Franganillo | CC BY 2.0 |
-| Porto view from Vila Nova de Gaia (27078365799).jpg | prilfish from Vienna, Austria | CC BY 2.0 |
 | Porto, Igreja Monumento de São Francisco.jpg | Palickap | CC BY-SA 4.0 |
 | Porto, Igreja do Corpo Santo de Massarelos (4).jpg | JP Bennett from Yamato, Japan | CC BY 2.0 |
 | Porto, Igreja do Corpo Santo de Massarelos (7).jpg | Georges Jansoone | CC BY 2.5 |
 | Porto, Praça D. Filipa de Lencastre, tram (1).jpg | Palickap | CC BY-SA 4.0 |
 | Porto, Praça da Ribeira (23).jpg | Luis Miguel Bugallo Sánchez (Lmbuga Commons)(Lmbuga Galipedia) | CC BY-SA 3.0 |
+| Porto, Praça da Ribeira (32).jpg | Georges Jansoone | CC BY 2.5 |
 | Porto, vista da Gaia (26).jpg | Feliciano Guimarães from Guimarães, Portugal | CC BY 2.0 |
 | Porto- Praça da Ribeira (14477357618).jpg | Pedro Paulo Palazzo | CC BY-SA 2.0 |
 | Porto-Panorama de Ribeira-20120910.jpg | Daniel VILLAFRUELA. | CC BY-SA 4.0 |
