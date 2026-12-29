@@ -3,6 +3,9 @@ import * as T from 'three';
 import { Base, Obra, sorte, lim, mix, tela, torno } from './base.js';
 import { Fachadas, hex } from './fachadas.js';
 import { monumentosReais, chapeus } from './monumentos.js';
+import { convexos, aguas } from './telhados.js';
+import { marginal, plantasOcultas, plantaEm } from './marginal.js';
+import { SEMTELHA } from './infante.js';
 import { CASAS, tipica, BAIXOS } from './casas.js';
 
 const CORES = [[.80, .74, .62], [.83, .70, .46], [.74, .47, .36], [.86, .84, .78], [.66, .29, .24], [.55, .66, .72], [.88, .79, .60], [.70, .72, .64], [.82, .62, .52]];
@@ -31,10 +34,10 @@ export function terreno(S) {
     fp: 'uniform sampler2D c1,c2,tSe,tSn,tLa,tLn,tRe;float gVia,gRel;vec3 gN;',
     f: {
       '#include <map_fragment>': `{vec2 q=(vWP.xz-uO.xy)*uO.zw;vec4 a=texture2D(c1,q),b=texture2D(c2,q);if(a.b>.504)discard;
-        float via=(a.r-.502)*8.03,af=clamp(fwidth(via),.02,1.);gVia=smoothstep(-af,af,via);gRel=smoothstep(.35,.65,a.g+(vn(vWP.xz*1.7)-.5)*.35);float asf=smoothstep(.4,.6,b.r);
+        float via=(a.r-.502)*8.03,af=clamp(fwidth(via),.02,1.);gVia=smoothstep(-af,af,via);float jard=step(418.,vWP.x)*step(vWP.x,476.)*step(76.,vWP.z)*step(vWP.z,162.);gRel=smoothstep(.35,.65,a.g+(vn(vWP.xz*1.7)-.5)*.35);float asf=smoothstep(.4,.6,b.r);
         float far=smoothstep(25.,160.,length(vViewPosition));vec2 u1=vWP.xz/2.1,u2=vWP.xz/3.4;
-        vec3 se=mix(texture2D(tSe,u1).rgb,texture2D(tSe,u1,6.).rgb,.35),la=mix(texture2D(tLa,u2).rgb,texture2D(tLa,u2,6.).rgb,.55),re=texture2D(tRe,vWP.xz/3.).rgb*vec3(.55,.7,.42);
-        float mac=.72+.5*vn(vWP.xz*.13)+.22*(vn(vWP.xz*.9)-.5);se*=mac;la*=mac*.95+.05;vec3 as=vec3(.085,.088,.094)*(.8+.4*vn(vWP.xz*.5)+.25*(vn(vWP.xz*31.)-.5)*(1.-far));
+        vec3 se=mix(texture2D(tSe,u1).rgb,texture2D(tSe,u1,6.).rgb,.35),la=mix(texture2D(tLa,u2).rgb,texture2D(tLa,u2,6.).rgb,.55),re=texture2D(tRe,vWP.xz/3.).rgb*vec3(.44,.50,.26);{vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));float dec=smoothstep(.93,.72,abs(gn.y)),z=vn(vWP.xz*.16)*.6+vn(vWP.xz*.71+9.)*.4;re=mix(re,vec3(.20,.155,.095)*(.6+.8*vn(vWP.xz*1.3)),smoothstep(.45,.68,z+dec*.3)*(.45+.5*dec));}
+        re=mix(re,texture2D(tRe,vWP.xz/3.).rgb*vec3(.46,.62,.24)*(.85+.35*vn(vWP.xz*.2)),jard);float mac=.72+.5*vn(vWP.xz*.13)+.22*(vn(vWP.xz*.9)-.5);se*=mac*vec3(1.42,1.16,.86);la*=(mac*.95+.05)*vec3(1.12,1.02,.90);vec3 as=vec3(.085,.088,.094)*(.8+.4*vn(vWP.xz*.5)+.25*(vn(vWP.xz*31.)-.5)*(1.-far));
         vec3 v=mix(se*.62,as,asf);vec3 c=mix(la*.72,v,gVia);float k=(1.-smoothstep(.10,.16,abs(via+.12)))*(1.-far)*(1.-gRel);c=mix(c,vec3(.36,.35,.33),k*.8);c=mix(c,re,gRel);
         float muro=smoothstep(-1.6,.1,(b.b-.502)*8.03);c*=1.-.5*muro;float beira=smoothstep(-.9,-.55,(a.b-.502)*16.06);c=mix(c,vec3(.40,.385,.36)*mac,beira);
         vec3 n=mix(texture2D(tLn,u2).xyz,mix(texture2D(tSn,u1).xyz,vec3(.5,.5,1.),asf),gVia)*2.-1.;gN=mix(n,vec3(0,0,1),max(far,gRel));diffuseColor.rgb*=c;}`,
@@ -123,7 +126,9 @@ const FACH = {
   }
 };
 /* Telhados de telha, com a inclinação calculada por triângulo */
-const TELH = { chave: 'telhado', fp: 'uniform sampler2D tT;', f: { '#include <map_fragment>': `{vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));if(gn.y<0.)gn=-gn;vec2 g=length(gn.xz)<.02?vec2(0,1):normalize(gn.xz);vec2 q=vec2(dot(vWP.xz,vec2(-g.y,g.x)),-dot(vWP.xz,g))/2.2;float pl=step(length(gn.xz),.02);vec3 t=texture2D(tT,q).rgb;diffuseColor.rgb*=mix(t*vec3(1.55,1.45,1.35)*(.85+.6*vn(vWP.xz*.22)),vec3(.25,.24,.23)*(.7+.5*vn(vWP.xz*.6)),pl);}` } };
+/* cores de telha medidas nas vistas aéreas: laranja vivo, laranja gasto, castanho e acinzentado */
+const TELHAS = [[3, 2.95, 2.2], [2.8, 2.8, 2.2], [2.4, 2.5, 2.1], [1.75, 1.95, 1.9], [2.1, 2.2, 1.9], [2.6, 2.7, 2.2]];
+const TELH = { chave: 'telhado', fp: 'uniform sampler2D tT;', f: { '#include <map_fragment>': `{vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));if(gn.y<0.)gn=-gn;vec2 g=length(gn.xz)<.02?vec2(0,1):normalize(gn.xz);vec2 q=vec2(dot(vWP.xz,vec2(-g.y,g.x)),-dot(vWP.xz,g))/2.2;float pl=step(length(gn.xz),.02);vec3 t=mix(texture2D(tT,q).rgb,texture2D(tT,q,6.).rgb,.55);diffuseColor.rgb*=mix(t*(.82+.36*vn(vWP.xz*.35)),vec3(.30,.295,.285)*(.75+.45*vn(vWP.xz*.6)),pl);}` } };
 
 export function edificios(S) {
   const g = new T.Group(); g.name = 'edificios'; const bins = {}, tb = {}, jan = [], sacs = [], toldos = [], cornijas = [];
@@ -131,9 +136,9 @@ export function edificios(S) {
   for (const [x, z, h] of BAIXOS) for (const e of S.D.ed) { const a = e[6][0]; for (let k = 0; k < a.length; k += 2) { const j = (k + 2) % a.length; if (Math.hypot((a[k] + a[j]) / 20 - x, (a[k + 1] + a[j + 1]) / 20 - z) < .8) { e[3] = e[2] + h * 10; e[8] = 0; e[7] = [] } } }
   /* cada casa identificada nas fotografias prende-se à fachada mais próxima da planta */
   for (const [x, z, d] of CASAS) { let m = 1, q; S.D.ed.forEach((e, i) => { if (e[0] === 6) return; let ie = 0; for (const an of e[6]) for (let k = 0; k < an.length; k += 2, ie++) { const j = (k + 2) % an.length, D = Math.hypot((an[k] + an[j]) / 20 - x, (an[k + 1] + an[j + 1]) / 20 - z); if (D < m && Math.hypot(an[k] - an[j], an[k + 1] - an[j + 1]) > 18) { m = D; q = [i, ie] } } }); if (q) (real[q[0]] ??= {})[q[1]] = d; else console.warn('casa sem planta', x, z) }
-  let ied = -1;
+  const ocultas = plantasOcultas(S), semTelha = plantaEm(S, SEMTELHA); let ied = -1;
   for (const [est, nv, b0, top, sem, cega, aneis, ins, rec] of S.D.ed) {
-    const rl = real[++ied], pri = rl && (d => d.faixas ? d.faixas[0][2] : d)(Object.values(rl)[0]);
+    if (ocultas.has(++ied)) continue; const rl = real[ied], pri = rl && (d => d.faixas ? d.faixas[0][2] : d)(Object.values(rl)[0]);
     const R = sorte(sem * 7919 + aneis[0][0]), y0 = b0 / 10, E = ESTILO[est], s = R(), cor = E ? E[8] : CORES[R() * CORES.length | 0].map(c => c * (.88 + R() * .2)), azul = !E && R() < .42, pat = R() * 5 | 0, cx = aneis[0][0] / 10, cz = aneis[0][1] / 10; let y1 = top / 10; const yc = rl && Math.max(...Object.entries(rl).map(([k, d]) => { const an = aneis[0], i = k * 2, j = (i + 2) % an.length; const h = alto(d); if (d.y !== undefined || d.faixas) return h; const X = (an[i] + an[j]) / 20, Z = (an[i + 1] + an[j + 1]) / 20, l = Math.hypot(an[j] - an[i], an[j + 1] - an[i + 1]); d.y = S.alt(X - (an[j + 1] - an[i + 1]) / l * .6, Z + (an[j] - an[i]) / l * .6); return h + d.y })); if (rl) y1 = yc;
     const chv = Math.floor((cx + 1200) / 420) + '_' + (cz > 260 + Math.max(0, -cx) * -.15 && S.gaia(cx, cz) ? 'g' : 'p'), o = bins[chv] ??= { p: [], n: [], f: [], a: [], b: [], c: [], d: [], i: [] }; let ie = 0;
     for (const an of aneis) for (let i = 0; i < an.length; i += 2, ie++) {
@@ -158,17 +163,18 @@ export function edificios(S) {
         if (loja && di < 32) for (let b = 0; b < nb; b++) if (fract(s * 31 + b * .37) < .5) { const u = (b + .5) * bw; toldos.push([X + dx * u, gm + Math.min(3.05, gh - .5), Z + dz * u, ang, Math.min(bw - .2, 2.9), s]) }
       }
     }
-    /* Telhado */
-    const t = tb[chv] ??= { p: [], i: [] }, V = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(new T.Vector2(a[i] / 10, a[i + 1] / 10)); return r }, out = V(aneis[0]), yR = y1 + Math.min(rec / 10 * .5, 5);
-    const poe = (cont, fur, ys) => { const tri = T.ShapeUtils.triangulateShape(cont, fur), all = cont.concat(...fur), k = t.p.length / 3; all.forEach((v, i) => t.p.push(v.x, ys(i), v.y)); tri.forEach(([a, b, c]) => { const A = all[a], B = all[b], C = all[c], cr = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x); cr > 0 ? t.i.push(k + a, k + c, k + b) : t.i.push(k + a, k + b, k + c) }) };
-    try { if (ins.length >= 6) { const q = V(ins); poe(out, [q.slice().reverse()], i => i < out.length ? y1 : yR); poe(q, [], () => yR) } else poe(out, aneis.slice(1).map(V), () => y1 - .3) } catch (e) { }
+    if (semTelha.has(ied)) continue;
+    /* Telhado: quatro águas nas casas, terraço nos edifícios largos e modernos */
+    const t = tb[chv] ??= { p: [], c: [], i: [] }, V = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push([a[i] / 10, a[i + 1] / 10]); return r }, w = sorte(sem + 77), ct = TELHAS[w() * TELHAS.length | 0].map(c => c * (.86 + w() * .26));
+    if (ins.length >= 6) { const fs = convexos(V(aneis[0])).flatMap(q => aguas(q, .47)), alt = Math.max(0, ...fs.map(q => Math.max(...q.map(v => v[1])))), bx = alt > 6 ? 6 / alt : 1; if (alt < 12.5) { for (const q of fs) { const k = t.p.length / 3; for (const v of q) { t.p.push(v[0], y1 + v[1] * bx, v[2]); t.c.push(...ct) } for (let i = 1; i < q.length - 1; i++) t.i.push(k, k + i + 1, k + i) } continue } }
+    try { const an = aneis.map(r => V(r).map(v => new T.Vector2(...v))), tri = T.ShapeUtils.triangulateShape(an[0], an.slice(1)), all = an.flat(), k = t.p.length / 3, yT = y1 - .4; for (const v of all) { t.p.push(v.x, yT, v.y); t.c.push(1, 1, 1) } for (const [a, b, c] of tri) { const A = all[a], B = all[b], C = all[c]; (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x) > 0 ? t.i.push(k + a, k + c, k + b) : t.i.push(k + a, k + b, k + c) } } catch (e) { }
   }
-  const mF = S.std({ color: 0xffffff, envMapIntensity: 1 }, { ...FACH, uniforms: { tAz: { value: S.t('azulejo_c', { cor: 1 }) }, tRb: { value: S.t('reboco_c', { cor: 1 }) }, tGr: { value: S.t('silhar_c', { cor: 1 }) } } }), mT = S.std({ color: 0xffffff, roughness: .92, flatShading: true }, { ...TELH, uniforms: { tT: { value: S.t('telha_c', { cor: 1 }) } } });
+  const mF = S.std({ color: 0xffffff, envMapIntensity: 1 }, { ...FACH, uniforms: { tAz: { value: S.t('azulejo_c', { cor: 1 }) }, tRb: { value: S.t('reboco_c', { cor: 1 }) }, tGr: { value: S.t('silhar_c', { cor: 1 }) } } }), mT = S.mTelha = S.std({ color: 0xffffff, roughness: .92, flatShading: true, vertexColors: true, side: T.DoubleSide }, { ...TELH, uniforms: { tT: { value: S.t('telha_c', { cor: 1 }) } } });
   mF.side = T.DoubleSide;
   for (const k in bins) { const o = bins[k], G = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); G.setAttribute('position', F(o.p, 3)); G.setAttribute('normal', F(o.n, 3)); G.setAttribute('aF', F(o.f, 2)); G.setAttribute('aA', F(o.a, 4)); G.setAttribute('aB', F(o.b, 4)); G.setAttribute('aC', F(o.c, 4)); G.setAttribute('aD', F(o.d, 4)); G.setIndex(o.i); g.add(new T.Mesh(G, mF));
-    const t = tb[k], Q = new T.BufferGeometry(); Q.setAttribute('position', F(t.p, 3)); Q.setIndex(t.i); Q.computeVertexNormals(); g.add(new T.Mesh(Q, mT)) }
+    const t = tb[k], Q = new T.BufferGeometry(); Q.setAttribute('position', F(t.p, 3)); Q.setAttribute('color', F(t.c, 3)); Q.setIndex(t.i); Q.computeVertexNormals(); g.add(new T.Mesh(Q, mT)) }
   relevo(S, g, jan, sacs, toldos, cornijas); const aresta = (x, z) => { let m = 1.2, q; for (const e of S.D.ed) for (const an of e[6]) for (let k = 0; k < an.length; k += 2) { const j = (k + 2) % an.length, D = Math.hypot((an[k] + an[j]) / 20 - x, (an[k + 1] + an[j + 1]) / 20 - z); if (D < m) { m = D; q = [[an[k] / 10, an[k + 1] / 10], [an[j] / 10, an[j + 1] / 10]] } } if (!q) throw Error('aresta ' + x + ',' + z); return q };
-  g.add(monumentosReais(S, Fa, aresta)); chapeus(S, g, instancia); g.add(Fa.fecha()); return g;
+  g.add(monumentosReais(S, Fa, aresta), marginal(S, Fa, instancia)); chapeus(S, g, instancia); g.add(Fa.fecha()); return g;
 }
 const fract = x => x - Math.floor(x);
 /* Peças repetidas: agrupadas por troço de 90 m para o motor só desenhar o que está à vista */
@@ -203,10 +209,12 @@ export function candeeiros(S) {
 
 /* Árvores: tronco e copa de folhas recortadas, viradas em várias direções */
 export function arvores(S) {
-  const g = new T.Group(), R = sorte(5), L = S.D.arv.map(([x, z]) => [x, S.alt(x, z), z, .75 + R() * .6, R() * 6.28]).filter(l => S.corredor(l[0], l[2]) < S.q.arv && !(l[0] > 428 && l[0] < 474 && l[2] > 62 && l[2] < 98)); const tr = new Obra(); tr.cil('m', .10, .2, 3.4, 0, 1.6, 0, 7); for (let i = 0; i < 4; i++) { const a = i * 1.7; tr.viga('m', [0, 2.7, 0], [Math.cos(a) * 1.2, 4.6 + i * .25, Math.sin(a) * 1.2], .1, .1) }
+  const g = new T.Group(), R = sorte(5), L = S.D.arv.map(([x, z, k]) => [x, S.alt(x, z), z, k ? k * (.9 + R() * .2) : .75 + R() * .6, R() * 6.28, 0, k]).filter(l => S.corredor(l[0], l[2]) < S.q.arv && (l[6] || !(l[0] > 428 && l[0] < 474 && l[2] > 62 && l[2] < 98))); const tr = new Obra(); tr.cil('m', .10, .2, 3.4, 0, 1.6, 0, 7); for (let i = 0; i < 4; i++) { const a = i * 1.7; tr.viga('m', [0, 2.7, 0], [Math.cos(a) * 1.2, 4.6 + i * .25, Math.sin(a) * 1.2], .1, .1) }
   instancia(g, tr.geo('m'), S.std({ map: S.t('casca_c', { cor: 1 }), color: 0x9a8f80, roughness: .95 }), L, (o, l) => { o.position.set(l[0], l[1] - .1, l[2]); o.scale.setScalar(l[3]); o.rotation.y = l[4] }, 0, null, 220);
   const P = [], N = [], U = [], I = []; for (let i = 0; i < S.q.folhas; i++) { const a = R() * 6.283, b = Math.acos(2 * R() - 1), r = 1.9 * Math.cbrt(.35 + R() * .65), c = [Math.sin(b) * Math.cos(a) * r, 5 + Math.cos(b) * r * .85, Math.sin(b) * Math.sin(a) * r], ra = R() * 6.28, rb = R() * 1.2 - .6, s = .75 + R() * .5, u = [Math.cos(ra) * s, Math.sin(rb) * .5 * s, Math.sin(ra) * s], v = [-Math.sin(ra) * Math.sin(rb) * s, Math.cos(rb) * s, Math.cos(ra) * Math.sin(rb) * s], k = P.length / 3; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { for (let j = 0; j < 3; j++) P.push(c[j] + u[j] * e + v[j] * f); N.push(c[0] / r, (c[1] - 5) / r + .25, c[2] / r); U.push(e / 2 + .5, f / 2 + .5) } I.push(k, k + 1, k + 2, k, k + 2, k + 3) }
+  const LF = L.flatMap(l => { if (l[3] < 1.45) return [l]; const k = l[3], s = Math.min(1.75, k * .66), r = k * 1.45, yc = 5 * k, o = [[l[0], l[1] + yc + k * .75 - 5 * s, l[2], s, l[4]]], n = k > 2.2 ? 8 : 6; for (let i = 0; i < n; i++) { const a = l[4] + i / n * 6.283, d = r * (.85 + R() * .3); o.push([l[0] + Math.cos(a) * d, l[1] + yc + (R() - .6) * k * .9 - 5 * s, l[2] + Math.sin(a) * d, s * (.85 + R() * .3), R() * 6.28]) } return o });
+  const mi = new T.IcosahedronGeometry(1.42, 1); mi.scale(1, .82, 1); mi.translate(0, 4.95, 0); instancia(g, mi, S.std({ color: 0x1c2714, roughness: 1, flatShading: true }), LF, (o, l) => { o.position.set(l[0], l[1], l[2]); o.scale.setScalar(l[3]); o.rotation.y = l[4] }, 0, null, 220);
   const f = new T.BufferGeometry(); f.setAttribute('position', new T.Float32BufferAttribute(P, 3)); f.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); f.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); f.setIndex(I);
-  instancia(g, f, S.std({ map: S.t('folha_oak', { cor: 1 }), color: 0x8ea37c, alphaTest: .42, side: T.DoubleSide, roughness: .9 }), L, (o, l) => { o.position.set(l[0], l[1], l[2]); o.scale.set(l[3] * 1.15, l[3], l[3] * 1.15); o.rotation.y = l[4] }, 0, null, 220); g.name = 'arvores'; return g;
+  instancia(g, f, S.std({ map: S.t('folha_oak', { cor: 1 }), color: 0xa9c08e, alphaTest: .42, side: T.DoubleSide, roughness: .9 }), LF, (o, l) => { o.position.set(l[0], l[1], l[2]); o.scale.set(l[3] * 1.15, l[3], l[3] * 1.15); o.rotation.y = l[4] }, 0, null, 220); g.name = 'arvores'; return g;
 }
 export { mGran };

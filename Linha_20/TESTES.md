@@ -1,6 +1,6 @@
 # Registo dos testes
 
-Feitos em 28 de dezembro de 2026 e repetidos no dia 29, depois de refeitas as fachadas e o elétrico, no Chromium, com os ficheiros abertos diretamente do disco (`file://`). Os guiões estão em `fonte/testes/`.
+Feitos em 28 de dezembro de 2026 e repetidos no dia 29, depois de refeito o percurso de Massarelos ao Infante, no Chromium, com os ficheiros abertos diretamente do disco (`file://`). Os guiões estão em `fonte/testes/`.
 
 | Teste | Resultado |
 |---|---|
@@ -29,9 +29,9 @@ Feitos em 28 de dezembro de 2026 e repetidos no dia 29, depois de refeitas as fa
 
 | Qualidade | Chamadas de desenho | Triângulos |
 |---|---|---|
-| Alta | 335 a 1055 | 1,1 a 3,2 milhões |
-| Média | 301 a 936 | 0,9 a 2,3 milhões |
-| Baixa | 183 a 735 | 0,4 a 1,8 milhões |
+| Alta | 199 a 1332 | 1,3 a 4,4 milhões |
+| Média | 187 a 1211 | 1,1 a 3,4 milhões |
+| Baixa | 97 a 1035 | 0,6 a 2,7 milhões |
 
 O jogo baixa sozinho a resolução quando a imagem fica lenta. O Menu mostra as imagens por segundo.
 
@@ -39,6 +39,6 @@ O jogo baixa sozinho a resolução quando a imagem fica lenta. O Menu mostra as 
 
 - **Fluidez.** O objetivo são 60 imagens por segundo, mas os testes correram num computador sem placa gráfica. Falta medir num computador e num telemóvel reais.
 - **Safari e iPhone físico, Firefox.** Não foram testados.
-- **Comparação com fotografias.** Feita lado a lado, a olho, em Ribeira, Praça da Ribeira, Estiva, Infante, Bolsa, Mercado Ferreira Borges, Alfândega, Massarelos e elétrico. Não houve acesso ao Street View nem ao Google Earth. As casas sem fotografia estão identificadas em `CREDITOS.md`.
+- **Comparação com fotografias.** Feita lado a lado, a olho. De Massarelos ao Infante, com a câmara do jogo colocada no ponto de 12 das 14 vistas aéreas fornecidas. Na Ribeira, na Estiva e nos monumentos, com fotografias ao nível da rua. Não houve acesso ao Street View. As casas sem fotografia estão identificadas em `CREDITOS.md`.
 - **Leitor de ecrã.** A estrutura e o foco foram verificados, mas não com um leitor real.
 - **Som.** Foi verificado que não dá erros, não foi avaliado de ouvido.

@@ -1,6 +1,7 @@
 /* Base do mundo: leitura dos recursos, relevo, mapa de candeeiros e iluminação partilhada por todos os materiais.
    Coordenadas: ETRS89 / PT-TM06 com origem em M=-40900, P=163800. Uma unidade = um metro. x = este, z = sul, y = altura. */
 import * as T from 'three';
+import { acertaRelevo } from './relevo.js';
 export const B64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer) };
 export const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, suave = x => { x = lim(x); return x * x * (3 - 2 * x) };
 export const sorte = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
@@ -8,7 +9,7 @@ export const sorte = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.i
 export class Base {
   constructor(D, rec, q) {
     this.D = D; this.rec = rec; this.q = q; this.tempo = { value: 0 }; this.acende = { value: 1 }; this.festa = { value: 0 };
-    const r = D.rel; this.H = Float32Array.from(B64(r.h, Int16Array), x => x / 20);
+    const r = D.rel; this.H = Float32Array.from(B64(r.h, Int16Array), x => x / 20); acertaRelevo(D, this.H);
     this.tex = {}; this.luzes = D.luz.map(([x, z]) => [x, z, 1]);
   }
   /* Altura do terreno, com a mesma divisão em triângulos da malha desenhada */

@@ -7,7 +7,7 @@ Pacote criado em 28 de dezembro de 2026. Todos os recursos vão dentro da pasta;
 | Recurso | Origem e autor | Licença | Data | Transformações |
 |---|---|---|---|---|
 | Edifícios, ruas, carris, árvores, candeeiros, muros, margens | Overture Maps Foundation, a partir de OpenStreetMap (© contribuidores do OpenStreetMap) e Microsoft ML Buildings | ODbL 1.0 | edição 2026-12-16.0 | Recorte da zona, projeção para ETRS89 / Portugal TM06 (EPSG:3763), simplificação, alturas estimadas quando não havia registo |
-| Relevo | Terrain Tiles (Mapzen, alojado na AWS). Inclui dados Copernicus/EU-DEM, SRTM e ETOPO1 | Uso livre com atribuição | consulta em dezembro de 2026 | Alisamento, correção manual das cotas dos cais e da margem |
+| Relevo | Terrain Tiles (Mapzen, alojado na AWS). Inclui dados Copernicus/EU-DEM, SRTM e ETOPO1 | Uso livre com atribuição | consulta em dezembro de 2026 | Alisamento, correção manual das cotas dos cais e da margem. A Praça do Infante, dez metros alta demais neste modelo, foi corrigida pelas vistas aéreas |
 
 `recursos/mundo.json`, `chao1.webp` e `chao2.webp` são uma base de dados derivada do OpenStreetMap e ficam sob a ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Origem local: M = -40 900, P = 163 800; uma unidade vale um metro.
 
@@ -37,10 +37,11 @@ Isto não é um levantamento topográfico.
 
 - «Linha 20», os horários, os painéis, os bilhetes e todos os textos do guia são fictícios.
 - O traçado dos edifícios e dos carris é real (OpenStreetMap). As casas da Ribeira, da Praça da Ribeira, da Estiva, do lado sul da Praça do Infante e os monumentos foram modelados um a um a partir das fotografias da lista abaixo: número de pisos e de vãos, varandas, cantarias, azulejos, cores e letreiros. As medidas em altura foram estimadas pelas fotografias.
+- De Massarelos ao Infante, posições, alturas, telhados, árvores e muros foram medidos em 14 vistas aéreas 3D (Google Earth) fornecidas pelo autor do pedido. Essas imagens serviram só de referência: não estão no jogo nem neste repositório. Vistas de cima, não mostram bem as fachadas: portas, caixilhos e varandas foram interpretados quando não havia outra fotografia.
 - Fora dessas zonas não havia fotografia de cada casa. Essas fachadas são inventadas, dentro dos tipos, cores e azulejos vistos nas fotografias da mesma rua. É o caso de grande parte de Miragaia, de Massarelos, da Rua de São João e das ruas interiores.
 - As casas do Porto são pintadas e recuperadas com frequência. Quando as fotografias não concordavam entre si, seguiu-se em regra a mais recente ou a mais nítida.
 - Esculturas, brasões e talha estão simplificados.
-- O relevo tem cerca de 30 m de resolução. Os cais foram corrigidos à mão. O viaduto do Cais das Pedras não está modelado.
+- O relevo tem cerca de 30 m de resolução. Os cais foram corrigidos à mão.
 - O elétrico segue as medidas publicadas dos carros de tipo Brill 28 do Porto (9,92 m por 2,40 m). A pintura creme e branca, as portas de madeira, as sete janelas e a régua do tejadilho seguem fotografias. Os desenhos de São João nos painéis são inventados. O autocarro é genérico, com 12 m.
 - A ponte usa medidas publicadas: arco de 172 m, dois tabuleiros. As treliças são simplificadas.
 - As colinas ao longe, a silhueta da ponte da Arrábida e o segundo troço do rio são inventados.

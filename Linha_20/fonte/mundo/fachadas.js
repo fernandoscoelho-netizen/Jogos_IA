@@ -105,7 +105,7 @@ export function materialParede(S) {
         else if(k<2.5){vec3 g=mix(texture2D(tGr,q/2.9).rgb,texture2D(tGr,q/2.9,6.).rgb,.35);g/=vec3(.265,.226,.171);c*=mix(vec3(1.),g,.62)*(.84+.3*s)*(1.-.2*smoothstep(.45,.9,es));gQ=(texture2D(tGn,q/2.9).xy*2.-1.)*.55;gR=.86;}
         else if(k<3.5){c*=.92+.16*s;gR=.5;}
         else if(k<4.5){float r=mix(abs(fract(q.x/.16)-.5)*2.,.5,smoothstep(.2,.6,fwidth(q.x/.16)));c*=(.66+.4*r)*(.85+.25*s);gR=.55;gQ=vec2((step(.5,fract(q.x/.16))-.5)*.8*smoothstep(.6,.2,fwidth(q.x/.16)),0.);}
-        else {vec3 t=texture2D(tTe,vec2(q.x,-vU.y)/2.2).rgb;c*=t*vec3(1.6,1.45,1.35)*(.85+.5*s);gR=.92;}
+        else {vec3 t=texture2D(tTe,vec2(q.x,-vU.y)/2.2).rgb;c*=t*vec3(1.6,1.75,1.3)*(.85+.5*s);gR=.92;}
         float yb=vWP.y-texture2D(uLuz,(vWP.xz-uO.xy)*uO.zw).a*110.;c*=mix(.62,1.,smoothstep(.0,1.1,yb));diffuseColor.rgb=c;}`,
       '#include <roughnessmap_fragment>': 'float roughnessFactor=gR;',
       '#include <normal_fragment_maps>': '{vec3 tx=normalize(dFdx(-vViewPosition)*dFdy(vU.y)-dFdy(-vViewPosition)*dFdx(vU.y)+1e-6),ty=normalize(cross(normal,tx));normal=normalize(normal+tx*gQ.x*sign(dFdx(vU.x)*dFdy(vU.y)-dFdy(vU.x)*dFdx(vU.y)+1e-9)+ty*gQ.y);}'

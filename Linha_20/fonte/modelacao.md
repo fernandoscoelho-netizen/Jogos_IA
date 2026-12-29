@@ -93,6 +93,14 @@ Cores aproximadas, lidas nas fotografias: granito `#a79f90`, vermelho Gran Cruz 
 - **Museu do Carro Elétrico.** Antiga central, reboco rosa-velho com pilastras creme. Frente de 29 m com 4 vãos: rés do chão com vãos em arco, primeiro andar com janelas altas em arco de caixilho metálico, segundo com janelas abatidas. Ático central com «S.T.C.P.» em letras brancas dentro de uma moldura. À direita, grande portão cinzento e a remise, com frontão de tábuas castanhas e interior escuro.
 - **Envolvente.** Igreja do Corpo Santo branca com painel de azulejos virado ao rio, casas brancas na encosta, palmeira e plátanos junto à marginal.
 
+## 5A. De Massarelos ao Infante, medido nas vistas aéreas
+
+- **Massarelos.** Hotel redondo de varandas corridas, nave com cobertura abobadada, heliporto sobre o rio, museu com duas frentes S.T.C.P. e remise de dois telhados. Plátanos entre os carris e a estrada.
+- **Cais das Pedras.** Viaduto curvo sobre a água, largo de estacionamento, casas de telhados desencontrados.
+- **Monchique.** Ruínas sem telhado, Casa do Cais Novo com quatro cumeeiras paralelas, convento, hotel branco e preto, chaminé de tijolo, escarpa e renque de árvores da Restauração.
+- **Alfândega.** Três blocos com pátios. O corpo central tem telhado em anel. A estrada corre a 8 m das fachadas, com os carris do lado da encosta.
+- **Infante.** Praça quase plana, dos 17 m a norte aos 12 m a sul. Relvado cortado por um caminho em diagonal que alarga à volta da estátua. Bolsa com quatro alas de telha, cúpula octogonal de vidro, tambor branco e lanternim. São Francisco com nave alta, naves laterais de uma água, transepto, ábside, torre baixa, adro murado e escadaria de dois lanços. Mercado com telhados vermelhos e lanternins cinzentos.
+
 ## 6. Elétrico da linha
 
 - Carro de dois eixos «Brill 28», com cerca de 9,9 m por 2,4 m.
