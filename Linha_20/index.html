@@ -29,14 +29,29 @@
           <label><input type="radio" name="modo" value="treino" checked><span><b>Treino livre</b><small>Sem nome e sem nota.</small></span></label>
           <label><input type="radio" name="modo" value="avaliacao"><span><b>Avaliação</b><small>Com nome, nota em 20 e relatório em PDF.</small></span></label>
         </fieldset>
-        <div id="campo-nome" hidden><label for="nome">Nome ou número</label><input id="nome" type="text" maxlength="80" autocomplete="off" aria-describedby="nome-erro"><p id="nome-erro" class="erro" role="alert"></p></div>
         <fieldset class="quem"><legend>Quem vai em missão?</legend>
           <label><input type="radio" name="quem" value="tecnica" checked><span><img alt="" data-ret="tecnica" width="64" height="64">Técnica</span></label>
           <label><input type="radio" name="quem" value="tecnico"><span><img alt="" data-ret="tecnico" width="64" height="64">Técnico</span></label>
         </fieldset>
         <label class="troca"><input type="checkbox" id="som-ini" role="switch"><span>Som ligado</span></label>
-        <div class="acoes"><button class="bt bt-1" type="submit" data-hist="1">Ver a história e começar</button><button class="bt" type="submit" data-hist="0">Ir já para as missões</button></div>
+        <div class="acoes"><button class="bt bt-1" type="submit" data-hist="1">Ver a história e começar</button><button class="bt" type="submit" data-hist="0">Ir já para as missões</button><button class="bt bt-1" type="submit" data-aval hidden>Continuar para a avaliação</button></div>
       </div>
+    </form>
+    <form id="prova" class="folha" novalidate hidden aria-labelledby="prova-t">
+      <h1 id="prova-t"><span class="linha">Avaliação</span><span class="sub">Linha 20: São João no Porto</span></h1>
+      <p class="lead">São 20 missões de HTML, CSS e JavaScript, com nota em 20 e relatório em PDF no fim.</p>
+      <ul>
+        <li>Tens duas tentativas por missão. Acertar à primeira vale 1 ponto e à segunda vale 0,25.</li>
+        <li>As perguntas são sorteadas. A segunda tentativa é com outra versão da mesma missão.</li>
+        <li>Se falhares as duas, a missão vale 0. Podes recuperar o painel, mas a nota não muda.</li>
+        <li>Só conta como tentativa quando carregas em <b>Responder</b>. Experimentar o código não gasta tentativas.</li>
+        <li>Podes responder por qualquer ordem, sair e continuar mais tarde neste navegador.</li>
+      </ul>
+      <div class="campos">
+        <div><label for="nome">Nome ou número</label><input id="nome" type="text" maxlength="80" autocomplete="off" aria-describedby="nome-erro"><p id="nome-erro" class="erro" role="alert"></p></div>
+        <div><label for="turma">Turma (opcional)</label><input id="turma" type="text" maxlength="30" autocomplete="off"></div>
+      </div>
+      <div class="acoes"><button class="bt bt-1" type="submit">Começar a avaliação</button><a class="bt" href="#treino">Ir para o treino livre</a></div>
     </form>
     <div id="carga" role="progressbar" aria-label="A preparar a cidade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><p><span id="carga-txt">A preparar a cidade</span> <span id="carga-n">0%</span></p><div><i></i></div></div>
   </section>

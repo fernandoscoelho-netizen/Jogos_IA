@@ -9,9 +9,9 @@ export const sorteia = (i, vistas, rnd) => MISSOES[i].v.map(v => [vistas[v.id] |
 export const versao = (i, id) => MISSOES[i].v.find(v => v.id === id) || MISSOES[i].v[0];
 function ordem(v, rnd) { if (v.k === 'op') return baralha(v.op.length, rnd); if (v.k === 'ord') return naoOrdenada(v.li.length, rnd); if (v.k === 'par') return { e: baralha(v.p.length, rnd), d: baralha(v.p.length + v.x.length, rnd) }; return null }
 
-export function novaSessao({ modo, nome = '', quem = 'tecnica', vistas = {}, agora = Date.now(), rnd = Math.random, id }) {
+export function novaSessao({ modo, nome = '', turma = '', quem = 'tecnica', vistas = {}, agora = Date.now(), rnd = Math.random, id }) {
   if (modo === 'avaliacao' && !String(nome).trim()) throw new Error('sem-nome');
-  return { v: 1, banco: VERSAO, id: id || agora.toString(36) + Math.floor(rnd() * 1e9).toString(36), modo, nome: modo === 'avaliacao' ? String(nome).trim().slice(0, 80) : '', quem, zona: 0, inicio: agora, fim: null, festa: null,
+  return { v: 1, banco: VERSAO, id: id || agora.toString(36) + Math.floor(rnd() * 1e9).toString(36), modo, nome: modo === 'avaliacao' ? String(nome).trim().slice(0, 80) : '', turma: modo === 'avaliacao' ? String(turma).trim().slice(0, 30) : '', quem, zona: 0, inicio: agora, fim: null, festa: null,
     m: MISSOES.map((M, i) => { const f = sorteia(i, vistas, rnd); return { fila: f, ord: Object.fromEntries(M.v.map(v => [v.id, ordem(v, rnd)])), tent: [], res: null, rasc: {}, just: '', rev: null, nrev: 0 } }) };
 }
 /* Versão que está em jogo: 1.ª tentativa, 2.ª tentativa ou recuperação */
@@ -35,4 +35,6 @@ export function estadoTexto(s, i) { const m = s.m[i]; if (m.res === null) return
 
 /* Gravação no navegador. Se falhar, o jogo continua e a página avisa. */
 export const guarda = { K: 'linha20:', le(k, d = null) { try { const x = localStorage.getItem(this.K + k); return x ? JSON.parse(x) : d } catch { return d } }, poe(k, v) { try { localStorage.setItem(this.K + k, JSON.stringify(v)); return localStorage.getItem(this.K + k) !== null } catch { return false } }, tira(k) { try { localStorage.removeItem(this.K + k) } catch { } } };
+/* O treino e a avaliação guardam-se à parte: abrir uma não apaga nem mostra a outra */
+export const chave = s => s.modo === 'avaliacao' ? 'avaliacao' : 'sessao';
 export const valida = s => !!(s && s.v === 1 && Array.isArray(s.m) && s.m.length === 20 && s.m.every((m, i) => Array.isArray(m.fila) && m.fila.every(id => MISSOES[i].v.some(v => v.id === id))) && (s.modo === 'treino' || s.modo === 'avaliacao'));
