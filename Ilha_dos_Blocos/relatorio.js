@@ -20,7 +20,7 @@ export async function relatorioPDF(d){
   p.setFillColor(...AZUL);p.roundedRect(210-E-52,12,52,25,3,3,'F');letra(26,'bold',[255,255,255]);p.text(num(d.nota),210-E-26,25,{align:'center'});letra(10,'normal',[255,255,255]);p.text('em 20 pontos',210-E-26,32,{align:'center'});
   y=46;letra(11);
   const par=(a,b)=>{letra(11,'bold');p.text(a,E,y);letra(11);const l=p.splitTextToSize(limpa(b),L-48);p.text(l,E+48,y);y+=5.5*l.length};
-  par('Aluno',d.nome);par('Início',data(d.inicio));par('Fim',data(d.fim));par('Jogo neste navegador','n.º '+d.jogo);
+  par('Aluno',d.nome);if(d.turma)par('Turma',d.turma);par('Início',data(d.inicio));par('Fim',data(d.fim));par('Jogo neste navegador','n.º '+d.jogo);
   const q=e=>d.linhas.filter(x=>x.e===e).length;
   par('Resultados',`${q(1)} à primeira, ${q(2)} à segunda, ${q(0)} ${q(0)===1?'falhado':'falhados'}`);par('Obras concluídas',`${d.obras} de 20 (a revisão não altera a nota)`);
   // Zonas
@@ -37,7 +37,7 @@ export async function relatorioPDF(d){
   if(j.length){titulo('Explicações do aluno');j.forEach(r=>{letra(10);const l=p.splitTextToSize(limpa(r.j),L);cabe(6+l.length*5);letra(10,'bold');p.text(`${r.n}. ${limpa(r.tema)}`,E,y);y+=5;letra(10);p.text(l,E,y);y+=l.length*5+2})}
   if(d.antes.length){titulo('Jogos anteriores neste navegador');d.antes.forEach(t=>{letra(10);const l=p.splitTextToSize(limpa(t),L);cabe(l.length*5);letra(10);p.text(l,E,y);y+=l.length*5})}
   titulo('Pontuação',18);letra(10);p.text(p.splitTextToSize('Certo à primeira tentativa: 1 ponto. Certo à segunda: 0,25 pontos (menos 0,75). Falhar as duas: 0 pontos. A nota fecha com a 20.ª resposta.',L),E,y);
-  const N=p.getNumberOfPages();for(let i=1;i<=N;i++){p.setPage(i);letra(8.5,'normal',CINZA);p.text(limpa(d.nome),E,290);p.text(`Página ${i} de ${N}`,210-E,290,{align:'right'})}
+  const N=p.getNumberOfPages();for(let i=1;i<=N;i++){p.setPage(i);letra(8.5,'normal',CINZA);p.text(limpa(d.nome+(d.turma?', '+d.turma:'')),E,290);p.text(`Página ${i} de ${N}`,210-E,290,{align:'right'})}
   const quem=limpa(d.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'aluno';
   return{nome:`ilha-dos-blocos-${quem}.pdf`,blob:p.output('blob')}}
 
