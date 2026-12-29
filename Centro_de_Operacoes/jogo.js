@@ -432,7 +432,7 @@ el('dados').onsubmit = e => {
 if (AVAL) {
   el('experimentar').onclick = () => trocar(false);
   document.title = 'Centro de operações: avaliação'; el('repNome').textContent = 'Pontos'; el('verRelatorio').hidden = false; el('verRelatorio').onclick = Avaliacao.relatorio; Avaliacao.montar();
-  el('verObjetivo').parentElement.hidden = el('reverVoo').hidden = el('apagar').hidden = el('irAvaliacao').hidden = true; el('irTreino').hidden = false;
+  el('verObjetivo').parentElement.hidden = el('reverVoo').hidden = el('apagar').hidden = el('irAvaliacao').hidden = true;
   el('mapaP').textContent = 'Podes responder por qualquer ordem. Uma missão fecha quando acertas ou quando falhas a segunda tentativa.';
 }
 
