@@ -120,9 +120,14 @@ dialog h2{font-size:22px}
 .saida h4{margin:0;font:600 20px 'IBM Plex Sans',sans-serif;transition:all .6s}.saida p{transition:all .6s}.saida i{display:inline-block;font-style:normal;margin-top:10px;padding:6px 14px;background:#d9dcd9;color:#111;transition:all .3s}
 .saida>*{opacity:0}.saida>.v{opacity:1}
 #briefing .fila{margin-top:20px}
+/* Versão de avaliação */
+.ligacao{color:var(--meio);display:inline-flex;align-items:center;min-height:44px;padding:0 10px}.ligacao:hover{color:#fff}
+#prova{background:linear-gradient(90deg,#040506e8,#040506c4 50%,#04050626 82%)}#prova .dentro{width:min(620px,100%);margin-block:auto}#prova h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05}#prova p,#prova ul{color:#d5d9d6;margin:14px 0 0}#prova ul{padding-left:20px}#prova li+li{margin-top:6px}#prova .fila{margin-top:24px}
+.campos{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:22px}.campos label{display:block;font-weight:600;margin-bottom:6px}.campos input{width:100%;min-height:48px;padding:0 12px;font:16px 'IBM Plex Sans','Segoe UI',sans-serif;color:var(--tinta);background:#0a0c0dcc;border:1px solid #6b7679;border-radius:3px}.campos input[aria-invalid=true]{border-color:var(--alerta)}#prova #nomeErro{color:var(--alerta);margin-top:6px}
+#relat .nota{display:flex;align-items:baseline;gap:12px;margin:14px 0 8px}#relat .nota strong{font:500 56px/1 var(--mono)}#relat .nota span,#relat p{color:var(--meio)}#relat h3{margin-top:4px}.linhas{list-style:none;margin:8px 0 0;padding:0}.linhas li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid #22282a;font-size:15px;line-height:1.35}.mapa .linhas span+span{white-space:nowrap}#relE{min-height:24px;margin-bottom:10px}#relTexto{width:100%;margin-top:12px;background:var(--fundo);color:var(--tinta);border:1px solid #475053;font:14px/1.5 var(--mono);padding:10px}
 @media(max-width:1000px){
 .sala{display:block}.ed{border-left:0;border-top:1px solid var(--linha)}.cam svg{height:clamp(200px,34vh,320px)}#aviso text,#aviso .caixa,#marca span{display:none}.cam.tem3d #legenda{display:inline}}
-@media(max-width:640px){.bloco,.pan>section{padding-inline:16px}.topo{padding-inline:16px}.pan{display:block}.pan>section+section{border-left:0;border-top:1px solid var(--linha)}.mapa{grid-template-columns:minmax(0,1fr)}.editor{font-size:16px}
+@media(max-width:640px){.campos{grid-template-columns:minmax(0,1fr)}#prova{background:#040506cc}.bloco,.pan>section{padding-inline:16px}.topo{padding-inline:16px}.pan{display:block}.pan>section+section{border-left:0;border-top:1px solid var(--linha)}.mapa{grid-template-columns:minmax(0,1fr)}.editor{font-size:16px}
 .demo{grid-template-columns:minmax(0,1fr)}.demo pre{border-right:0;border-bottom:1px solid var(--linha);min-height:0}#briefing{background:#040506b8}#abertura{background:linear-gradient(#0000 22%,#040506d9 52%,#040506f2)}#telem{top:92px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
@@ -131,7 +136,7 @@ dialog h2{font-size:22px}
 <div id="jogo">
 <header class="topo">
 <div><h1 id="titulo">Centro de operações</h1><span class="sub" id="sub"></span></div>
-<div class="dados"><span>Estado <strong id="estado"></strong></span><span>Reputação <strong id="rep"></strong></span><button type="button" id="somJogo" aria-pressed="true">Som ligado</button><button type="button" id="abrirMapa">Missões</button></div>
+<div class="dados"><span>Estado <strong id="estado"></strong></span><span><span id="repNome">Reputação</span> <strong id="rep"></strong></span><button type="button" id="somJogo" aria-pressed="true">Som ligado</button><button type="button" id="verRelatorio" hidden>Relatório</button><button type="button" id="abrirMapa">Missões</button></div>
 </header>
 <main class="sala">
 <section class="cam" aria-label="Câmara externa">
@@ -165,7 +170,7 @@ dialog h2{font-size:22px}
 <details class="bloco" id="ensino"><summary id="nomeManual">Manual</summary><div id="manual"></div></details>
 <div class="abas" role="tablist" aria-label="Ficheiros"><button type="button" role="tab" id="aba1"></button><button type="button" role="tab" id="aba2">painel.html, só leitura</button></div>
 <div class="editor"><div id="numeros" aria-hidden="true"></div><div class="folha"><pre id="cor" aria-hidden="true"></pre><textarea id="codigo" aria-label="Editor de código" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
-<div class="bloco"><div class="fila"><button type="button" class="principal" id="correr" style="flex:1 1 180px;min-height:48px">Executar testes</button><button type="button" id="pedirPista">Pedir pista</button><button type="button" class="simples" id="repor">Repor código</button></div><div id="pista" aria-live="polite"></div></div>
+<div class="bloco"><div class="fila"><button type="button" class="principal" id="correr" style="flex:1 1 180px;min-height:48px">Executar testes</button><button type="button" id="experimentar" hidden>Experimentar</button><button type="button" id="pedirPista">Pedir pista</button><button type="button" class="simples" id="repor">Repor código</button></div><div id="pista" aria-live="polite"></div></div>
 <div class="bloco" style="border:0"><h2>Testes</h2><ul id="testes" aria-live="polite"></ul></div>
 </section>
 <div class="pan">
@@ -175,15 +180,22 @@ dialog h2{font-size:22px}
 </main>
 </div>
 <iframe id="banca" title="Banca de testes" aria-hidden="true" tabindex="-1" sandbox="allow-scripts"></iframe>
-<dialog id="mapa" aria-labelledby="mapaT"><div class="fila" style="justify-content:space-between"><h2 id="mapaT">Missões</h2><button type="button" id="fecharMapa">Fechar</button></div><p style="color:var(--meio)">Podes jogar por qualquer ordem. A recomendada é de cima para baixo, com um exame no fim de cada módulo.</p><div class="mapa" id="lista"></div><div class="fila"><button type="button" id="reverVoo">Rever o lançamento</button><button type="button" class="simples" id="apagar">Apagar o progresso</button></div><p style="margin-top:14px;color:var(--baixo);font-size:14px">Terra e nuvens: satélite GOES-19 da NOAA, 23 de dezembro de 2026, 19:30 UTC, completado com imagens da NASA. Estrelas: catálogo XHIP. Vozes sintéticas em português europeu, modelo Piper tugão.</p></dialog>
+<dialog id="mapa" aria-labelledby="mapaT"><div class="fila" style="justify-content:space-between"><h2 id="mapaT">Missões</h2><button type="button" id="fecharMapa">Fechar</button></div><p id="mapaP" style="color:var(--meio)">Podes jogar por qualquer ordem. A recomendada é de cima para baixo, com um exame no fim de cada módulo.</p><div class="mapa" id="lista"></div><div class="fila"><button type="button" id="reverVoo">Rever o lançamento</button><button type="button" class="simples" id="apagar">Apagar o progresso</button><a class="ligacao" id="irAvaliacao" href="#avaliacao">Versão de avaliação</a><a class="ligacao" id="irTreino" href="#treino" hidden>Ir para o treino livre</a></div><p style="margin-top:14px;color:var(--baixo);font-size:14px">Terra e nuvens: satélite GOES-19 da NOAA, 23 de dezembro de 2026, 19:30 UTC, completado com imagens da NASA. Estrelas: catálogo XHIP. Vozes sintéticas em português europeu, modelo Piper tugão.</p></dialog>
+
+<dialog id="relat" aria-labelledby="relT"><h2 id="relT"></h2><div id="relC"></div><p id="relE" role="status"></p><div class="fila"><button type="button" class="principal" id="relPdf">Descarregar relatório em PDF</button><button type="button" id="relFecha"></button><button type="button" id="relCopia">Copiar resultado</button><button type="button" class="simples" id="relFim"></button><button type="button" class="simples" id="relNova"></button></div></dialog>
 
 <div id="cena" hidden>
 <div id="tela"></div>
 <div class="texto" id="abertura"><h1>Centro de operações</h1><p>A estação está em órbita há onze anos e os sistemas de bordo começaram a falhar. A bordo ninguém sabe programar. Vais subir no próximo voo para os reparar.</p><p>São 20 missões. Aprendes HTML, CSS e JavaScript a partir do zero, com código que escreves e que é testado a sério.</p><div class="fila"><button type="button" class="principal" id="lancar">Iniciar lançamento</button><button type="button" id="saltarTudo">Saltar para o briefing</button></div></div>
+<div class="texto" id="prova" hidden><form id="dados" class="dentro" novalidate><h1>Avaliação</h1><p>São 20 missões de HTML, CSS e JavaScript, com nota em 20 e relatório em PDF no fim.</p>
+<ul><li>Tens duas tentativas por missão. Acertar à primeira vale 1 ponto e à segunda vale 0,25.</li><li>Há uma só pista por missão, depois de falhares a primeira tentativa, e não há soluções.</li><li>Podes consultar o manual. Os exames não têm pista nem manual.</li><li>Só conta como tentativa quando carregas em <b>Entregar resposta</b>.</li><li>Podes responder por qualquer ordem, sair e continuar mais tarde neste navegador.</li></ul>
+<div class="campos"><div><label for="nome">Nome ou número</label><input id="nome" type="text" autocomplete="off" maxlength="60" aria-describedby="nomeErro"><p id="nomeErro" role="alert" hidden>Escreve o teu nome ou número para começares.</p></div><div><label for="turma">Turma (opcional)</label><input id="turma" type="text" autocomplete="off" maxlength="30"></div></div>
+<div class="fila"><button type="submit" class="principal">Começar a avaliação</button><a class="ligacao" href="#treino">Ir para o treino livre</a></div></form></div>
 <div id="voo" hidden><div id="preto"></div><div id="telem"><span>Tempo<b id="tT"></b></span><span>Altitude<b id="tA"></b></span><span>Velocidade<b id="tV"></b></span></div><div id="conta" aria-hidden="true"></div><div id="fase" aria-live="polite"><h2></h2><p></p></div><div class="fila"><button type="button" id="som" aria-pressed="true">Som ligado</button><button type="button" id="saltar">Saltar</button></div></div>
 <div class="texto" id="briefing" hidden><div class="dentro"><h1 id="bT"></h1><p id="b1"></p><p id="b2"></p><div class="demo"><pre id="dC" aria-label="Exemplo de código"></pre><div class="saida" id="dS" aria-hidden="true"><h4>Cabina</h4><p>21 °C a bordo</p><i>Verificar</i></div><div class="nota" id="dN"></div></div><div class="fila"><button type="button" class="principal" id="comecar"></button><button type="button" id="outraVez">Repetir exemplo</button></div></div></div>
 </div>
 <script src="missoes.js"></script>
+<script src="avaliacao.js"></script>
 <script src="falas.js"></script>
 <script src="som.js"></script>
 <script src="estrelas.js"></script>

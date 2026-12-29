@@ -7,7 +7,8 @@ const NOMES = { comando: 'Comando', habitacao: 'Habitação', doca: 'Doca norte'
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Progresso guardado neste browser ---------- */
-const CHAVE = 'centro-operacoes-v1';
+// index.html#avaliacao abre a versão de avaliação, com progresso próprio. As regras estão em avaliacao.js.
+const AVAL = location.hash === '#avaliacao', TREINO = 'centro-operacoes-v1', CHAVE = AVAL ? 'centro-operacoes-avaliacao-v1' : TREINO;
 let temCinema = false, carga = null;
 let S = { feitas: {}, codigo: {}, pistas: {}, tentou: {}, briefings: {}, atual: 'html-1', abertura: false };
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch {} };
@@ -17,6 +18,7 @@ const carregar = extra => {
   g = g || extra;
   if (g && typeof g === 'object') S = { ...S, ...g };
   if (!MISSOES.some(m => m.id === S.atual)) S.atual = 'html-1';
+  if (AVAL) Avaliacao.ligar(S, avaliacaoMudou);
 };
 const premio = m => m.nivel === 'Exame' ? 200 : [100, 85, 70, 55, 20][Math.min(4, S.pistas[m.id] || 0)];
 const total = () => Object.values(S.feitas).reduce((a, b) => a + b, 0);
@@ -196,7 +198,7 @@ area.addEventListener('keydown', e => {
   if (e.key !== 'Shift') sairComTab = false;
 });
 function abrirAba(n) {
-  aba = n; area.readOnly = n === 2; area.value = n === 2 ? M.html : codigoAtual();
+  aba = n; area.readOnly = n === 2 || (AVAL && Avaliacao.fechada(M)); area.value = n === 2 ? M.html : codigoAtual();
   el('aba1').setAttribute('aria-selected', n === 1); el('aba2').setAttribute('aria-selected', n === 2); pintar();
 }
 el('aba1').onclick = () => abrirAba(1); el('aba2').onclick = () => abrirAba(2);
@@ -228,8 +230,8 @@ function estacao() {
   el('aviso').innerHTML = `<path d="${q(-1, -1)}${q(1, -1)}${q(-1, 1)}${q(1, 1)}" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="caixa" d="M${x} ${cima ? y - c.h : y + c.h}V${cima ? ly + 34 : ly}" stroke="currentColor" stroke-width="1.5"/><rect class="caixa" x="${lx}" y="${ly}" width="${w}" height="34" fill="#0a0c0d" stroke="currentColor" stroke-width="1.5"/><text x="${lx + w / 2}" y="${ly + 23}" text-anchor="middle" font-size="17" fill="currentColor">${t}</text>`;
   el('legenda').textContent = t;
   el('estado').textContent = feita ? 'nominal' : 'avaria'; el('estado').style.color = feita ? '' : 'var(--alerta)';
-  el('rep').textContent = total();
-  el('abrirMapa').textContent = `Missões ${Object.keys(S.feitas).length}/${MISSOES.length}`;
+  el('rep').textContent = AVAL ? Avaliacao.num(Avaliacao.nota()) + ' de 20' : total();
+  el('abrirMapa').textContent = `Missões ${AVAL ? Avaliacao.respondidas() : Object.keys(S.feitas).length}/${MISSOES.length}`;
 }
 
 /* ---------- Missão ---------- */
@@ -245,19 +247,21 @@ function listarTestes(res) {
 }
 function verPistas() {
   const n = S.pistas[M.id] || 0, ex = M.nivel === 'Exame', b = el('pedirPista');
+  if (AVAL) { const f = Avaliacao.fechada(M); b.hidden = !Avaliacao.temPista(M); b.disabled = false; b.textContent = 'Ver pista'; el('experimentar').hidden = f || M.lang !== 'js'; el('repor').hidden = f; el('pista').innerHTML = `<p>${Avaliacao.situacao(M)}</p>` + (Avaliacao.viuPista(M) ? `<p>Pista: ${esc(M.pistas[0])}</p>` : ''); return; }
   const max = M.pistas.length, sol = n >= max;
   b.hidden = ex || n > max || !!S.feitas[M.id];
   b.disabled = sol && !S.tentou[M.id]; // a solução só depois de uma tentativa
   b.textContent = !sol ? `Pedir pista ${n + 1} de ${max} (−15)` : S.tentou[M.id] ? 'Ver solução (−35)' : 'Solução só depois de tentares';
   el('pista').innerHTML = ex ? '<p>Exame sem pistas nem manual. Podes voltar às missões anteriores para rever a matéria.</p>' : M.pistas.slice(0, n).map(p => `<p>${esc(p)}</p>`).join('') + (n > max ? `<pre class="exemplo">${esc(M.sol)}</pre>` : '');
 }
-el('pedirPista').onclick = () => { S.pistas[M.id] = Math.min(M.pistas.length + 1, (S.pistas[M.id] || 0) + 1); guardar(); verPistas(); };
-const seguinte = () => { const i = MISSOES.indexOf(M); return MISSOES.slice(i + 1).concat(MISSOES.slice(0, i)).find(m => !S.feitas[m.id]); };
-function botao(prox) { const b = el('correr'); b.dataset.prox = prox ? '1' : ''; b.textContent = prox ? (seguinte() ? 'Próxima missão' : 'Ver todas as missões') : 'Executar testes'; }
+el('pedirPista').onclick = () => { if (AVAL) { Avaliacao.darPista(M); guardar(); return verPistas(); } S.pistas[M.id] = Math.min(M.pistas.length + 1, (S.pistas[M.id] || 0) + 1); guardar(); verPistas(); };
+const seguinte = () => { const i = MISSOES.indexOf(M); return MISSOES.slice(i + 1).concat(MISSOES.slice(0, i)).find(m => AVAL ? !Avaliacao.fechada(m) : !S.feitas[m.id]); };
+function botao(prox) { const b = el('correr'); b.dataset.prox = prox ? '1' : ''; b.textContent = prox ? (seguinte() ? 'Próxima missão' : AVAL ? 'Ver relatório' : 'Ver todas as missões') : AVAL ? 'Entregar resposta' : 'Executar testes'; }
 
 let aCorrer = false;
 async function correr() {
-  if (aCorrer) return;
+  if (aCorrer || (AVAL && Avaliacao.fechada(M))) return;
+  if (AVAL && codigoAtual().trim() === M.inicio.trim()) { registar('Editor: ainda não alteraste o código. A tentativa não foi gasta.', 'mau'); return; }
   aCorrer = true; el('correr').disabled = true;
   if (aba === 2) abrirAba(1);
   const m = M, cod = codigoAtual();
@@ -269,10 +273,18 @@ async function correr() {
   if (m.lang === 'html') res.unshift(!cod.replace(/<!--[\s\S]*?-->/g, '').trim() ? 'O ficheiro ainda está vazio.' : verHtml(cod) || true);
   if (m.lang === 'css') { const ch = /chavetas|por fechar/.test(diag); res.unshift(!cod.replace(/\/\*[\s\S]*?\*\//g, '').trim() ? 'O ficheiro ainda está vazio.' : ch ? diag : true); if (ch) diag = ''; }
   if (r.erros[0]) diag = verJs(r.erros[0]);
+  const semResposta = AVAL && r.res.length && r.res.every(x => x === 'O código não respondeu a tempo.');
+  if (semResposta) { registar('Editor: a verificação não respondeu a tempo. A tentativa não foi gasta. Entrega outra vez.', 'mau'); return; }
   listarTestes(res); trocar(false);
   r.consola.forEach(c => registar('Consola: ' + c));
   if (diag) registar('Editor: ' + diag, 'mau');
-  if (res.every(x => x === true)) {
+  if (AVAL) {
+    const certa = res.every(x => x === true), nomes = [...document.querySelectorAll('#testes li')].map(x => x.firstChild.textContent), e = Avaliacao.entregar(m, certa, cod, nomes.filter((_, i) => res[i] !== true));
+    guardar(); estacao(); verPistas(); abrirAba(1); botao(e.e != null); Som.efeito(certa ? 'certo' : 'errado');
+    if (certa) { registar(`Telemetria: ${m.feito} ${Avaliacao.situacao(m)}`, 'ok'); Som.efeito('servo'); Som.falar('f-' + m.id); }
+    else registar(`Testes: ${res.filter(x => x !== true).length} de ${res.length} por cumprir. ${Avaliacao.situacao(m)}`, 'mau');
+    if (S.fim) setTimeout(Avaliacao.relatorio, 1200);
+  } else if (res.every(x => x === true)) {
     const nova = !S.feitas[m.id];
     if (nova) S.feitas[m.id] = premio(m);
     guardar(); estacao(); verPistas(); botao(true);
@@ -282,7 +294,7 @@ async function correr() {
   } else { S.tentou[m.id] = true; guardar(); verPistas(); const n = res.filter(x => x !== true).length; registar(`Testes: ${n} de ${res.length} ${n === 1 ? 'falhou' : 'falharam'}. Podes tentar as vezes que quiseres.`); Som.efeito('errado'); if (Math.random() < .34) Som.falar('falha'); const b = el('testes').parentElement; b.classList.remove('abalo'); b.offsetWidth; b.classList.add('abalo'); }
   const pn = el('painel'); pn.classList.remove('varrer'); pn.offsetWidth; pn.classList.add('varrer');
 }
-el('correr').onclick = () => { if (el('correr').dataset.prox) { const p = seguinte(); p ? entrar(p) : abrirMapa(); } else correr(); };
+el('correr').onclick = () => { if (el('correr').dataset.prox) { const p = seguinte(); p ? entrar(p) : AVAL ? Avaliacao.relatorio() : abrirMapa(); } else correr(); };
 area.addEventListener('input', () => botao(false));
 el('repor').onclick = () => { S.codigo[M.id] = M.inicio; guardar(); abrirAba(1); botao(false); listarTestes(); trocar(false); };
 
@@ -296,19 +308,19 @@ function abrir(m) {
   if (el('manual').dataset.l !== m.lang) { const x = MANUAL[m.lang]; el('manual').dataset.l = m.lang; el('ensino').open = false; el('nomeManual').textContent = `Manual de ${LINGUAS[m.lang]}`; el('manual').innerHTML = `<p>${esc(x.intro)}</p>` + x.partes.map(([t, l]) => `<h3>${t}</h3><dl>${l.map(([c, d]) => `<dt>${esc(c)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`).join(''); }
   el('aba1').textContent = m.ficheiro; el('aba2').hidden = m.lang === 'html';
   el('registo').innerHTML = '';
-  registar(S.feitas[m.id] ? 'Telemetria: sistema nominal. Podes repetir a missão para treinar.' : `Telemetria: avaria em ${NOMES[m.parte]}.`, S.feitas[m.id] ? 'ok' : 'mau');
-  if (m.nivel === 'Exame') registar('Operações: esta é contigo. Junta o que aprendeste neste módulo.');
-  abrirAba(1); listarTestes(); verPistas(); botao(false); trocar(false); estacao();
+  registar(S.feitas[m.id] ? `Telemetria: sistema nominal.${AVAL ? '' : ' Podes repetir a missão para treinar.'}` : `Telemetria: avaria em ${NOMES[m.parte]}.`, S.feitas[m.id] ? 'ok' : 'mau');
+  if (m.nivel === 'Exame' && !AVAL) registar('Operações: esta é contigo. Junta o que aprendeste neste módulo.');
+  abrirAba(1); listarTestes(); verPistas(); botao(AVAL && Avaliacao.fechada(m)); trocar(false); estacao();
   if (cena.hidden) { if (S.feitas[m.id]) Som.calar(); else { Som.efeito('alarme'); Som.falar('p-' + m.id); } }
-  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+  if (!AVAL && location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
 }
 // Abre a missão, com o briefing da linguagem antes se ainda não foi visto.
-function entrar(m) { if (!S.briefings[m.lang]) briefing(m.lang, m); else { abrir(m); scrollTo(0, 0); } }
+function entrar(m) { if (!AVAL && !S.briefings[m.lang]) briefing(m.lang, m); else { abrir(m); scrollTo(0, 0); } }
 
 /* ---------- Mapa de missões ---------- */
 const mapa = el('mapa');
 function abrirMapa() {
-  el('lista').innerHTML = Object.keys(LINGUAS).map(l => `<section><div class="fila" style="justify-content:space-between"><h3>${LINGUAS[l]}</h3><button type="button" class="simples" data-b="${l}">Briefing</button></div><ol>${MISSOES.filter(m => m.lang === l).map(m => `<li><button type="button" data-m="${m.id}" aria-current="${m === M}"><span>${m.titulo}</span><span class="${S.feitas[m.id] ? 'feita' : ''}">${S.feitas[m.id] ? '+' + S.feitas[m.id] : m.nivel}</span></button></li>`).join('')}</ol></section>`).join('');
+  el('lista').innerHTML = Object.keys(LINGUAS).map(l => `<section><div class="fila" style="justify-content:space-between"><h3>${LINGUAS[l]}</h3>${AVAL ? '' : `<button type="button" class="simples" data-b="${l}">Briefing</button>`}</div><ol>${MISSOES.filter(m => m.lang === l).map(m => `<li><button type="button" data-m="${m.id}" aria-current="${m === M}"><span>${m.titulo}</span><span class="${S.feitas[m.id] ? 'feita' : ''}">${AVAL ? Avaliacao.etiqueta(m) : S.feitas[m.id] ? '+' + S.feitas[m.id] : m.nivel}</span></button></li>`).join('')}</ol></section>`).join('');
   apagarCerto(false);
   if (!mapa.open) mapa.showModal();
 }
@@ -328,14 +340,14 @@ Som.ouvir((id, texto) => {
   el('quem').textContent = id.startsWith('p-') ? 'Tripulação' : id === 'controlo' || cena.hidden === false ? 'Controlo de voo' : 'Operações'; el('fala').textContent = texto;
   const onda = () => { if (radio.hidden) return; const d = Som.ondas(); ctx.clearRect(0, 0, 88, 36); ctx.fillStyle = '#e6e8e5'; for (let i = 0; i < 11; i++) { const h = d ? 3 + d[2 + i * 3] / 255 * 33 : 3; ctx.fillRect(i * 8, 18 - h / 2, 4, h); } requestAnimationFrame(onda); }; onda();
 });
-let som = true; try { som = localStorage.getItem(CHAVE + '-som') !== 'nao'; } catch {}
-function porSom(v) { som = v; Som.ligar(v); for (const b of [el('som'), el('somJogo')]) { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Som ligado' : 'Som desligado'; } try { localStorage.setItem(CHAVE + '-som', v ? 'sim' : 'nao'); } catch {} }
+let som = true; try { som = localStorage.getItem(TREINO + '-som') !== 'nao'; } catch {}
+function porSom(v) { som = v; Som.ligar(v); for (const b of [el('som'), el('somJogo')]) { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Som ligado' : 'Som desligado'; } try { localStorage.setItem(TREINO + '-som', v ? 'sim' : 'nao'); } catch {} }
 let gesto = false; const primeiroGesto = () => { if (gesto) return; gesto = true; if (som) Som.abrir(); }; for (const x of ['pointerup', 'keydown', 'click']) addEventListener(x, primeiroGesto, true);
 el('somJogo').onclick = () => porSom(!som);
 
 function vista(qual) {
   cena.hidden = !qual; (qual ? cena : document.querySelector('.cam')).append(radio); if (temCinema) Cinema.em(el(qual ? 'tela' : 'vivo')); Som.ambiente(!qual); if (!qual) document.querySelector('.cam').classList.toggle('tem3d', temCinema); el('jogo').inert = !!qual; document.body.style.overflow = qual ? 'hidden' : '';
-  for (const v of ['abertura', 'voo', 'briefing']) el(v).hidden = v !== qual;
+  for (const v of ['abertura', 'voo', 'briefing', 'prova']) el(v).hidden = v !== qual;
 }
 const cinema = () => carga || (carga = Cinema.preparar(el(cena.hidden ? 'vivo' : 'tela')).then(() => { temCinema = true; if (cena.hidden) { document.querySelector('.cam').classList.add('tem3d'); viva(); } }, e => { console.warn('Sem 3D:', e); }));
 function abertura() { vista('abertura'); cinema().then(() => { if (temCinema && !el('abertura').hidden) Cinema.abertura(); }); }
@@ -401,11 +413,27 @@ function briefing(l, m) {
 el('outraVez').onclick = () => { demo(lingua); if (temCinema) Cinema.briefing(lingua); };
 el('comecar').onclick = () => { clearTimeout(relogio); Som.calar(); S.briefings[lingua] = true; guardar(); if (temCinema) vista(null); if (!temCinema) cinema(); abrir(alvo); scrollTo(0, 0); el('titulo').tabIndex = -1; el('titulo').focus({ preventScroll: true }); };
 
+/* ---------- Versão de avaliação ---------- */
+function prova() { vista('prova'); Som.calar(); el('nome').value = S.nome || ''; el('turma').value = S.turma || ''; cinema().then(() => { if (temCinema && !el('prova').hidden) Cinema.abertura(); }); }
+// Chamada quando a avaliação termina ou recomeça a partir do relatório
+function avaliacaoMudou(recomeca) { guardar(); if (recomeca) prova(); abrir(recomeca ? MISSOES[0] : M); }
+el('dados').onsubmit = e => {
+  e.preventDefault(); const nome = el('nome').value.trim(); el('nomeErro').hidden = !!nome; el('nome').setAttribute('aria-invalid', !nome); if (!nome) return el('nome').focus();
+  S.nome = nome; S.turma = el('turma').value.trim(); S.t0 = S.t0 || Date.now(); guardar(); if (temCinema) Cinema.parar(); vista(null); abrir(M); scrollTo(0, 0);
+};
+if (AVAL) {
+  el('experimentar').onclick = () => trocar(false);
+  document.title = 'Centro de operações: avaliação'; el('repNome').textContent = 'Pontos'; el('verRelatorio').hidden = false; el('verRelatorio').onclick = Avaliacao.relatorio; Avaliacao.montar();
+  el('verObjetivo').parentElement.hidden = el('reverVoo').hidden = el('apagar').hidden = el('irAvaliacao').hidden = true; el('irTreino').hidden = false;
+  el('mapaP').textContent = 'Podes responder por qualquer ordem. Uma missão fecha quando acertas ou quando falhas a segunda tentativa.';
+}
+
 /* ---------- Arranque ---------- */
-addEventListener('hashchange', () => { const m = MISSOES.find(x => '#' + x.id === location.hash); if (m && m !== M) { if (temCinema) Cinema.parar(); vista(null); entrar(m); } });
+addEventListener('hashchange', () => { if ((location.hash === '#avaliacao') !== AVAL) return location.reload(); const m = MISSOES.find(x => '#' + x.id === location.hash); if (m && m !== M) { if (temCinema) Cinema.parar(); vista(null); entrar(m); } });
 function iniciar(d) {
   carregar(d && d.S);
   medir();
+  if (AVAL) { if (!S.t0) cena.hidden = false; abrir(MISSOES.find(m => m.id === S.atual)); if (!S.t0) prova(); else { cinema(); if (S.fim) Avaliacao.relatorio(); } porSom(som); return; }
   const pedida = MISSOES.find(m => '#' + m.id === location.hash);
   const intro = !S.abertura && !pedida, brief = !intro && !S.briefings[(pedida || MISSOES.find(m => m.id === S.atual)).lang] && !pedida;
   if (intro || brief) cena.hidden = false; // o jogo monta-se por trás, em silêncio
