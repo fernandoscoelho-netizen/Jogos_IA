@@ -19,9 +19,16 @@ export const VISTAS = {
   inicio: { p: [588, 13, 268], l: [735, 21, 178] }, z0: { p: [-1061, 13.5, -522], l: [-1048, 11, -590] }, z1: { p: [-211, 24, -191.5], l: [-104, 11, -112] }, z2: { p: [478, 27, 152], l: [408, 21, 98] }, z3: { p: [588, 13, 268], l: [735, 21, 178] },
   panorama: { p: [520, 62, 395], l: [760, 26, 150] }, ponte: { solo: 1, p: [742, 2, 206], l: [900, 24, 260] }, oficina: { p: [-1052, 9, -546], l: [-1044, 10, -590] }, final: { p: [600, 9, 372], l: [772, 62, 205] }
 };
-/* Introdução: planos de câmara. Os índices das seis cenas estão em CENAS. */
-export const INTRO = [{ p: [-1165, 34, -430], l: [-1030, 12, -600] }, { p: [-1081, 8.3, -560.5], l: [-1072, 7.9, -572] }, { p: [-1052, 8.8, -545], l: [-1046, 10.2, -590] }, { p: [-800, 92, -190], l: [-300, 10, -160] }, { p: [-211, 24, -191.5], l: [-104, 11, -112] }, { p: [190, 58, 260], l: [420, 20, 140] }, { p: [366, 17, 200], l: [426, 11, 112] }, { p: [470, 48, 290], l: [640, 20, 190] }, { p: [596, 13, 275], l: [745, 24, 178] }, { p: [612, 15, 292], l: [790, 34, 190] }];
-export const CENAS = [0, 1, 2, 4, 6, 8, 9];
+/* Abertura: seis planos. p e l são [início, fim] em metros do mundo. Com carro, p conta-se a partir do elétrico
+   [à frente, ao lado, acima do carril] e s é o troço da linha que ele percorre. lente multiplica o ângulo da câmara. */
+export const PLANOS = [
+  { p: [[400, 74, 430], [505, 50, 372]], l: [[770, 34, 140], [775, 30, 165]] },
+  { carro: 0, s: [14, 40], fixo: 1, p: [[37, -4.8, 1.2], [37, -4.3, 1.7]], lente: .8 },
+  { painel: 0, p: [[.9, 1.75, 4.6], [.25, 1.72, 2.7]] },
+  { carro: 1, s: [-40, -8], p: [[11, -5.2, 1.7], [15, -4.4, 2.4]], lente: .85 },
+  { p: [[457, 20, 141], [472, 29, 153]], l: [[408, 17, 98], [408, 22, 98]] },
+  { p: [[500, 7, 372], [462, 22, 396]], l: [[765, 52, 232], [770, 72, 246]], festa: 1 }
+];
 export const camaraPainel = (i, S, asp = 1.6) => { const [x, z, r] = PAINEIS[i], d = asp < .8 ? 5.6 : 4.7, s = Math.sin(r), c = Math.cos(r), l = .75; return { p: [x + s * d + c * l, S.alt(x, z) + 1.75, z + c * d - s * l], l: [x + c * .1, S.alt(x, z) + 1.72, z - s * .1] } };
 /* Encosta cada peça ao sítio livre mais próximo: fora de casas, faixa de rodagem, água e carris */
 export function assentaSitios(S) {

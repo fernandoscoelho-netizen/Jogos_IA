@@ -33,7 +33,7 @@ Feitos em 28 de dezembro de 2026 e repetidos no dia 29, depois de refeito o perc
 | Média | 187 a 1211 | 1,1 a 3,4 milhões |
 | Baixa | 97 a 1035 | 0,6 a 2,7 milhões |
 
-O jogo baixa sozinho a resolução quando a imagem fica lenta. O Menu mostra as imagens por segundo.
+Quando a imagem fica lenta, o jogo poupa primeiro no reflexo do rio e nas pessoas ao longe, e só depois na resolução. Diante de um painel usa sempre a resolução completa. O Menu mostra as imagens por segundo.
 
 ## Por validar
 

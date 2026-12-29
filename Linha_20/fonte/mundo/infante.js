@@ -5,7 +5,7 @@ import { TEL } from './telhados.js';
 import { mix, sorte } from './base.js';
 const P = (h, v, o) => ({ h, v, ...o }), GR = '#a09a8d', SF = '#8d8371', LJ = [2.75, 2.05, 1.5], LV = [3.05, 2.6, 2.1], PD = [1.9, 1.75, 1.6];
 /* telhados feitos aqui e não pelo gerador: pontos dentro da planta */
-export const SEMTELHA = [[350, 115], [450, 40], [510, 175]];
+export const SEMTELHA = [[-1031, -597], [350, 115], [450, 40], [510, 175]];
 export const OCULTAS_INF = [[370, 82], [380, 152], [399, 45], [363, 30], [407.2, 165.8]];
 const ig = { cor: SF, gran: SF, m: 2, mg: [2], cun: 0, tubo: 0, beiral: 0, luz: .2, fd: 5 }, ab = P(12.6, 'w', { w: 1.05, wh: 9, ps: 1.8, a: 1.2, c: 'mer', cx: 0x3b372f, r: .5, gr: 1 });
 const inst = n => ({ cor: '#cfc6ae', gran: '#a39a87', nb: 3.1, cun: .8, beiral: .3, luz: .3, pisos: [P(4.8, 'w', { wh: 2.4, w: 1.3 }), P(4.6, 'g', { w: 1.3, wh: 2.4 }), P(4.4, 'g', { w: 1.3, wh: 2.2, corn: 1 })] });
@@ -92,7 +92,7 @@ export function infante(S, V, o, fita, plantaEm) {
   /* quarteirão a sul da praça: três corpos de telha em volta do pátio */
   { const e = S.D.ed[[...plantaEm(S, [[510, 175]])][0]], y = e[3] / 10; for (const [p, k] of [[[[478, 175], [486.3, 210.6], [499.3, 207.7], [491, 170.8]], LV], [[[486, 165.8], [519.9, 155.7], [523.9, 173.5], [491, 182.6]], LJ], [[[494, 183.4], [531, 173], [526.8, 186.4], [496.5, 195]], PD]]) V.telhado(p, y, { inc: .36, ct: k }) }
   /* esplanadas do mercado */
-  for (const [x, z] of [[430, 70.6], [433.4, 72.4], [430.6, 74.4], [434.4, 75.8], [427.6, 72.8], [437.6, 73.4], [470.6, 71], [473, 74], [469, 75.2], [474.6, 77.6]]) { const y = alt(x, z); o.cil('ferro', .04, .04, 2.6, x, y + 1.3, z, 6).poe('branco', new T.ConeGeometry(2.25, .75, 4, 1, true), o.mt(x, y + 2.75, z, 1, 1, 1, 0, .785)).cil('ferro', .5, .5, .05, x + .8, y + .74, z, 12) }
+  for (const [x, z] of [[430, 70.6], [433.4, 72.4], [430.6, 74.4], [434.4, 75.8], [427.6, 72.8], [437.6, 73.4], [470.6, 71], [473, 74], [469, 75.2], [474.6, 77.6]]) { S.sois.push([x, z]); o.cil('ferro', .5, .5, .05, x + .9, alt(x, z) + .74, z, 12).cil('ferro', .05, .05, .7, x + .9, alt(x, z) + .36, z, 6) }
   /* passadeiras da praça: [x, z, sentido da travessia, largura, comprimento] */
   for (const [x, z, r, w, l] of [[415.5, 82.4, 1.57, 5, 8.5], [415.6, 101, 1.57, 5, 7.5], [414.9, 167, 1.57, 6, 6.5], [479.4, 134.6, .95, 6, 9.5], [465, 156.4, .25, 7, 9]]) { const s = Math.sin(r), k = Math.cos(r), n = Math.round(l / 1.1); for (let i = 0; i < n; i++) { const q = -l / 2 + (i + .5) * l / n, X = x + s * q, Z = z + k * q; fita(V, [[X - k * w / 2, Z + s * w / 2], [X + k * w / 2, Z - s * w / 2]], .55, [.78, .78, .76], .08) } }
 }

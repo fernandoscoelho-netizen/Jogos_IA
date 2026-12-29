@@ -8,7 +8,7 @@ export const sorte = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.i
 
 export class Base {
   constructor(D, rec, q) {
-    this.D = D; this.rec = rec; this.q = q; this.tempo = { value: 0 }; this.acende = { value: 1 }; this.festa = { value: 0 };
+    this.D = D; this.rec = rec; this.q = q; this.tempo = { value: 0 }; this.acende = { value: 1 }; this.festa = { value: 0 }; this.seg = { value: new T.Vector4(1e6, 1e6, 1e6, 1e6) }; this.paus = []; this.sois = [];
     const r = D.rel; this.H = Float32Array.from(B64(r.h, Int16Array), x => x / 20); acertaRelevo(D, this.H);
     this.tex = {}; this.luzes = D.luz.map(([x, z]) => [x, z, 1]);
   }
@@ -72,6 +72,11 @@ export class Base {
       s.fragmentShader = f; m.userData.s = s;
     };
     m.customProgramCacheKey = () => chave + (m.defines ? JSON.stringify(m.defines) : ''); return m;
+  }
+  /* material de peças repetidas (guarda-sóis, copas, troncos) que se desvanecem quando ficam entre a câmara e o jogador */
+  some(o, perto, longe) {
+    return this.std(o, { chave: 'some' + perto + '_' + longe, uniforms: { uSeg: this.seg }, vp: 'uniform vec4 uSeg;varying float vSo;', vm: `{vec2 c_=(modelMatrix*instanceMatrix[3]).xz,a_=uSeg.xy,b_=uSeg.zw-a_;float t_=clamp(dot(c_-a_,b_)/max(dot(b_,b_),1e-4),0.,1.);vSo=smoothstep(${perto.toFixed(2)},${longe.toFixed(2)},distance(c_,a_+b_*t_));}`,
+      fp: 'varying float vSo;', f: { '#include <alphatest_fragment>': '#include <alphatest_fragment>\nif(vSo<.999){vec2 g_=floor(mod(gl_FragCoord.xy,4.));float o_=fract(dot(g_,vec2(.5,.25))+dot(floor(g_/2.),vec2(.125,.3125))+.03);if(vSo<=o_)discard;}' } });
   }
   std(o, extra) { return this.mat(new T.MeshStandardMaterial(o), extra) }
 }

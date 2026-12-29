@@ -12,7 +12,9 @@ Usa um navegador atual. Sem WebGL 2, o jogo passa a uma versão sem a cidade em 
 ## Para o professor
 
 - **Treino livre** não pede nome nem dá nota. **Avaliação** pede nome ou número, dá nota em 20 e cria um relatório em PDF.
+- **Endereço direto da avaliação:** acrescenta `#avaliacao` ao endereço do jogo (`index.html#avaliacao`). Abre sem a opção de treino.
 - Cada missão tem duas tentativas, com versões diferentes: 1 ponto à primeira, 0,25 à segunda, 0 se falhar as duas. Cada zona vale 5 pontos.
+- Entre Massarelos, Alfândega e Infante, a mudança de zona faz-se a bordo do elétrico (cerca de 25 segundos). O botão **Chegar já** salta a viagem. O modo calmo dispensa-a.
 - A nota fecha com a 20.ª resposta. Recuperar painéis depois acende a festa, mas não altera a nota.
 - O progresso fica só no navegador daquele computador. Para trocar de aluno a meio de uma avaliação, vai ao Menu e escreve APAGAR.
 - O jogo não tem servidor. As respostas e a nota podem ser vistas ou alteradas por quem abrir as ferramentas do navegador. Confirma a autoria com observação direta ou uma breve defesa oral.
