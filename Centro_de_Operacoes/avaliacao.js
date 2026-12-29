@@ -10,7 +10,7 @@ const data = t => t ? new Date(t).toLocaleString('pt-PT', { day: '2-digit', mont
 let S, avisar;
 
 /* ---------- Pontuação ---------- */
-const novo = () => ({ feitas: {}, codigo: {}, r: {}, t0: null, fim: null, atual: 'html-1' });
+const novo = () => ({ feitas: {}, codigo: {}, versao: {}, ok: {}, r: {}, t0: null, fim: null, atual: 'html-1' });
 const ligar = (estado, mudou) => { S = estado; avisar = mudou; if (!S.r) Object.assign(S, novo(), { nome: '', turma: '', n: 1, antes: [] }); };
 const reg = m => S.r[m.id] || { n: 0, e: null, falhas: [] };
 const respondida = m => reg(m).e != null;
@@ -21,17 +21,20 @@ const conta = e => MISSOES.filter(m => reg(m).e === e).length;
 const respondidas = () => MISSOES.filter(respondida).length;
 // Regista uma entrega. Devolve o estado da missão depois dela.
 function entregar(m, certa, codigo, falhas) {
-  const r = S.r[m.id] = { ...reg(m) }; r.codigo = codigo; r.falhas = certa ? [] : falhas;
+  const r = S.r[m.id] = { ...reg(m) }; r.codigo = codigo; r.falhas = certa ? [] : falhas; r.tent = [...(r.tent || []), { v: m.v, codigo, falhas: r.falhas }];
   if (certa) { r.e = r.n + 1; S.feitas[m.id] = PONTOS[r.e]; } else if (++r.n >= 2) r.e = 0;
   if (respondidas() === MISSOES.length) S.fim = Date.now();
   return r;
 }
+// Depois de falhar a primeira tentativa, a missão volta a abrir com outra versão. É falso quando essa versão já está aberta.
+const porTrocar = m => { const r = reg(m), t = r.tent || []; return !fechada(m) && r.n === 1 && t.length > 0 && t[t.length - 1].v === m.v; };
 // Uma só pista por missão, a mais geral, e só depois de falhar a primeira tentativa. Os exames não têm.
-const viuPista = m => !!reg(m).pista, temPista = m => !fechada(m) && reg(m).n === 1 && !viuPista(m) && m.pistas.length > 0, darPista = m => { if (temPista(m)) S.r[m.id].pista = true; };
+const viuPista = m => !!reg(m).pista, temPista = m => !fechada(m) && !porTrocar(m) && reg(m).n === 1 && !viuPista(m) && m.pistas.length > 0, darPista = m => { if (temPista(m)) S.r[m.id].pista = true; };
 const situacao = m => {
   const r = reg(m);
   if (r.e != null) return r.e ? `Missão fechada. Certa ${r.e === 1 ? 'à primeira' : 'à segunda'}: ${nPts(PONTOS[r.e])}.` : 'Missão fechada. Falhou as duas tentativas: 0 pontos.';
   if (S.fim) return 'A avaliação terminou sem resposta nesta missão: 0 pontos.';
+  if (porTrocar(m)) return 'Falhaste a primeira tentativa. A segunda é com outra versão desta missão e vale 0,25 pontos.';
   return r.n ? 'Tentativa 2 de 2. Se acertares agora, vale 0,25 pontos.' : 'Tentativa 1 de 2. Se acertares agora, vale 1 ponto.';
 };
 const etiqueta = m => { const r = reg(m); return r.e != null ? nPts(PONTOS[r.e]) : S.fim ? '0 pontos' : r.n ? '2.ª tentativa' : 'Por responder'; };
@@ -103,14 +106,18 @@ async function pdf() {
   if (com.length) {
     titulo('Código entregue', 30);
     for (const m of com) {
-      const r = reg(m); letra(10, 'bold'); const cod = latim(r.codigo).replace(/\s+$/, '') || '(ficheiro vazio)'; p.setFont('courier', 'normal'); p.setFontSize(8.5); const l = cod.split('\n').flatMap(x => p.splitTextToSize(x || ' ', L - 6));
-      cabe(Math.min(14 + l.length * 3.8, 60)); letra(10, 'bold'); p.text(limpa(`${MISSOES.indexOf(m) + 1}. ${m.titulo} (${r.e != null ? NOMES[r.e].toLowerCase() : 'uma tentativa falhada'})`), E, y); y += 5;
-      if (r.falhas.length) { letra(9, 'normal', CINZA); const f = p.splitTextToSize(limpa('Testes por cumprir: ' + r.falhas.join('; ') + '.'), L); cabe(f.length * 4); p.text(f, E, y); y += f.length * 4 + .5; }
-      for (const x of l) { cabe(4); p.setFillColor(243, 245, 246); p.rect(E, y - 3, L, 3.9, 'F'); letra(8.5, 'normal', [25, 32, 38], 'courier'); p.text(x, E + 3, y); y += 3.8; } y += 4;
+      const r = reg(m), T = r.tent || [{ v: m.v, codigo: r.codigo, falhas: r.falhas }], ult = r.tent ? r.n + (r.e ? 1 : 0) : 0;
+      T.forEach((t, k) => {
+        const x0 = BANCO.flat().find(x => x.v === t.v) || m, certa = r.e > 0 && k === T.length - 1, vez = ult ? ult - T.length + k + 1 : 0;
+        const cod = latim(t.codigo).replace(/\s+$/, '') || '(ficheiro vazio)'; p.setFont('courier', 'normal'); p.setFontSize(8.5); const l = cod.split('\n').flatMap(x => p.splitTextToSize(x || ' ', L - 6));
+        cabe(Math.min(14 + l.length * 3.8, 60)); letra(10, 'bold'); const h = p.splitTextToSize(limpa(`${MISSOES.indexOf(m) + 1}. ${x0.titulo} (${vez ? `${vez}.ª tentativa, ${certa ? 'certa' : 'falhada'}` : r.e != null ? NOMES[r.e].toLowerCase() : 'uma tentativa falhada'})`), L); p.text(h, E, y); y += 5 * h.length;
+        if (t.falhas.length) { letra(9, 'normal', CINZA); const f = p.splitTextToSize(limpa('Testes por cumprir: ' + t.falhas.join('; ') + '.'), L); cabe(f.length * 4); p.text(f, E, y); y += f.length * 4 + .5; }
+        for (const x of l) { cabe(4); p.setFillColor(243, 245, 246); p.rect(E, y - 3, L, 3.9, 'F'); letra(8.5, 'normal', [25, 32, 38], 'courier'); p.text(x, E + 3, y); y += 3.8; } y += 4;
+      });
     }
   }
   if (S.antes.length) { titulo('Avaliações anteriores neste navegador'); S.antes.forEach(t => { letra(10); const l = p.splitTextToSize(limpa(t), L); cabe(l.length * 5); p.text(l, E, y); y += l.length * 5; }); }
-  titulo('Regras', 26); letra(10); p.text(p.splitTextToSize('Certa à primeira tentativa: 1 ponto. Certa à segunda: 0,25 pontos. Falhar as duas ou não responder: 0 pontos. Há uma só pista por missão, depois de falhar a primeira tentativa, e não há soluções. O manual pode ser consultado, mas os exames não têm pista nem manual.', L), E, y);
+  titulo('Regras', 26); letra(10); p.text(p.splitTextToSize('Certa à primeira tentativa: 1 ponto. Certa à segunda: 0,25 pontos. Falhar as duas ou não responder: 0 pontos. Há uma só pista por missão, depois de falhar a primeira tentativa, e não há soluções. As missões são sorteadas entre três versões e a segunda tentativa é com uma versão diferente. O manual pode ser consultado, mas os exames não têm pista nem manual.', L), E, y);
   const N = p.getNumberOfPages(); for (let i = 1; i <= N; i++) { p.setPage(i); letra(8.5, 'normal', CINZA); p.text(limpa(S.nome + (S.turma ? ', ' + S.turma : '')), E, 290); p.text(`Página ${i} de ${N}`, 210 - E, 290, { align: 'right' }); }
   const quem = limpa(S.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).toLowerCase() || 'aluno';
   return { nome: `centro-de-operacoes-${quem}.pdf`, blob: p.output('blob') };
@@ -123,5 +130,5 @@ async function guardarFicheiro(f) {
   }
   const a = document.createElement('a'), u = URL.createObjectURL(f.blob); a.href = u; a.download = f.nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); return 'guardado';
 }
-return { ligar, montar, entregar, fechada, respondida, situacao, temPista, viuPista, darPista, etiqueta, nota, num, nPts, pontos, respondidas, relatorio };
+return { ligar, montar, entregar, fechada, porTrocar, respondida, situacao, temPista, viuPista, darPista, etiqueta, nota, num, nPts, pontos, respondidas, relatorio };
 })();

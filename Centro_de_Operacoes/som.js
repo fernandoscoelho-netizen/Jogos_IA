@@ -1,5 +1,5 @@
 'use strict';
-// Som: vozes de rádio gravadas (vozes.mp3) e efeitos gerados no momento.
+// Som: vozes de rádio gravadas (vozes.mp3 e vozes2.mp3) e efeitos gerados no momento.
 const Som = (() => {
 let C, geral, efe, voz, ana, ligado = true, motor, amb, fila = [], atual = null, aoFalar = null, vez = 0;
 const cache = {}, dados = new Uint8Array(64);
@@ -17,9 +17,12 @@ function abrir() {
 const ir = (p, v, t = .25) => C && p.setTargetAtTime(v, C.currentTime, t);
 function bip(f, dur, vol = .08, quando = 0, tipo = 'sine', f2) { if (!C) return; const o = C.createOscillator(), g = C.createGain(), t = C.currentTime + quando; o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.setValueAtTime(vol, t + Math.max(.012, dur - .04)); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g).connect(efe); o.start(t); o.stop(t + dur + .05); }
 function sopro(f, dur, vol) { if (!C) return; const s = C.createBufferSource(), b = C.createBiquadFilter(), g = C.createGain(), t = C.currentTime; s.buffer = ruido(1); s.loop = true; b.type = 'bandpass'; b.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b).connect(g).connect(efe); s.start(); s.stop(t + dur); }
-let pacote = null;
-const inteiro = () => pacote || (pacote = fetch('vozes.mp3').then(r => { if (!r.ok) throw new Error('vozes.mp3'); return r.arrayBuffer(); }).catch(e => { pacote = null; throw e; }));
-const buscar = id => cache[id] || (cache[id] = inteiro().then(b => new Promise((ok, ko) => C.decodeAudioData(b.slice(CORTES[id][0], CORTES[id][0] + CORTES[id][1]), ok, ko))).catch(e => { delete cache[id]; throw e; }));
+// As frases estão em dois ficheiros: vozes.mp3 e, para as versões novas das missões, vozes2.mp3. O segundo só é pedido quando faz falta.
+// As posições contam-se a partir do fim, porque o ficheiro pode ter no início uma etiqueta com a origem do som.
+const fimDe = c => Math.max(...Object.values(c).map(([i, n]) => i + n));
+const pacotes = {};
+const inteiro = f => pacotes[f] || (pacotes[f] = fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).catch(e => { delete pacotes[f]; throw e; }));
+const buscar = id => cache[id] || (cache[id] = inteiro(CORTES[id] ? 'vozes.mp3' : 'vozes2.mp3').then(b => new Promise((ok, ko) => { const c = CORTES[id] ? CORTES : CORTES2, [i, n] = c[id], z = b.byteLength - fimDe(c) + i; C.decodeAudioData(b.slice(z, z + n), ok, ko); })).catch(e => { delete cache[id]; throw e; }));
 async function seguinte() {
   if (atual || !fila.length) return; const id = atual = fila.shift(), v = vez, bips = !/^n\d/.test(id); let dur = FALAS[id].length * .068 + .6, fonte;
   const fim = () => { if (atual === id && v === vez) { atual = null; if (bips && fonte) bip(2475, .16, .035); ir(efe ? efe.gain : 0, 1); aoFalar && aoFalar(null); setTimeout(seguinte, 180); } };
@@ -34,6 +37,7 @@ return {
   calar() { vez++; fila = []; atual = null; try { Som._f && Som._f.stop(); } catch {} Som._f = null; if (C) ir(efe.gain, 1); aoFalar && aoFalar(null); },
   ouvir(f) { aoFalar = f; },
   adiantar(ids) { if (C) ids.forEach(i => buscar(i).catch(() => {})); },
+  duracao: id => buscar(id).then(b => b.duration),
   ondas() { if (!ana || !Som._f) return null; ana.getByteFrequencyData(dados); return dados; },
   motor(n) { if (!C) return; ir(motor.grave.g, n * 1.5); ir(motor.medio.g, n * .55); ir(motor.crepitar.g, n * n * 1.3 * (.7 + Math.random() * .6), .05); },
   ambiente(v) { if (!C) return; ir(amb[0].g, v ? .16 : 0, .8); ir(amb[1].g, v ? .03 : 0, .8); },

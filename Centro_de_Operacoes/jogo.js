@@ -10,7 +10,7 @@ const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // index.html#avaliacao abre a versão de avaliação, com progresso próprio. As regras estão em avaliacao.js.
 const AVAL = location.hash === '#avaliacao', TREINO = 'centro-operacoes-v1', CHAVE = AVAL ? 'centro-operacoes-avaliacao-v1' : TREINO;
 let temCinema = false, carga = null;
-let S = { feitas: {}, codigo: {}, pistas: {}, tentou: {}, briefings: {}, atual: 'html-1', abertura: false };
+let S = { feitas: {}, codigo: {}, pistas: {}, tentou: {}, briefings: {}, versao: {}, vistas: {}, atual: 'html-1', abertura: false };
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch {} };
 const carregar = extra => {
   let g = null;
@@ -19,8 +19,11 @@ const carregar = extra => {
   if (g && typeof g === 'object') S = { ...S, ...g };
   if (!MISSOES.some(m => m.id === S.atual)) S.atual = 'html-1';
   if (AVAL) Avaliacao.ligar(S, avaliacaoMudou);
+  // ok: versões já resolvidas. Nos jogos antigos só havia uma versão de cada missão.
+  if (!S.ok) S.ok = Object.fromEntries(Object.keys(S.feitas).map(k => [k, true]));
+  Sorteio.montar(S);
 };
-const premio = m => m.nivel === 'Exame' ? 200 : [100, 85, 70, 55, 20][Math.min(4, S.pistas[m.id] || 0)];
+const premio = m => m.nivel === 'Exame' ? 200 : [100, 85, 70, 55, 20][Math.min(4, S.pistas[m.v] || 0)];
 const total = () => Object.values(S.feitas).reduce((a, b) => a + b, 0);
 
 /* ---------- Moldura isolada onde o código do jogador corre ---------- */
@@ -29,9 +32,11 @@ h1{font-size:26px;line-height:1.2;margin:0 0 12px;font-weight:600}p{margin:0 0 1
 img{display:block;width:min(100%,380px);min-height:40px}table{border-collapse:collapse;margin:0 0 12px}th,td{border:1px solid #3c4548;padding:7px 14px;text-align:left}th{background:#20272a}
 form{margin:14px 0}label{display:block;margin-bottom:4px}input{font:inherit;padding:7px 10px;background:#0a0c0d;color:#e6e8e5;border:1px solid #5b676b;margin:0 8px 8px 0}button{font:inherit;padding:7px 16px;background:#d9dcd9;color:#0a0c0d;border:0;cursor:pointer}
 header,footer{padding-block:6px}header{border-bottom:1px solid #3c4548;margin-bottom:12px}footer{border-top:1px solid #3c4548;margin-top:12px;color:#aab2b0}
-.sensor,.valvula,.modulo{background:#26343d}.estado,.relogio{background:#26343d;font-size:14px}.cabecalho,.topo{margin-bottom:14px}.cabecalho h1,.topo h1{margin:0}
+.sensor,.valvula,.modulo,.bomba,.comando,.fusivel,.medida,.zona,.comporta{background:#26343d}.estado,.relogio,.hora{background:#26343d;font-size:14px}.cabecalho,.topo,.barra,div.alerta{margin-bottom:14px}.cabecalho h1,.topo h1,.barra h1,.alerta h1{margin:0}
 .valor{font-size:22px}.alarme{color:#ff6a45;font-weight:600}.ligada{color:#a8e6b8}`;
 const TERRA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 200"><defs><radialGradient id="a" cx=".5" cy="1.9" r="1.7"><stop offset=".78" stop-color="#1c4a6e"/><stop offset=".9" stop-color="#5d9cc6"/><stop offset=".915" stop-color="#dff1fb"/><stop offset=".94" stop-color="#2b5f8a" stop-opacity=".5"/><stop offset="1" stop-color="#05080b"/></radialGradient><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="5" seed="4"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.2"/></filter><clipPath id="c"><ellipse cx="190" cy="360" rx="420" ry="270"/></clipPath></defs><rect width="380" height="200" fill="#05080b"/><rect width="380" height="200" fill="url(#a)"/><rect width="380" height="200" filter="url(#f)" clip-path="url(#c)" opacity=".75"/></svg>');
+const bola = (cor, sombra, manchas, semente) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 200"><defs><radialGradient id="a" cx=".36" cy=".34" r=".72"><stop offset="0" stop-color="${cor}"/><stop offset=".6" stop-color="${sombra}"/><stop offset="1" stop-color="#07080a"/></radialGradient><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="5" seed="${semente}"/><feColorMatrix values="${manchas} 2.8 0 0 0 -1.25"/></filter><clipPath id="c"><circle cx="190" cy="100" r="84"/></clipPath><radialGradient id="s" cx=".36" cy=".34" r=".75"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".9"/></radialGradient></defs><rect width="380" height="200" fill="#05080b"/><circle cx="190" cy="100" r="84" fill="url(#a)"/><rect width="380" height="200" filter="url(#f)" clip-path="url(#c)" opacity=".6"/><circle cx="190" cy="100" r="84.5" fill="url(#s)"/></svg>`);
+const FOTOS = { 'terra.jpg': TERRA, 'lua.jpg': bola('#e4e2dc', '#a19f99', '0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .31', 7), 'marte.jpg': bola('#e0935f', '#a9532c', '0 0 0 0 .33 0 0 0 0 .14 0 0 0 0 .08', 12) };
 
 // Esta função é copiada para dentro da moldura. Não usa nada do exterior.
 function moldura(d, testes) {
@@ -51,7 +56,7 @@ function moldura(d, testes) {
   document.addEventListener('submit', e => e.preventDefault());
   const t = document.createElement('template');
   t.innerHTML = d.html;
-  t.content.querySelectorAll('img').forEach(i => { i.dataset.original = (i.getAttribute('src') || '').trim(); i.src = i.dataset.original === 'terra.jpg' ? d.terra : 'data:,'; });
+  t.content.querySelectorAll('img').forEach(i => { i.dataset.original = (i.getAttribute('src') || '').trim(); i.src = d.fotos[i.dataset.original] || 'data:,'; });
   document.body.append(t.content);
   const juntar = (tipo, texto) => { const e = document.createElement(tipo); e.textContent = texto; document.head.append(e); };
   if (d.css) juntar('style', d.css);
@@ -93,7 +98,7 @@ function travar(src) {
 }
 
 function documento(m, codigo, chave) {
-  const d = { codigo, terra: TERRA, chave, html: m.lang === 'html' ? codigo : m.html, css: m.lang === 'css' ? codigo : '', js: m.lang === 'js' ? travar(codigo) : '', antes: m.antes, depois: m.depois };
+  const d = { codigo, fotos: m.id === 'html-4' ? FOTOS : {}, chave, html: m.lang === 'html' ? codigo : m.html, css: m.lang === 'css' ? codigo : '', js: m.lang === 'js' ? travar(codigo) : '', antes: m.antes, depois: m.depois };
   const testes = chave ? m.testes.map(t => t[1].toString()).join(',\n') : '';
   return `<!DOCTYPE html><html lang="pt-PT"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"><style>${BASE}</style><body><script>(${moldura})(${JSON.stringify(d).replace(/</g, '\\u003c')},[${testes}])<\/script></body></html>`;
 }
@@ -182,9 +187,9 @@ function pintar() {
   el('numeros').textContent = s.split('\n').map((_, i) => i + 1).join('\n');
 }
 function mostrarPainel() { el('painel').srcdoc = documento(M, objetivo ? M.sol : codigoAtual(), ''); }
-const codigoAtual = () => S.codigo[M.id] ?? M.inicio;
+const codigoAtual = () => S.codigo[M.v] ?? M.inicio;
 area.addEventListener('input', () => {
-  S.codigo[M.id] = area.value; pintar(); guardar();
+  S.codigo[M.v] = area.value; pintar(); guardar();
   if (M.lang !== 'js') { clearTimeout(adiar); adiar = setTimeout(() => { trocar(false); }, 300); }
 });
 let sairComTab = false;
@@ -198,7 +203,7 @@ area.addEventListener('keydown', e => {
   if (e.key !== 'Shift') sairComTab = false;
 });
 function abrirAba(n) {
-  aba = n; area.readOnly = n === 2 || (AVAL && Avaliacao.fechada(M)); area.value = n === 2 ? M.html : codigoAtual();
+  aba = n; area.readOnly = n === 2 || (AVAL && (Avaliacao.fechada(M) || Avaliacao.porTrocar(M))); area.value = n === 2 ? M.html : codigoAtual();
   el('aba1').setAttribute('aria-selected', n === 1); el('aba2').setAttribute('aria-selected', n === 2); pintar();
 }
 el('aba1').onclick = () => abrirAba(1); el('aba2').onclick = () => abrirAba(2);
@@ -246,21 +251,23 @@ function listarTestes(res) {
   el('testes').innerHTML = nomes.map((n, i) => { const r = res && res[i]; return `<li style="--i:${i}" class="${r === true ? 'ok' : r ? 'mau' : ''}">${esc(n)}<span>${r === true ? 'Passou' : r ? 'Falhou' : 'Por executar'}</span>${r && r !== true ? `<p>${esc(r)}</p>` : ''}</li>`; }).join('');
 }
 function verPistas() {
-  const n = S.pistas[M.id] || 0, ex = M.nivel === 'Exame', b = el('pedirPista');
-  if (AVAL) { const f = Avaliacao.fechada(M); b.hidden = !Avaliacao.temPista(M); b.disabled = false; b.textContent = 'Ver pista'; el('experimentar').hidden = f || M.lang !== 'js'; el('repor').hidden = f; el('pista').innerHTML = `<p>${Avaliacao.situacao(M)}</p>` + (Avaliacao.viuPista(M) ? `<p>Pista: ${esc(M.pistas[0])}</p>` : ''); return; }
+  const n = S.pistas[M.v] || 0, livre = !!S.feitas[M.id], ex = M.nivel === 'Exame', b = el('pedirPista');
+  if (AVAL) { const f = Avaliacao.fechada(M) || Avaliacao.porTrocar(M); b.hidden = !Avaliacao.temPista(M); b.disabled = false; b.textContent = 'Ver pista'; el('experimentar').hidden = f || M.lang !== 'js'; el('repor').hidden = f; el('pista').innerHTML = `<p>${Avaliacao.situacao(M)}</p>` + (Avaliacao.viuPista(M) ? `<p>Pista: ${esc(M.pistas[0])}</p>` : ''); return; }
   const max = M.pistas.length, sol = n >= max;
-  b.hidden = ex || n > max || !!S.feitas[M.id];
-  b.disabled = sol && !S.tentou[M.id]; // a solução só depois de uma tentativa
-  b.textContent = !sol ? `Pedir pista ${n + 1} de ${max} (−15)` : S.tentou[M.id] ? 'Ver solução (−35)' : 'Solução só depois de tentares';
+  b.hidden = ex || n > max || !!S.ok[M.v]; el('outraVersao').hidden = !livre;
+  b.disabled = sol && !S.tentou[M.v]; // a solução só depois de uma tentativa
+  b.textContent = !sol ? `Pedir pista ${n + 1} de ${max}${livre ? '' : ' (−15)'}` : S.tentou[M.v] ? `Ver solução${livre ? '' : ' (−35)'}` : 'Solução só depois de tentares';
   el('pista').innerHTML = ex ? '<p>Exame sem pistas nem manual. Podes voltar às missões anteriores para rever a matéria.</p>' : M.pistas.slice(0, n).map(p => `<p>${esc(p)}</p>`).join('') + (n > max ? `<pre class="exemplo">${esc(M.sol)}</pre>` : '');
 }
-el('pedirPista').onclick = () => { if (AVAL) { Avaliacao.darPista(M); guardar(); return verPistas(); } S.pistas[M.id] = Math.min(M.pistas.length + 1, (S.pistas[M.id] || 0) + 1); guardar(); verPistas(); };
+el('pedirPista').onclick = () => { if (AVAL) { Avaliacao.darPista(M); guardar(); return verPistas(); } S.pistas[M.v] = Math.min(M.pistas.length + 1, (S.pistas[M.v] || 0) + 1); guardar(); verPistas(); };
+el('outraVersao').onclick = () => { abrir(Sorteio.trocar(S, M)); scrollTo(0, 0); };
 const seguinte = () => { const i = MISSOES.indexOf(M); return MISSOES.slice(i + 1).concat(MISSOES.slice(0, i)).find(m => AVAL ? !Avaliacao.fechada(m) : !S.feitas[m.id]); };
-function botao(prox) { const b = el('correr'); b.dataset.prox = prox ? '1' : ''; b.textContent = prox ? (seguinte() ? 'Próxima missão' : AVAL ? 'Ver relatório' : 'Ver todas as missões') : AVAL ? 'Entregar resposta' : 'Executar testes'; }
+function botao(prox) { const b = el('correr'); b.dataset.prox = prox ? '1' : ''; b.textContent = prox ? (AVAL && Avaliacao.porTrocar(M) ? 'Passar à segunda tentativa' : seguinte() ? 'Próxima missão' : AVAL ? 'Ver relatório' : 'Ver todas as missões') : AVAL ? 'Entregar resposta' : 'Executar testes'; }
 
+const confirma = m => FALAS['f-' + m.v] ? 'f-' + m.v : 'f-' + m.id;
 let aCorrer = false;
 async function correr() {
-  if (aCorrer || (AVAL && Avaliacao.fechada(M))) return;
+  if (aCorrer || (AVAL && (Avaliacao.fechada(M) || Avaliacao.porTrocar(M)))) return;
   if (AVAL && codigoAtual().trim() === M.inicio.trim()) { registar('Editor: ainda não alteraste o código. A tentativa não foi gasta.', 'mau'); return; }
   aCorrer = true; el('correr').disabled = true;
   if (aba === 2) abrirAba(1);
@@ -280,26 +287,27 @@ async function correr() {
   if (diag) registar('Editor: ' + diag, 'mau');
   if (AVAL) {
     const certa = res.every(x => x === true), nomes = [...document.querySelectorAll('#testes li')].map(x => x.firstChild.textContent), e = Avaliacao.entregar(m, certa, cod, nomes.filter((_, i) => res[i] !== true));
-    guardar(); estacao(); verPistas(); abrirAba(1); botao(e.e != null); Som.efeito(certa ? 'certo' : 'errado');
-    if (certa) { registar(`Telemetria: ${m.feito} ${Avaliacao.situacao(m)}`, 'ok'); Som.efeito('servo'); Som.falar('f-' + m.id); }
+    guardar(); estacao(); verPistas(); abrirAba(1); botao(e.e != null || Avaliacao.porTrocar(m)); Som.efeito(certa ? 'certo' : 'errado');
+    if (certa) { registar(`Telemetria: ${m.feito} ${Avaliacao.situacao(m)}`, 'ok'); Som.efeito('servo'); Som.falar(confirma(m)); }
     else registar(`Testes: ${res.filter(x => x !== true).length} de ${res.length} por cumprir. ${Avaliacao.situacao(m)}`, 'mau');
     if (S.fim) setTimeout(Avaliacao.relatorio, 1200);
   } else if (res.every(x => x === true)) {
     const nova = !S.feitas[m.id];
-    if (nova) S.feitas[m.id] = premio(m);
+    S.ok[m.v] = true; if (nova) S.feitas[m.id] = premio(m);
     guardar(); estacao(); verPistas(); botao(true);
     registar('Telemetria: ' + m.feito + (nova ? ` Reputação +${S.feitas[m.id]}.` : ''), 'ok');
-    Som.efeito('certo'); Som.efeito('servo'); Som.falar(...['f-' + m.id].concat(nova && !seguinte() ? ['fim'] : []));
+    Som.efeito('certo'); Som.efeito('servo'); Som.falar(...[confirma(m)].concat(nova && !seguinte() ? ['fim'] : []));
     if (nova && !seguinte()) registar('Operações: a estação está toda nominal. Excelente turno.', 'ok');
-  } else { S.tentou[m.id] = true; guardar(); verPistas(); const n = res.filter(x => x !== true).length; registar(`Testes: ${n} de ${res.length} ${n === 1 ? 'falhou' : 'falharam'}. Podes tentar as vezes que quiseres.`); Som.efeito('errado'); if (Math.random() < .34) Som.falar('falha'); const b = el('testes').parentElement; b.classList.remove('abalo'); b.offsetWidth; b.classList.add('abalo'); }
+  } else { S.tentou[m.v] = true; guardar(); verPistas(); const n = res.filter(x => x !== true).length; registar(`Testes: ${n} de ${res.length} ${n === 1 ? 'falhou' : 'falharam'}. Podes tentar as vezes que quiseres.`); Som.efeito('errado'); if (Math.random() < .34) Som.falar('falha'); const b = el('testes').parentElement; b.classList.remove('abalo'); b.offsetWidth; b.classList.add('abalo'); }
   const pn = el('painel'); pn.classList.remove('varrer'); pn.offsetWidth; pn.classList.add('varrer');
 }
-el('correr').onclick = () => { if (el('correr').dataset.prox) { const p = seguinte(); p ? entrar(p) : AVAL ? Avaliacao.relatorio() : abrirMapa(); } else correr(); };
+el('correr').onclick = () => { if (el('correr').dataset.prox) { if (AVAL && Avaliacao.porTrocar(M)) { abrir(M); scrollTo(0, 0); return; } const p = seguinte(); p ? entrar(p) : AVAL ? Avaliacao.relatorio() : abrirMapa(); } else correr(); };
 area.addEventListener('input', () => botao(false));
-el('repor').onclick = () => { S.codigo[M.id] = M.inicio; guardar(); abrirAba(1); botao(false); listarTestes(); trocar(false); };
+el('repor').onclick = () => { S.codigo[M.v] = M.inicio; guardar(); abrirAba(1); botao(false); listarTestes(); trocar(false); };
 
 function abrir(m) {
-  M = m; S.atual = m.id; guardar();
+  if (AVAL && Avaliacao.porTrocar(m)) m = Sorteio.trocar(S, m); // a segunda tentativa é com outra versão
+  M = m; S.atual = m.id; Sorteio.vista(S, m); guardar();
   const grupo = MISSOES.filter(x => x.lang === m.lang);
   el('titulo').textContent = m.titulo;
   el('sub').textContent = `${LINGUAS[m.lang]}, missão ${grupo.indexOf(m) + 1} de ${grupo.length}. ${{ Completar: 'Completa o código', Corrigir: 'Corrige o erro', Escrever: 'Escreve de raiz', Exame: 'Exame do módulo' }[m.nivel]}`;
@@ -308,10 +316,10 @@ function abrir(m) {
   if (el('manual').dataset.l !== m.lang) { const x = MANUAL[m.lang]; el('manual').dataset.l = m.lang; el('ensino').open = false; el('nomeManual').textContent = `Manual de ${LINGUAS[m.lang]}`; el('manual').innerHTML = `<p>${esc(x.intro)}</p>` + x.partes.map(([t, l]) => `<h3>${t}</h3><dl>${l.map(([c, d]) => `<dt>${esc(c)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`).join(''); }
   el('aba1').textContent = m.ficheiro; el('aba2').hidden = m.lang === 'html';
   el('registo').innerHTML = '';
-  registar(S.feitas[m.id] ? `Telemetria: sistema nominal.${AVAL ? '' : ' Podes repetir a missão para treinar.'}` : `Telemetria: avaria em ${NOMES[m.parte]}.`, S.feitas[m.id] ? 'ok' : 'mau');
+  registar(S.feitas[m.id] ? `Telemetria: sistema nominal.${AVAL ? '' : S.ok[m.v] ? ' Podes treinar outra versão desta missão.' : ' Esta versão é só para treinar: não muda a reputação.'}` : `Telemetria: avaria em ${NOMES[m.parte]}.`, S.feitas[m.id] ? 'ok' : 'mau');
   if (m.nivel === 'Exame' && !AVAL) registar('Operações: esta é contigo. Junta o que aprendeste neste módulo.');
   abrirAba(1); listarTestes(); verPistas(); botao(AVAL && Avaliacao.fechada(m)); trocar(false); estacao();
-  if (cena.hidden) { if (S.feitas[m.id]) Som.calar(); else { Som.efeito('alarme'); Som.falar('p-' + m.id); } }
+  if (cena.hidden) { if (S.feitas[m.id]) Som.calar(); else { Som.efeito('alarme'); Som.falar('p-' + m.v); } }
   if (!AVAL && location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
 }
 // Abre a missão, com o briefing da linguagem antes se ainda não foi visto.
@@ -327,8 +335,8 @@ function abrirMapa() {
 el('abrirMapa').onclick = abrirMapa; el('fecharMapa').onclick = () => mapa.close();
 el('lista').onclick = e => { const b = e.target.closest('button'); if (!b) return; mapa.close(); if (b.dataset.b) briefing(b.dataset.b); else entrar(MISSOES.find(m => m.id === b.dataset.m)); };
 let certo = false;
-function apagarCerto(v) { certo = v; el('apagar').textContent = v ? 'Carrega outra vez para apagar tudo' : 'Apagar o progresso'; }
-el('apagar').onclick = () => { if (!certo) return apagarCerto(true); S = { ...S, feitas: {}, codigo: {}, pistas: {}, tentou: {}, briefings: {} }; guardar(); mapa.close(); abrir(MISSOES[0]); };
+function apagarCerto(v) { certo = v; el('apagar').textContent = v ? 'Carrega outra vez: o progresso atual apaga-se' : 'Novo turno, com outras missões'; }
+el('apagar').onclick = () => { if (!certo) return apagarCerto(true); S = { ...S, feitas: {}, codigo: {}, pistas: {}, tentou: {}, ok: {}, versao: {} }; Sorteio.montar(S); guardar(); mapa.close(); abrir(MISSOES[0]); };
 el('reverVoo').onclick = () => { mapa.close(); voar(false); };
 
 /* ---------- Abertura e lançamento ---------- */
@@ -381,7 +389,7 @@ const COD_HTML = ['<h1>Cabina</h1>', '<p>21 °C a bordo</p>', '<button>Verificar
 const BRIEF = {
   html: { titulo: 'Briefing de HTML: a estrutura', p1: 'Tudo o que vês num ecrã da estação começa em HTML. É a linguagem que diz o que existe na página: um título, um parágrafo, uma lista, um formulário.', p2: 'Os módulos da estação perderam as suas páginas. Vais escrever e corrigir a estrutura de oito, até ao exame no módulo de culturas.', codigo: COD_HTML,
     passos: [[0, 'Cada etiqueta diz o que é o conteúdo. O h1 é o título principal.'], [1, 'O p é um parágrafo de texto normal.'], [2, 'O button é um botão. Já aparece, mas ainda não faz nada: isso é trabalho para o JavaScript.']] },
-  css: { titulo: 'Briefing de CSS: o aspeto', p1: 'O HTML disse o que existe. O CSS decide como se vê: cores, tamanhos, espaços e a posição de cada coisa no ecrã.', p2: 'Sem estilos, os painéis de energia e de temperatura são ilegíveis. Vais repor quatro asas solares e quatro radiadores, até à emergência térmica.', codigo: ['h1 { text-align: center; }', 'p { font-size: 26px; }', '.painel { border: 2px solid teal; }', 'button { border-radius: 20px; }'],
+  css: { titulo: 'Briefing de CSS: o aspeto', p1: 'O HTML disse o que existe. O CSS decide como se vê: cores, tamanhos, espaços e a posição de cada coisa no ecrã.', p2: 'Sem estilos, os painéis de energia e de temperatura são ilegíveis. Vais repor quatro asas solares e quatro radiadores, até à emergência final.', codigo: ['h1 { text-align: center; }', 'p { font-size: 26px; }', '.painel { border: 2px solid teal; }', 'button { border-radius: 20px; }'],
     passos: [[0, 'Uma regra escolhe um elemento e muda-lhe uma propriedade. Aqui, o título passa para o centro.'], [1, 'O tamanho do texto ajuda a ver primeiro o que importa.'], [2, 'O ponto antes do nome quer dizer que a regra é para uma classe. O painel ganhou uma moldura.'], [3, 'O mesmo HTML ganhou outro aspeto, sem mudar uma palavra do conteúdo.']] },
   js: { titulo: 'Briefing de JavaScript: o comportamento', p1: 'O HTML dá a estrutura e o CSS dá o aspeto. O JavaScript faz a página reagir: responde a cliques, faz contas e toma decisões.', p2: 'Faltam os sistemas que se mexem: a logística, o braço robótico, a antena e o suporte de vida. São quatro missões e a última é a mais exigente do turno.', codigo: ['const graus = 34;', 'texto.textContent = graus + " °C";', 'if (graus > 30) {\n  painel.classList.add("quente");\n}'],
     passos: [[0, 'O programa guarda um valor e dá-lhe um nome.'], [1, 'Depois muda o texto que está no ecrã.'], [2, 'E decide: se a temperatura passar dos 30 graus, o painel fica marcado como quente.']] }
@@ -416,7 +424,7 @@ el('comecar').onclick = () => { clearTimeout(relogio); Som.calar(); S.briefings[
 /* ---------- Versão de avaliação ---------- */
 function prova() { vista('prova'); Som.calar(); el('nome').value = S.nome || ''; el('turma').value = S.turma || ''; cinema().then(() => { if (temCinema && !el('prova').hidden) Cinema.abertura(); }); }
 // Chamada quando a avaliação termina ou recomeça a partir do relatório
-function avaliacaoMudou(recomeca) { guardar(); if (recomeca) prova(); abrir(recomeca ? MISSOES[0] : M); }
+function avaliacaoMudou(recomeca) { if (recomeca) Sorteio.montar(S); guardar(); if (recomeca) prova(); abrir(recomeca ? MISSOES[0] : M); }
 el('dados').onsubmit = e => {
   e.preventDefault(); const nome = el('nome').value.trim(); el('nomeErro').hidden = !!nome; el('nome').setAttribute('aria-invalid', !nome); if (!nome) return el('nome').focus();
   S.nome = nome; S.turma = el('turma').value.trim(); S.t0 = S.t0 || Date.now(); guardar(); if (temCinema) Cinema.parar(); vista(null); abrir(M); scrollTo(0, 0);
