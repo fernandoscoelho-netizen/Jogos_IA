@@ -124,7 +124,7 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
 .pag{background:#fff;color:#1d2b33;border:1px solid var(--fio);border-radius:.6rem;overflow:hidden}.pag>small{display:block;background:#ece6d8;color:#4b545a;font-size:.82rem;font-weight:500;padding:.25rem .7rem}
 .cais{height:112px;padding:6px;background:url(tex/mar_cima.jpg) 0 0/300px}.cais i{display:grid;place-items:center;width:28px;background:var(--bote,#c9a57c) center/100% 100% no-repeat;font:700 13px/1 Recursive,sans-serif;color:#fff}.cais i::before{content:attr(data-n);background:#101c23d9;border-radius:9px;min-width:18px;padding:3px 0;text-align:center}.cais.col i{flex-shrink:0}.pag>.cais.col{height:196px}.vis .pag>.cais.col{height:152px}.cais i:nth-child(1){height:40px}.cais i:nth-child(2){height:53px;width:32px}.cais i:nth-child(3){height:46px;width:30px}
 .lote{height:112px;display:grid;place-items:center}.lote>div{display:flow-root;width:fit-content;outline:1px dashed #b06a1c;background:repeating-linear-gradient(45deg,#f6c08f 0 5px,#f9d3b0 5px 10px)}.lote b{display:block;background:#1b6b8c;color:#fff;border-color:#c2532f;line-height:1.35;font-weight:600}
-.modal{--bs-modal-border-radius:1.1rem;--bs-modal-header-border-color:var(--fio);--bs-modal-footer-border-color:var(--fio)}.modal-content{background:var(--vidro2)}.modal-backdrop{--bs-backdrop-opacity:.22}.modal-title{font-weight:900}.quem{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.quem label{display:flex;align-items:center;gap:.7rem;padding:.45rem .8rem .45rem .45rem;border:1.5px solid rgba(255,255,255,.26);border-radius:.8rem;background:rgba(255,255,255,.07);font-weight:600;cursor:pointer}.quem img{width:56px;height:56px;border-radius:.55rem;object-fit:cover}.quem label>span>small{display:block;font-weight:400;color:var(--tinta2);line-height:1.35}#quemModo label{height:100%;padding:.7rem .9rem;align-items:flex-start}.quem input:checked+label{border-color:var(--ceu);box-shadow:0 0 0 2px var(--ceu);background:rgba(120,200,232,.25)}.quem input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
+.modal{--bs-modal-border-radius:1.1rem;--bs-modal-header-border-color:var(--fio);--bs-modal-footer-border-color:var(--fio)}.modal-content{background:var(--vidro2)}.modal-backdrop{--bs-backdrop-opacity:.22}.modal-title{font-weight:900}.quem{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.quem label{display:flex;align-items:center;gap:.7rem;padding:.45rem .8rem .45rem .45rem;border:1.5px solid rgba(255,255,255,.26);border-radius:.8rem;background:rgba(255,255,255,.07);font-weight:600;cursor:pointer}.quem img{width:56px;height:56px;border-radius:.55rem;object-fit:cover}.quem label>span>small{display:block;font-weight:400;color:var(--tinta2);line-height:1.35}.quem input:checked+label{border-color:var(--ceu);box-shadow:0 0 0 2px var(--ceu);background:rgba(120,200,232,.25)}.quem input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
 .progress-stacked,.rel .progress{height:14px}.notaG{display:flex;align-items:baseline;gap:.7rem;margin-bottom:.6rem}.notaG strong{font-size:3.4rem;line-height:1;font-weight:900;color:var(--ceu);font-variant-numeric:tabular-nums}.notaG span{font-size:1.1rem;font-weight:600}
 </style>
 <section class="desafio" id="desafio" aria-label="Desafio" hidden>
@@ -136,7 +136,6 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
 
 <div class="modal fade" id="mIni" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="iT"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" id="dIni" style="--bs-modal-width:640px"><form class="modal-content" id="fIni" novalidate><div class="modal-body p-4">
   <h2 class="modal-title fs-2 mb-2" id="iT">A noite em que o farol se apagou</h2><p class="mb-3" id="iP">Um temporal desfez a ilha. Reconstrói-a com HTML, CSS, Flexbox e JavaScript.</p>
-  <fieldset class="mb-3" id="quemModo"><legend class="form-label fw-semibold fs-6">Versão</legend><div class="quem"><div><input class="visually-hidden" type="radio" name="modo" id="modoL" value="livre" checked><label for="modoL"><span>Livre<small>Para treinar, sem nota.</small></span></label></div><div><input class="visually-hidden" type="radio" name="modo" id="modoA" value="aval"><label for="modoA"><span>Avaliação<small>Nota até 20 e relatório em PDF.</small></span></label></div></div></fieldset>
   <ul class="ps-3 mb-3" id="regras" hidden><li>Tens duas tentativas por desafio. Acertar à primeira vale 1 ponto, à segunda vale 0,25 e falhar as duas vale 0.</li><li>Os desafios são sorteados. A segunda tentativa é com outra versão do mesmo desafio.</li><li>Só conta como tentativa quando carregas em <b>Verificar</b>. Se errares, o jogo explica porquê.</li><li>Podes responder por qualquer ordem, sair e continuar mais tarde neste navegador.</li><li>A nota fecha no 20.º desafio. Depois podes rever os falhados para acabar a ilha, sem alterar a nota.</li></ul>
   <div class="row gx-3"><div class="col-sm" id="cNome"><label class="form-label fw-semibold" for="nome">Nome ou número</label><input class="form-control form-control-lg" id="nome" autocomplete="off" maxlength="60" aria-describedby="nE nA"><div class="invalid-feedback" id="nE">Escreve o teu nome ou número para começares.</div></div><div class="col-sm-4 mt-3 mt-sm-0" id="cTurma" hidden><label class="form-label fw-semibold" for="turma">Turma (opcional)</label><input class="form-control form-control-lg" id="turma" autocomplete="off" maxlength="30"></div></div><div class="form-text mb-3" id="nA">Aparece só no relatório que entregas ao professor.</div>
   <fieldset class="mb-3"><legend class="form-label fw-semibold fs-6">A tua personagem</legend><div class="quem"><div><input class="visually-hidden" type="radio" name="fig" id="figM" value="m" checked><label for="figM"><img src="pessoas/retrato_m.jpg" alt="">Técnico</label></div><div><input class="visually-hidden" type="radio" name="fig" id="figF" value="f"><label for="figF"><img src="pessoas/retrato_f.jpg" alt="">Técnica</label></div></div></fieldset>
@@ -154,7 +153,7 @@ html,body{height:100%;overflow:hidden}body{background:#12303f;font-size:1rem;lin
   <p class="form-text mt-3 mb-0">As respostas ficam só neste navegador. Materiais livres: ambientCG e Poly Haven (CC0); EZ-Tree, three.js, Bootstrap e jsPDF (MIT).</p>
 </div></div></div></div>
 
-<div class="modal fade" id="mRec" tabindex="-1" aria-labelledby="cT"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-body p-4"><h2 class="modal-title fs-4 mb-2" id="cT">Começar um novo jogo?</h2><p>Saem 20 desafios novos e podes escolher a versão. O resultado deste jogo fica registado no relatório seguinte.</p><div class="d-grid gap-2"><button type="button" class="btn btn-primary" id="limpa" data-bs-dismiss="modal">Novo jogo</button><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button></div></div></div></div></div>
+<div class="modal fade" id="mRec" tabindex="-1" aria-labelledby="cT"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content"><div class="modal-body p-4"><h2 class="modal-title fs-4 mb-2" id="cT">Começar um novo jogo?</h2><p>Saem 20 desafios novos. O resultado deste jogo fica registado no relatório seguinte.</p><div class="d-grid gap-2"><button type="button" class="btn btn-primary" id="limpa" data-bs-dismiss="modal">Novo jogo</button><button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button></div></div></div></div></div>
 
 <script src="lib/bootstrap.bundle.min.js"></script>
 <script type="module">
@@ -404,8 +403,9 @@ const VERBO={op:'Escolher',vis:'Prever',ord:'Ordenar',err:'Caçar o erro',par:'L
  PEDE={op:'Escolhe uma resposta.',vis:'Escolhe o resultado que esperas.',ord:'Põe todas as linhas na construção.',err:'Escolhe a linha com o erro.',par:'Preenche todas as ligações.',afi:'Escolhe um valor para cada propriedade.',com:'Escreve o que falta.'};
 
 /* ---------- Estado ---------- */
-const CH='ilha-blocos-1';
-const novo=()=>({nome:'',turma:'',modo:'livre',nota:null,t0:0,ini:false,sem:Math.floor(Math.random()*1e6),at:0,r:{},vista:'jogo',img:'auto',vol:{amb:.8,mus:.55,efe:.8,voz:true},ouvi:[]});
+/* A avaliação só abre no endereço que acaba em #avaliacao. Cada versão tem a sua gravação, por isso nenhuma apaga nem substitui a outra */
+const MODO=location.hash==='#avaliacao'?'aval':'livre',CHS={livre:'ilha-blocos-1',aval:'ilha-blocos-avaliacao-1'},CH=CHS[MODO];
+const novo=()=>({nome:'',turma:'',modo:MODO,nota:null,t0:0,ini:false,sem:Math.floor(Math.random()*1e6),at:0,r:{},vista:'jogo',img:'auto',vol:{amb:.8,mus:.55,efe:.8,voz:true},ouvi:[]});
 let E=novo(),sel=null,fb=null,limpar=false,cena3d=null;
 const guardar=()=>{try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}};
 const R=i=>E.r[i]||(E.r[i]={n:0,e:null,rev:false,j:''});   // n falhas · e 1/2 tentativa certa, 0 a rever · rev revisto
@@ -440,7 +440,7 @@ function versao(i){const q=E.q[i],T=tema(q),n=R(i).n;if(!T.g)return T.v[q.o[n%q.
 function regista(i){const q=E.q[i],id=idT(q),x=q.o?q.o[R(i).n%q.o.length]:marca(versao(i)),v=E.vistas[id]??=[];if(!v.includes(x))v.push(x)}
 /* Novo jogo: guarda o resultado anterior e a memória do que já saiu */
 function novoJogo(){const a={...E},nota=notaDe(),feitos=Object.values(a.r).filter(r=>r.e!=null).length,antes=[...(a.antes||[])];if(feitos)antes.push([a.n||1,...[1,2,0].map(k=>Object.values(a.r).filter(r=>r.e===k).length),a.modo||'livre',nota]);
-  E={...novo(),nome:a.nome,turma:a.turma||'',modo:a.modo||'livre',img:a.img,vol:a.vol,opaco:a.opaco,fig:a.fig,usos:a.usos||{},vistas:a.vistas||{},antes:antes.slice(-20),n:(a.n||1)+(feitos?1:0)};sorteia(E);refaz()}
+  E={...novo(),nome:a.nome,turma:a.turma||'',modo:MODO,img:a.img,vol:a.vol,opaco:a.opaco,fig:a.fig,usos:a.usos||{},vistas:a.vistas||{},antes:antes.slice(-20),n:(a.n||1)+(feitos?1:0)};sorteia(E);refaz()}
 
 const modal=id=>bootstrap.Modal.getOrCreateInstance($(id)),corpoD=document.body,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let espera=false,tV=0,explora=false,perto=-1,cam='auto',S=null;
@@ -560,23 +560,19 @@ function outroJogo(entra){S?.final(false);sel=fb=null;explora=false;cena3d?.expl
   if(entra){E.t0=Date.now();E.ouvi=['z0','z1','z2','z3'];comeca()}else{cena3d?.abertura();entrada()}}
 $('#limpa').addEventListener('click',()=>outroJogo(false));$('#outro').addEventListener('click',()=>{modal('#mRel').hide();outroJogo(true)});
 $('#nome').addEventListener('input',e=>{E.nome=e.target.value;e.target.classList.remove('is-invalid')});
-/* Um endereço que acabe em #avaliacao ou #livre abre logo essa versão, sem escolha */
-const fixo=()=>({'#avaliacao':'aval','#livre':'livre'})[location.hash]||'';
-const modoIni=()=>fixo()||document.querySelector('[name=modo]:checked').value;
 /* Na avaliação, a janela de abertura mostra as regras e pede a turma. O primeiro botão é o que a tecla Enter usa */
-function mostraModo(){const a=modoIni()==='aval',b=$('#bIni'),c=$('#bIni2');$('#nome').classList.remove('is-invalid');
+function mostraModo(){const a=MODO==='aval',b=$('#bIni'),c=$('#bIni2');$('#nome').classList.remove('is-invalid');
   $('#iT').textContent=a?'Avaliação':'A noite em que o farol se apagou';
   $('#iP').textContent=a?'São 20 desafios de HTML, CSS, Flexbox e JavaScript, com nota em 20 e relatório em PDF no fim.':'Um temporal desfez a ilha. Reconstrói-a com HTML, CSS, Flexbox e JavaScript.';
-  $('#dIni').style.setProperty('--bs-modal-width',a?'800px':'640px');$('#regras').hidden=$('#cTurma').hidden=!a;$('#acc').hidden=a;$('#quemModo').hidden=!!fixo();
+  $('#dIni').style.setProperty('--bs-modal-width',a?'800px':'640px');$('#regras').hidden=$('#cTurma').hidden=!a;$('#acc').hidden=a;
   b.value=a?'ja':'';b.textContent=a?'Começar a avaliação':'Ver a história e começar';c.value=a?'':'ja';c.textContent=a?'Ver primeiro a história':'Ir já para os desafios'}
-document.querySelectorAll('[name=modo]').forEach(x=>x.addEventListener('change',mostraModo));
-addEventListener('hashchange',()=>{if(!E.ini&&fixo()){$(fixo()==='aval'?'#modoA':'#modoL').checked=true;mostraModo()}});
+addEventListener('hashchange',()=>{if((location.hash==='#avaliacao')!==(MODO==='aval'))location.reload()});
 
 /* ---------- Início e história ---------- */
 let querHist=false,emHist=false;
 const poeFig=k=>{if((E.fig||'m')!==k){E.fig=k;guardar();cena3d?.figura(k)}};document.querySelectorAll('[name=fig]').forEach(x=>x.addEventListener('change',()=>poeFig(x.value)));
-const entrada=()=>{const m=fixo()||E.modo;$(m==='aval'?'#modoA':'#modoL').checked=true;$('#nome').value=E.nome;$('#turma').value=E.turma;mostraModo();$('#comSom').checked=!!S?.ligado;$(E.fig==='f'?'#figF':'#figM').checked=true;painel(true);modal('#mIni').show()};
-$('#fIni').addEventListener('submit',e=>{e.preventDefault();const m=modoIni();E.nome=$('#nome').value.trim();E.turma=$('#turma').value.trim();if(m==='aval'&&!E.nome){$('#nome').classList.add('is-invalid');$('#nome').focus();return}E.modo=m;som($('#comSom').checked);modal('#mIni').hide();
+const entrada=()=>{$('#nome').value=E.nome;$('#turma').value=E.turma;mostraModo();$('#comSom').checked=!!S?.ligado;$(E.fig==='f'?'#figF':'#figM').checked=true;painel(true);modal('#mIni').show()};
+$('#fIni').addEventListener('submit',e=>{e.preventDefault();E.nome=$('#nome').value.trim();E.turma=$('#turma').value.trim();if(MODO==='aval'&&!E.nome){$('#nome').classList.add('is-invalid');$('#nome').focus();return}som($('#comSom').checked);modal('#mIni').hide();
   if(e.submitter?.value==='ja'||calmo)comeca();else if(cena3d)historia(comeca);else if($('#carga').hidden)comeca();else querHist=true});
 function comeca(){E.ini=true;E.t0||=Date.now();ir(E.at);painel(true)}
 function historia(f){emHist=true;$('#radio').hidden=true;clearTimeout(tR);cena3d.historia(()=>{emHist=false;f()})}
@@ -635,10 +631,17 @@ document.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,se
 document.addEventListener('keyup',e=>{delete tec[e.key.toLowerCase()];mexe()});addEventListener('blur',()=>{for(const k in tec)delete tec[k];mexe()});
 
 /* ---------- Arranque: retoma o que estava guardado ---------- */
+const le=k=>{try{const g=JSON.parse(localStorage.getItem(k));return g&&g.r?g:null}catch(e){return null}};
+/* As duas versões já partilharam a mesma gravação: uma avaliação guardada no lugar da livre passa para o seu */
+function separa(){const g=le(CHS.livre);if(!g||g.modo!=='aval')return;
+  try{if(!le(CHS.aval))localStorage.setItem(CHS.aval,JSON.stringify(g));if(le(CHS.aval))localStorage.setItem(CHS.livre,JSON.stringify(herda(g,'livre')))}catch(e){}}
+/* Um jogo novo com as preferências e os resultados anteriores que são desta versão */
+const herda=(g,m)=>{const antes=(g.antes||[]).filter(a=>(a[4]||'livre')===m),p={};for(const k of['nome','img','vol','opaco','fig','usos','vistas'])if(g[k]!==undefined)p[k]=g[k];return{...novo(),...p,modo:m,antes,n:antes.length+1}};
 function arranca(x){
-  let g=x&&x.E;if(!g){try{g=JSON.parse(localStorage.getItem(CH))}catch(e){}}
-  if(g&&g.r)E={...novo(),...g};E.vista='jogo';const quer=fixo()==='aval'&&E.ini&&E.modo!=='aval';
-  if(!E.q||E.q.length!==20||E.q.some(q=>!BANCO[q.z]?.[q.k])){if(Object.keys(E.r).length){E.usos={};E.vistas={};E.q=OBRAS.map((_,i)=>{const z=Math.floor(i/5),k=i%5,a=(E.sem+i*7)%3;E.usos[z+'.'+k]=1;return BANCO[z][k].g?{z,k,s:E.sem+i}:{z,k,o:[a,(a+1)%3,(a+2)%3]}})}else sorteia(E)}refaz();if(quer)novoJogo();E.vol={amb:.8,mus:.55,efe:.8,...E.vol};E.ouvi=E.ouvi||[];
+  separa();
+  let g=x&&x.E;if(!g||(g.modo||'livre')!==MODO)g=le(CH);if(!g&&MODO==='aval'){const l=le(CHS.livre);if(l)g=herda(l,'aval')}
+  if(g&&g.r)E={...novo(),...g,modo:MODO};E.vista='jogo';
+  if(!E.q||E.q.length!==20||E.q.some(q=>!BANCO[q.z]?.[q.k])){if(Object.keys(E.r).length){E.usos={};E.vistas={};E.q=OBRAS.map((_,i)=>{const z=Math.floor(i/5),k=i%5,a=(E.sem+i*7)%3;E.usos[z+'.'+k]=1;return BANCO[z][k].g?{z,k,s:E.sem+i}:{z,k,o:[a,(a+1)%3,(a+2)%3]}})}else sorteia(E)}refaz();E.vol={amb:.8,mus:.55,efe:.8,...E.vol};E.ouvi=E.ouvi||[];
   $('#vAmb').value=E.vol.amb;$('#vMus').value=E.vol.mus;$('#vEfe').value=E.vol.efe;$('#qual').value=E.img||'auto';$('#opaco').checked=!!E.opaco;document.documentElement.classList.toggle('solido',!!E.opaco);
   Object.keys(E.r).forEach(acerta);ilha();mostra();if(!E.ini)entrada();
 }
