@@ -1,6 +1,6 @@
 # Registo dos testes
 
-Feitos em 28 de dezembro de 2026, no Chromium, com os ficheiros abertos diretamente do disco (`file://`). Os guiões estão em `fonte/testes/`.
+Feitos em 28 de dezembro de 2026 e repetidos no dia 29, depois de refeitas as fachadas e o elétrico, no Chromium, com os ficheiros abertos diretamente do disco (`file://`). Os guiões estão em `fonte/testes/`.
 
 | Teste | Resultado |
 |---|---|
@@ -19,8 +19,8 @@ Feitos em 28 de dezembro de 2026, no Chromium, com os ficheiros abertos diretame
 | Movimento reduzido | Planos fixos e avanço manual |
 | Perda da placa gráfica a meio | Continua sem 3D, com o progresso guardado |
 | Gravação impedida pelo navegador | Aviso visível, o jogo continua |
-| 1366, 390 e 320 px de largura | Nada sai do ecrã nas 20 missões |
-| PDF com «João», «Conceição», «ação», «avaliação» e texto longo | Aberto: 20 linhas, quatro subtotais, três páginas, sem cortes |
+| 1366, 390 e 320 px de largura | Nada sai do ecrã nas 20 missões (dia 28; a interface não mudou) |
+| PDF com «João», «Conceição», «ação», «avaliação» e texto longo | Dia 28; o relatório não mudou. Aberto: 20 linhas, quatro subtotais, três páginas, sem cortes |
 | Versão num só ficheiro | Abre e joga |
 | Pedidos externos | Nenhum |
 | Página publicada no GitHub Pages | Abre sem erros, com a cidade em 3D |
@@ -29,9 +29,9 @@ Feitos em 28 de dezembro de 2026, no Chromium, com os ficheiros abertos diretame
 
 | Qualidade | Chamadas de desenho | Triângulos |
 |---|---|---|
-| Alta | 272 a 844 | 0,9 a 2,2 milhões |
-| Média | 243 a 752 | 0,8 a 1,7 milhões |
-| Baixa | 145 a 595 | 0,4 a 1,4 milhões |
+| Alta | 335 a 1055 | 1,1 a 3,2 milhões |
+| Média | 301 a 936 | 0,9 a 2,3 milhões |
+| Baixa | 183 a 735 | 0,4 a 1,8 milhões |
 
 O jogo baixa sozinho a resolução quando a imagem fica lenta. O Menu mostra as imagens por segundo.
 
@@ -39,6 +39,6 @@ O jogo baixa sozinho a resolução quando a imagem fica lenta. O Menu mostra as 
 
 - **Fluidez.** O objetivo são 60 imagens por segundo, mas os testes correram num computador sem placa gráfica. Falta medir num computador e num telemóvel reais.
 - **Safari e iPhone físico, Firefox.** Não foram testados.
-- **Comparação com fotografias.** Não foi feita lado a lado: a Wikimedia Commons recusou os pedidos por excesso de tráfego.
+- **Comparação com fotografias.** Feita lado a lado, a olho, em Ribeira, Praça da Ribeira, Estiva, Infante, Bolsa, Mercado Ferreira Borges, Alfândega, Massarelos e elétrico. Não houve acesso ao Street View nem ao Google Earth. As casas sem fotografia estão identificadas em `CREDITOS.md`.
 - **Leitor de ecrã.** A estrutura e o foco foram verificados, mas não com um leitor real.
 - **Som.** Foi verificado que não dá erros, não foi avaliado de ouvido.

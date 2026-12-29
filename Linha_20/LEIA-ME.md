@@ -28,3 +28,5 @@ npm test
 ```
 
 Os testes usam o Playwright. O registo do que foi testado está em `TESTES.md` e a origem dos recursos em `CREDITOS.md`.
+
+As casas estão descritas uma a uma em `fonte/mundo/casas.js` e os monumentos em `fonte/mundo/monumentos.js`. A ficha de modelação, com medidas e cores, está em `fonte/modelacao.md`.

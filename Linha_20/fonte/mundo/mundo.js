@@ -14,9 +14,9 @@ import { Paineis, Enfeites, mobiliario, Baloes, Fogo } from './festa.js';
 import * as X from './sitios.js';
 
 const PERFIS = {
-  alta: { dpr: 2, msaa: 4, brilho: 1, reflexo: 1024, aniso: 8, relevo: 60, arv: 420, folhas: 95, grupos: 99, passeios: 99, verGente: 130, baloes: 60, cada: 1 },
-  media: { dpr: 1.5, msaa: 2, brilho: 1, reflexo: 640, aniso: 4, relevo: 34, arv: 300, folhas: 60, grupos: 12, passeios: 9, verGente: 80, baloes: 40, cada: 1 },
-  baixa: { dpr: 1, msaa: 0, brilho: 0, reflexo: 320, aniso: 2, relevo: 18, arv: 200, folhas: 38, grupos: 6, passeios: 4, verGente: 50, baloes: 20, cada: 2 }
+  alta: { lod: 1.4, dpr: 2, msaa: 4, brilho: 1, reflexo: 1024, aniso: 8, relevo: 60, arv: 420, folhas: 95, grupos: 99, passeios: 99, verGente: 130, baloes: 60, cada: 1 },
+  media: { lod: 1, dpr: 1.5, msaa: 2, brilho: 1, reflexo: 640, aniso: 4, relevo: 34, arv: 300, folhas: 60, grupos: 12, passeios: 9, verGente: 80, baloes: 40, cada: 1 },
+  baixa: { lod: .55, dpr: 1, msaa: 0, brilho: 0, reflexo: 320, aniso: 2, relevo: 18, arv: 200, folhas: 38, grupos: 6, passeios: 4, verGente: 50, baloes: 20, cada: 2 }
 };
 const CEU = `vec3 ceu(vec3 d,float t){float h=max(d.y,0.),o=pow(max(dot(normalize(vec3(d.x,0.,d.z)+1e-5),normalize(vec3(-.93,0.,-.36))),0.),2.2);
   vec3 z=vec3(.018,.042,.115),m=vec3(.075,.135,.27),b=mix(vec3(.15,.20,.31),vec3(.95,.46,.20),o*.85);vec3 c=mix(m,z,smoothstep(.08,.75,h));c=mix(b,c,smoothstep(0.,mix(.16,.34,o),h));
@@ -53,8 +53,8 @@ export function criaMundo(canvas, rec, op = {}) {
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` }), dome = new T.Mesh(new T.SphereGeometry(1, 40, 24), mat); dome.frustumCulled = false; dome.renderOrder = -10; dome.name = 'ceu';
-    const pm = new T.PMREMGenerator(R), e = new T.Scene(), ed = new T.Mesh(new T.SphereGeometry(50, 32, 20), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;${CEU}void main(){vec3 v=normalize(d);vec3 c=v.y>0.?ceu(v,0.):mix(vec3(.10,.085,.075),ceu(vec3(v.x,0.,v.z),0.)*.5,smoothstep(-.25,0.,v.y));gl_FragColor=vec4(c,1.);}` })); e.add(ed); cena.environment = pm.fromScene(e, 0, .1, 100).texture; cena.environmentIntensity = 1.4; cena.add(dome); pm.dispose();
-    const sol = new T.DirectionalLight(0xff9a5c, .42); sol.position.set(-90, 14, -35); const frio = new T.HemisphereLight(0x7488ae, 0x4a3a30, .55); cena.add(sol, frio);
+    const pm = new T.PMREMGenerator(R), e = new T.Scene(), ed = new T.Mesh(new T.SphereGeometry(50, 32, 20), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;${CEU}void main(){vec3 v=normalize(d);vec3 c=v.y>0.?ceu(v,0.):mix(vec3(.10,.085,.075),ceu(vec3(v.x,0.,v.z),0.)*.5,smoothstep(-.25,0.,v.y));gl_FragColor=vec4(c,1.);}` })); e.add(ed); cena.environment = pm.fromScene(e, 0, .1, 100).texture; cena.environmentIntensity = 1.65; cena.add(dome); pm.dispose();
+    const sol = new T.DirectionalLight(0xffa870, .8); sol.position.set(-90, 14, -35); const frio = new T.HemisphereLight(0x9ba6be, 0x6a5a4c, 1.15); cena.add(sol, frio);
     const an = S.t('agua_n'), geo = new T.PlaneGeometry(2700, 2000), ag = new Water(geo, { textureWidth: q.reflexo, textureHeight: Math.round(q.reflexo * .62), waterNormals: an, sunDirection: new T.Vector3(-.93, .14, -.36).normalize(), sunColor: 0xffa060, waterColor: 0x04121b, distortionScale: 2, fog: true, clipBias: .001 });
     ag.rotation.x = -Math.PI / 2; ag.position.set(50, 0, 60); ag.name = 'rio';
     ag.material.fragmentShader = `uniform sampler2D mirrorSampler,normalSampler;uniform float time;uniform vec3 eye,waterColor;varying vec4 mirrorCoord,worldPosition;\n#include <common>\n#include <fog_pars_fragment>\n${CEU}
@@ -107,10 +107,12 @@ export function criaMundo(canvas, rec, op = {}) {
   /* ---------- Ciclo ---------- */
   M.CENAS = X.CENAS;
   let ult = 0, corre = false, soma = 0, nq = 0; const tempos = []; M.tempos = tempos; M.aoCiclo = null;
+  /* pormenor das fachadas: completo ao pé, simplificado ao longe (as vistas aéreas não o distinguem) */
+  M.pormenor = () => { const c = cam.position, k = q.lod; for (const [m, s, a, b] of S.longe || []) { const d = Math.max(0, s.center.distanceTo(c) - s.radius); m.visible = d >= a * k * (a ? 1 : 0) && d < b * k } };
   M.passo = dt => {
     S.tempo.value += calmo ? dt * .25 : dt; S.festa.value += ((S.festaA || 0) - S.festa.value) * Math.min(1, dt * .8); if (M.rio) M.rio.material.uniforms.time.value = S.tempo.value * (calmo ? .5 : 1); andaEl(dt);
     if (modo === 'vista' && tr < 1) { tr = Math.min(1, tr + dt / trD); const k = tr * tr * tr * (tr * (tr * 6 - 15) + 10); cam.position.lerpVectors(de.p, alvo.p, k); cam.position.y += Math.sin(Math.PI * k) * altV; olha.lerpVectors(de.l, alvo.l, k); const h = S.alt(cam.position.x, cam.position.z) + 1; if (cam.position.y < h) cam.position.y = h; cam.lookAt(olha) } else if (modo === 'andar') andaPe(dt);
-    M.gente?.anda(calmo ? 0 : dt, cam.position, modo === 'andar' ? M.heroi.g.position : null); M.enf.anda(dt); if (!calmo) { M.baloes.anda(S.tempo.value); M.rab.userData.anda(S.tempo.value) } M.fogo.anda(calmo ? dt * .5 : dt, M.aoRebentar); M.reflete = M.cam.position.y > .2 && S.corredor(cam.position.x, cam.position.z) < 900;
+    M.gente?.anda(calmo ? 0 : dt, cam.position, modo === 'andar' ? M.heroi.g.position : null); M.enf.anda(dt); if (!calmo) { M.baloes.anda(S.tempo.value); M.rab.userData.anda(S.tempo.value) } M.fogo.anda(calmo ? dt * .5 : dt, M.aoRebentar); M.reflete = M.cam.position.y > .2 && S.corredor(cam.position.x, cam.position.z) < 900; M.pormenor();
   };
   const ciclo = t => { if (!corre) return; requestAnimationFrame(ciclo); let dt = (t - ult) / 1000; ult = t; if (dt > 1.5) dt = .016; else if (dt > .1) dt = .1; if (dt <= 0) return; tempos.push(dt); if (tempos.length > 600) tempos.shift(); M.aoCiclo?.(dt); M.passo(dt); desenha(dt); soma += dt; if (++nq === 60) { const m = soma / 60; soma = nq = 0; if (op.auto !== false && document.visibilityState === 'visible') { if (m > .0265 && M.esc > .55) { M.esc = Math.max(.55, M.esc * .86); M.tamanho(M.w, M.h) } else if (m > .036) { q.cada = 2; if (m > .05 && q.verGente > 30) q.verGente = 30 } } } };
   M.projeta = (i, r) => { const p = X.PAINEIS[i]; tmp.set(p[0], S.alt(p[0], p[1]) + 3.25, p[1]); r.d = tmp.distanceTo(cam.position); tmp.project(cam); r.x = (tmp.x + 1) / 2 * M.w; r.y = (1 - tmp.y) / 2 * M.h; r.v = tmp.z < 1 && tmp.z > -1; return r };

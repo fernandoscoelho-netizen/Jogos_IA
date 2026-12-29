@@ -1,6 +1,9 @@
 /* Cidade: terreno, margens, muros, carris, edifícios com fachadas e telhados, árvores e candeeiros. */
 import * as T from 'three';
 import { Base, Obra, sorte, lim, mix, tela, torno } from './base.js';
+import { Fachadas, hex } from './fachadas.js';
+import { monumentosReais, chapeus } from './monumentos.js';
+import { CASAS, tipica, BAIXOS } from './casas.js';
 
 const CORES = [[.80, .74, .62], [.83, .70, .46], [.74, .47, .36], [.86, .84, .78], [.66, .29, .24], [.55, .66, .72], [.88, .79, .60], [.70, .72, .64], [.82, .62, .52]];
 /* est: [vão, altura do piso, altura do rés do chão, largura da janela, altura da janela, peitoril, arco, material, cor]
@@ -120,17 +123,29 @@ const FACH = {
   }
 };
 /* Telhados de telha, com a inclinação calculada por triângulo */
-const TELH = { chave: 'telhado', fp: 'uniform sampler2D tT;', f: { '#include <map_fragment>': `{vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));if(gn.y<0.)gn=-gn;vec2 g=length(gn.xz)<.02?vec2(0,1):normalize(gn.xz);vec2 q=vec2(dot(vWP.xz,vec2(-g.y,g.x)),-dot(vWP.xz,g))/2.2;float pl=step(length(gn.xz),.02);vec3 t=texture2D(tT,q).rgb;diffuseColor.rgb*=mix(t*(.62+.55*vn(vWP.xz*.22)),vec3(.25,.24,.23)*(.7+.5*vn(vWP.xz*.6)),pl);}` } };
+const TELH = { chave: 'telhado', fp: 'uniform sampler2D tT;', f: { '#include <map_fragment>': `{vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));if(gn.y<0.)gn=-gn;vec2 g=length(gn.xz)<.02?vec2(0,1):normalize(gn.xz);vec2 q=vec2(dot(vWP.xz,vec2(-g.y,g.x)),-dot(vWP.xz,g))/2.2;float pl=step(length(gn.xz),.02);vec3 t=texture2D(tT,q).rgb;diffuseColor.rgb*=mix(t*vec3(1.55,1.45,1.35)*(.85+.6*vn(vWP.xz*.22)),vec3(.25,.24,.23)*(.7+.5*vn(vWP.xz*.6)),pl);}` } };
 
 export function edificios(S) {
   const g = new T.Group(); g.name = 'edificios'; const bins = {}, tb = {}, jan = [], sacs = [], toldos = [], cornijas = [];
-  const cam = S.corredor;
+  const cam = S.corredor, Fa = new Fachadas(S), real = {}, alto = d => d.faixas ? Math.max(...d.faixas.map(q => alto(q[2]))) : (d.y ?? 0) + d.pisos.reduce((a, p) => a + p.h, 0);
+  for (const [x, z, h] of BAIXOS) for (const e of S.D.ed) { const a = e[6][0]; for (let k = 0; k < a.length; k += 2) { const j = (k + 2) % a.length; if (Math.hypot((a[k] + a[j]) / 20 - x, (a[k + 1] + a[j + 1]) / 20 - z) < .8) { e[3] = e[2] + h * 10; e[8] = 0; e[7] = [] } } }
+  /* cada casa identificada nas fotografias prende-se à fachada mais próxima da planta */
+  for (const [x, z, d] of CASAS) { let m = 1, q; S.D.ed.forEach((e, i) => { if (e[0] === 6) return; let ie = 0; for (const an of e[6]) for (let k = 0; k < an.length; k += 2, ie++) { const j = (k + 2) % an.length, D = Math.hypot((an[k] + an[j]) / 20 - x, (an[k + 1] + an[j + 1]) / 20 - z); if (D < m && Math.hypot(an[k] - an[j], an[k + 1] - an[j + 1]) > 18) { m = D; q = [i, ie] } } }); if (q) (real[q[0]] ??= {})[q[1]] = d; else console.warn('casa sem planta', x, z) }
+  let ied = -1;
   for (const [est, nv, b0, top, sem, cega, aneis, ins, rec] of S.D.ed) {
-    const R = sorte(sem * 7919 + aneis[0][0]), y0 = b0 / 10, y1 = top / 10, E = ESTILO[est], s = R(), cor = E ? E[8] : CORES[R() * CORES.length | 0].map(c => c * (.88 + R() * .2)), azul = !E && R() < .42, pat = R() * 5 | 0, cx = aneis[0][0] / 10, cz = aneis[0][1] / 10;
+    const rl = real[++ied], pri = rl && (d => d.faixas ? d.faixas[0][2] : d)(Object.values(rl)[0]);
+    const R = sorte(sem * 7919 + aneis[0][0]), y0 = b0 / 10, E = ESTILO[est], s = R(), cor = E ? E[8] : CORES[R() * CORES.length | 0].map(c => c * (.88 + R() * .2)), azul = !E && R() < .42, pat = R() * 5 | 0, cx = aneis[0][0] / 10, cz = aneis[0][1] / 10; let y1 = top / 10; const yc = rl && Math.max(...Object.entries(rl).map(([k, d]) => { const an = aneis[0], i = k * 2, j = (i + 2) % an.length; const h = alto(d); if (d.y !== undefined || d.faixas) return h; const X = (an[i] + an[j]) / 20, Z = (an[i + 1] + an[j + 1]) / 20, l = Math.hypot(an[j] - an[i], an[j + 1] - an[i + 1]); d.y = S.alt(X - (an[j + 1] - an[i + 1]) / l * .6, Z + (an[j] - an[i]) / l * .6); return h + d.y })); if (rl) y1 = yc;
     const chv = Math.floor((cx + 1200) / 420) + '_' + (cz > 260 + Math.max(0, -cx) * -.15 && S.gaia(cx, cz) ? 'g' : 'p'), o = bins[chv] ??= { p: [], n: [], f: [], a: [], b: [], c: [], d: [], i: [] }; let ie = 0;
     for (const an of aneis) for (let i = 0; i < an.length; i += 2, ie++) {
       const j = (i + 2) % an.length, X = an[i] / 10, Z = an[i + 1] / 10, X2 = an[j] / 10, Z2 = an[j + 1] / 10, L = Math.hypot(X2 - X, Z2 - Z); if (L < .15) continue; const dx = (X2 - X) / L, dz = (Z2 - Z) / L, nx = -dz, nz = dx, mx = (X + X2) / 2, mz = (Z + Z2) / 2;
       const gm = Math.max(y0, S.alt(mx + nx * .6, mz + nz * .6)), H = y1 - gm, blind = cega[ie] === '1' || (!E && L < 1.7), k = o.p.length / 3; if (H < .5) continue;
+      if (est === 6 && !blind && nz > .5 && L > 3) { const h = y1 - gm, n = Math.max(1, Math.round(L / 4.6)); let v = ''; for (let i = 0; i < n; i++) v += 'xxPxLxP'[(i * 5 + ie) % 7]; const w = 2 + fract(L * 7.3) * .6; Fa.casa([X, Z], [X2, Z2], gm, { n, gran: '#8f8672', cun: 0, beiral: 0, tubo: 0, fd: 2, g: .26, ge: .025, cx: 0x3a423f, luz: .7, pisos: [{ h: h - .9, v: v.length > 1 ? v : 'x', w, wh: Math.min(3.1, h - 1.6), a: 1, r: .7, gr: 1 }, { h: .9, v: '-', gr: 1, corn: .5 }] }); continue }
+      if (rl || (!E && !blind && nv < 2 && L > 1.9 && H > 5.5 && cam(mx, mz) < S.q.relevo)) {
+        const a = [X, Z], b = [X2, Z2], d = rl?.[ie], base = pri?.y ?? gm; if (d?.faixas) d.faixas.forEach(([s, t, q]) => Fa.casa([mix(X, X2, s), mix(Z, Z2, s)], [mix(X, X2, t), mix(Z, Z2, t)], q.y, q)); else if (d) Fa.casa(a, b, d.y ?? gm, d);
+        else if (rl) { const cl = blind || L < 1.9 || pri.emp && !pri.lado, em = pri.emp || [pri.cor || pri.gran, pri.m === 1 ? 0 : pri.m || 0], q = pri.lado || pri; if (cl || !q.pisos) { const f = Fa.ref(a, b, y0 - 2); Fa.frente(f, 0, L, 0, y1 - y0 + 2, 0, hex(em[0] || '#a79f90'), [em[1]]) } else Fa.casa(a, b, base, { ...q, faixas: 0, letras: 0, toldos: 0, trap: 0, capela: 0, igreja: 0, meia: 0, fd: pri.fd ?? 4, n: Math.max(1, Math.round(L / (q.nb || 2.5))), pisos: q.pisos.map(p => ({ ...p, v: /^-*$/.test(p.v) ? '-' : p.v.length > 1 ? p.v.replace(/-/g, '')[0] : p.v, b: pri.ladoIgual ? p.b : p.b && L > 5 ? 'i' : 0 })) }) }
+        else { const f = Math.min(H, 24); Fa.casa(a, b, y1 - f, { ...tipica(sorte(sem * 7919 + aneis[0][0]), L, f, X < -100 && Z < 0 ? 'miragaia' : ''), fd: y1 - f - y0 + 2 }) }
+        continue;
+      }
       let [bay, fh, gh, ww, wh, ps, ar, mt] = E || [2.25 + s * .5, 3.2, 3.7, 1.12, 1.95, .55, 0, azul ? 1 : R() < .12 ? 2 : 0]; if (H < gh + 2.4) { gh = Math.max(2.6, H - .5); fh = 99 } else { const nf = Math.max(1, Math.round((H - gh - .5) / fh)); fh = (H - gh - .5) / nf }
       const di = nv < 2 && !blind ? cam(mx, mz) : 999, frente = di < 60; const sac = !E && !blind && fract(s * 5.3) < .72, loja = !E && !blind && frente && fract(s * 11.7) < .75, arco = est === 6 || (!E && !blind && S.arcada(mx, mz, nx, nz));
       const fl = (blind ? 1 : 0) + (sac ? 2 : 0) + (loja ? 4 : 0) + (arco ? 8 : 0), A = [L, H, s, fl], Bv = [bay, fh, gh, ww], C = [wh, ps, ar, mt], Dv = [...cor, pat], yb = y0 - 1.5;
@@ -152,7 +167,8 @@ export function edificios(S) {
   mF.side = T.DoubleSide;
   for (const k in bins) { const o = bins[k], G = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); G.setAttribute('position', F(o.p, 3)); G.setAttribute('normal', F(o.n, 3)); G.setAttribute('aF', F(o.f, 2)); G.setAttribute('aA', F(o.a, 4)); G.setAttribute('aB', F(o.b, 4)); G.setAttribute('aC', F(o.c, 4)); G.setAttribute('aD', F(o.d, 4)); G.setIndex(o.i); g.add(new T.Mesh(G, mF));
     const t = tb[k], Q = new T.BufferGeometry(); Q.setAttribute('position', F(t.p, 3)); Q.setIndex(t.i); Q.computeVertexNormals(); g.add(new T.Mesh(Q, mT)) }
-  relevo(S, g, jan, sacs, toldos, cornijas); return g;
+  relevo(S, g, jan, sacs, toldos, cornijas); const aresta = (x, z) => { let m = 1.2, q; for (const e of S.D.ed) for (const an of e[6]) for (let k = 0; k < an.length; k += 2) { const j = (k + 2) % an.length, D = Math.hypot((an[k] + an[j]) / 20 - x, (an[k + 1] + an[j + 1]) / 20 - z); if (D < m) { m = D; q = [[an[k] / 10, an[k + 1] / 10], [an[j] / 10, an[j + 1] / 10]] } } if (!q) throw Error('aresta ' + x + ',' + z); return q };
+  g.add(monumentosReais(S, Fa, aresta)); chapeus(S, g, instancia); g.add(Fa.fecha()); return g;
 }
 const fract = x => x - Math.floor(x);
 /* Peças repetidas: agrupadas por troço de 90 m para o motor só desenhar o que está à vista */
@@ -187,7 +203,7 @@ export function candeeiros(S) {
 
 /* Árvores: tronco e copa de folhas recortadas, viradas em várias direções */
 export function arvores(S) {
-  const g = new T.Group(), R = sorte(5), L = S.D.arv.map(([x, z]) => [x, S.alt(x, z), z, .75 + R() * .6, R() * 6.28]).filter(l => S.corredor(l[0], l[2]) < S.q.arv); const tr = new Obra(); tr.cil('m', .10, .2, 3.4, 0, 1.6, 0, 7); for (let i = 0; i < 4; i++) { const a = i * 1.7; tr.viga('m', [0, 2.7, 0], [Math.cos(a) * 1.2, 4.6 + i * .25, Math.sin(a) * 1.2], .1, .1) }
+  const g = new T.Group(), R = sorte(5), L = S.D.arv.map(([x, z]) => [x, S.alt(x, z), z, .75 + R() * .6, R() * 6.28]).filter(l => S.corredor(l[0], l[2]) < S.q.arv && !(l[0] > 428 && l[0] < 474 && l[2] > 62 && l[2] < 98)); const tr = new Obra(); tr.cil('m', .10, .2, 3.4, 0, 1.6, 0, 7); for (let i = 0; i < 4; i++) { const a = i * 1.7; tr.viga('m', [0, 2.7, 0], [Math.cos(a) * 1.2, 4.6 + i * .25, Math.sin(a) * 1.2], .1, .1) }
   instancia(g, tr.geo('m'), S.std({ map: S.t('casca_c', { cor: 1 }), color: 0x9a8f80, roughness: .95 }), L, (o, l) => { o.position.set(l[0], l[1] - .1, l[2]); o.scale.setScalar(l[3]); o.rotation.y = l[4] }, 0, null, 220);
   const P = [], N = [], U = [], I = []; for (let i = 0; i < S.q.folhas; i++) { const a = R() * 6.283, b = Math.acos(2 * R() - 1), r = 1.9 * Math.cbrt(.35 + R() * .65), c = [Math.sin(b) * Math.cos(a) * r, 5 + Math.cos(b) * r * .85, Math.sin(b) * Math.sin(a) * r], ra = R() * 6.28, rb = R() * 1.2 - .6, s = .75 + R() * .5, u = [Math.cos(ra) * s, Math.sin(rb) * .5 * s, Math.sin(ra) * s], v = [-Math.sin(ra) * Math.sin(rb) * s, Math.cos(rb) * s, Math.cos(ra) * Math.sin(rb) * s], k = P.length / 3; for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { for (let j = 0; j < 3; j++) P.push(c[j] + u[j] * e + v[j] * f); N.push(c[0] / r, (c[1] - 5) / r + .25, c[2] / r); U.push(e / 2 + .5, f / 2 + .5) } I.push(k, k + 1, k + 2, k, k + 2, k + 3) }
   const f = new T.BufferGeometry(); f.setAttribute('position', new T.Float32BufferAttribute(P, 3)); f.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); f.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); f.setIndex(I);
